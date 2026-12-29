@@ -1,0 +1,147 @@
+/* Pocket 界面风格（组件风格 = Pocket，v4 默认）。只改颜色、字重、圆角、底色和控件外观，不改布局。
+   NearGo 风格（tokens/neargo.css）以这里为底座，所以选择器同时写了两个。取值来自 NearShop Pocket 的 PosPalette 与餐饮平板原型 v64。最后加载，覆盖 v3 的基础样式。 */
+
+/* v3 引用了但没有定义的令牌，所有风格都补上；桌台状态色按基线文档 §6.1 */
+:root{
+  --weight-medium:500;--weight-strong:600;--focus:#1c51d9;--error:#b70f0f;--error-bg:#fcebe8;
+  --success:#005c31;--success-bg:#e5f3eb;--warning:#8f5000;--warning-bg:#fff2d9;--info:#3a5e98;--info-bg:#e8effb;
+  --text-label:12px;--text-meta:11px;--shadow-table:0 2px 10px #18221e0c;
+  --table-idle-bg:#fff;--table-idle-ink:#52635c;
+  --table-dining-bg:#e5f3eb;--table-dining-ink:#216548;
+  --table-reserved-bg:#fff2d9;--table-reserved-ink:#8a5a14;
+
+  --table-cleaning-bg:#f9e8e3;--table-cleaning-ink:#995546;
+  /* 七态多出的三态 */
+  --table-bill-bg:#ffe6cc;--table-bill-ink:#8a4b00;
+  --table-paying-bg:#eee9f9;--table-paying-ink:#5c36ad;
+  --table-prepaid-bg:#def0f5;--table-prepaid-ink:#0b6478;
+}
+:root[data-scale=large]{--text-label:14px;--text-meta:13px}
+:root[data-scale=xlarge]{--text-label:16px;--text-meta:14px}
+
+:root:is([data-style=pocket],[data-style=neargo]){
+  --canvas:#f4f5f8;--surface:#fff;--tile:#f4f6f9;--control:#f4f6f9;--faint:#eceef3;--hair:#eef0f4;
+  --ink:#14171c;--sub:#646c7a;--danger:#b42318;--error:#b42318;--error-bg:rgba(240,68,56,.12);
+  --ok:#067647;--ok-bg:rgba(6,118,71,.10);--warn:#b54708;--warn-bg:rgba(247,144,9,.14);--info:#175cd3;--info-bg:rgba(46,144,250,.10);
+  --success:var(--ok);--success-bg:var(--ok-bg);--warning:var(--warn);--warning-bg:var(--warn-bg);
+  --focus:#2e90fa;--weight-strong:500;--shadow:none;--shadow-table:none;
+  --table-idle-bg:#fff;--table-idle-ink:#646c7a;
+  --table-dining-bg:#e1ecf9;--table-dining-ink:#175cd3;
+  --table-reserved-bg:#dce9e4;--table-reserved-ink:#067647;
+
+  /* 橙色留给待结账、结账中（同 Pocket）；待清台改灰 */
+  --table-cleaning-bg:#e4e7ee;--table-cleaning-ink:#5a6270;
+  --table-bill-bg:#fbead5;--table-bill-ink:#b54708;
+  --table-paying-bg:#fbead5;--table-paying-ink:#b54708;
+  --table-prepaid-bg:#e1ecf9;--table-prepaid-ink:#175cd3;
+}
+:root:is([data-style=pocket],[data-style=neargo])[data-skin=mono]{--primary:#14171c;--primary-dark:#2a2f38;--tint:#eceef3}
+:root:is([data-style=pocket],[data-style=neargo])[data-frame=soft]{--radius:16px;--card-radius:14px}
+:root:is([data-style=pocket],[data-style=neargo])[data-button=soft]{--button-radius:12px}
+
+:is([data-style=pocket],[data-style=neargo]) :is(b,strong,h1,h2,h3,.btn,.amount,.dish-name strong,.badge,.brand-symbol){font-weight:var(--w500,500)}
+/* 组件库和 pages/ 里的小字用自己的颜色，不在这里强压 */
+:is([data-style=pocket],[data-style=neargo]) :is(.dock-meta,small:not(:is([class^=ui-],[class*=" ui-"],.page-body) small)){color:var(--sub)}
+
+/* 按钮：普通浅底黑字，选中和主操作实底 */
+:is([data-style=pocket],[data-style=neargo]) .btn{color:var(--ink)}
+:is([data-style=pocket],[data-style=neargo]) .btn.primary{color:var(--on-primary)}
+:is([data-style=pocket],[data-style=neargo]) .btn.text{color:var(--ink)}
+:is([data-style=pocket],[data-style=neargo]) .sys-footer .btn.text,:is([data-style=pocket],[data-style=neargo]) .group-title .btn.text{color:var(--sub)}
+:is([data-style=pocket],[data-style=neargo]) .group-title .btn.text:hover,:is([data-style=pocket],[data-style=neargo]) .sys-footer .btn.text:hover{color:var(--ink)}
+:is([data-style=pocket],[data-style=neargo]) .btn.danger{color:var(--error)}
+:is([data-style=pocket],[data-style=neargo]) .btn.soft{background:var(--tile);color:var(--ink)}
+:is([data-style=pocket],[data-style=neargo]) :is(.btn,.setting-options button,.table-choices button,.management-submenu>.btn).active{background:var(--primary);color:var(--on-primary)}
+:is([data-style=pocket],[data-style=neargo]) .active :is(small,span){color:inherit}
+
+/* 分段开关：浅灰槽 + 白色滑块 */
+:is([data-style=pocket],[data-style=neargo]) :is(.segmented-control,.table-view-switch,.settings-tabs){background:var(--faint);border-radius:var(--button-radius);padding:3px;gap:0}
+:is([data-style=pocket],[data-style=neargo]) :is(.segmented-control,.table-view-switch,.settings-tabs) .btn{background:transparent;color:var(--sub);border-radius:max(0px,calc(var(--button-radius) - 3px))}
+:is([data-style=pocket],[data-style=neargo]) :is(.segmented-control,.table-view-switch,.settings-tabs) .btn.active{background:var(--surface);color:var(--ink)}
+
+/* 搜索和输入 */
+:is([data-style=pocket],[data-style=neargo]) .search-box{background:var(--surface);color:var(--sub)}
+:is([data-style=pocket],[data-style=neargo]) .search-box:focus-within{outline:2px solid var(--ink);outline-offset:-2px}
+:is([data-style=pocket],[data-style=neargo]) .search-box input::placeholder{color:var(--sub);opacity:1}
+:is([data-style=pocket],[data-style=neargo]) .layout-toggle.btn{background:var(--surface)}
+
+/* 页头页脚 */
+:is([data-style=pocket],[data-style=neargo]) .brand-symbol{border-radius:min(var(--button-radius),10px)}
+:is([data-style=pocket],[data-style=neargo]) .work-nav .btn{background:transparent;color:var(--sub)}
+:is([data-style=pocket],[data-style=neargo]) .work-nav .btn.active{background:var(--primary);color:var(--on-primary)}
+:is([data-style=pocket],[data-style=neargo]) .sys-actions .btn.text{color:var(--sub)}
+:is([data-style=pocket],[data-style=neargo]) .status-dot{background:var(--ok)}
+:is([data-style=pocket],[data-style=neargo]) .banner{background:#fdf0dc;color:var(--warn)}
+
+/* 分类与菜单区：直接落在画布上，白色只留给卡片 */
+:is([data-style=pocket],[data-style=neargo]) :is(.catalog,.table-board){background:transparent;border-radius:0}
+:is([data-style=pocket],[data-style=neargo]) :is(.catalog .categories,.table-area-rail.categories){background:transparent!important;box-shadow:none!important}
+:is([data-style=pocket],[data-style=neargo]) .categories button{color:var(--sub);border-radius:var(--button-radius)}
+:is([data-style=pocket],[data-style=neargo]) .categories button.active{background:var(--surface);color:var(--ink);font-weight:var(--w500,500)}
+:is([data-style=pocket],[data-style=neargo]) .categories button.active::before{display:none}
+:is([data-style=pocket],[data-style=neargo]) .catalog .categories small{min-width:18px;line-height:18px;border-radius:9px;padding:0 5px;text-align:center;background:var(--primary);color:var(--on-primary)}
+:is([data-style=pocket],[data-style=neargo]) .categories button.active small{color:var(--on-primary)}
+:is([data-style=pocket],[data-style=neargo]) .table-area-rail.categories button.active small{color:var(--sub)}
+
+/* 菜品卡：白卡片，选中描边 */
+:is([data-style=pocket],[data-style=neargo]) .dish{background:var(--surface)}
+:is([data-style=pocket],[data-style=neargo]) .dish.picked{background:var(--surface)}
+:is([data-style=pocket],[data-style=neargo]) .dish.picked::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--primary);pointer-events:none}
+:is([data-style=pocket],[data-style=neargo]) .dish-hit:hover{background:transparent}
+:is([data-style=pocket],[data-style=neargo]) .dish-hit:active:not(:disabled){background:var(--tile)}
+:is([data-style=pocket],[data-style=neargo]) .dish .badge{color:var(--on-primary);box-shadow:0 0 0 2px var(--surface);z-index:4;min-width:24px;font-size:var(--f12,12px)}
+:is([data-style=pocket],[data-style=neargo]) .dish.unavailable{background:var(--faint)}
+:is([data-style=pocket],[data-style=neargo]) .dish.unavailable .photo{opacity:.55}
+:is([data-style=pocket],[data-style=neargo]) .photo:has(.photo-initial){background:hsl(var(--h) 60% 93%)}
+:is([data-style=pocket],[data-style=neargo]) .photo-initial{color:hsl(var(--h) 60% 34%);font-size:var(--f34,34px);font-weight:var(--w500,500);padding:0}
+:is([data-style=pocket],[data-style=neargo]) :is(.dish-bottom b,.amount,.checkout-due b){letter-spacing:0}
+
+/* 账单 */
+:is([data-style=pocket],[data-style=neargo]) .tag{border-radius:6px;background:var(--faint);color:var(--sub)}
+:is([data-style=pocket],[data-style=neargo]) .dock-top .tag{background:var(--info-bg);color:var(--info)}
+:is([data-style=pocket],[data-style=neargo]) .group-title{background:transparent;padding:0}
+:is([data-style=pocket],[data-style=neargo]) :is(.order-footer,.table-detail-footer,.checkout-modal .modal-footer){background:var(--surface);box-shadow:inset 0 1px var(--hair)}
+:is([data-style=pocket],[data-style=neargo])[data-actions=top] .order-footer{box-shadow:inset 0 -1px var(--hair)}
+:is([data-style=pocket],[data-style=neargo]) .discount-strip{color:var(--sub)}
+:is([data-style=pocket],[data-style=neargo]) .checkout-modal .checkout-send{background:var(--tile);color:var(--ink)}
+:is([data-style=pocket],[data-style=neargo]) :is(.order-actions,.table-detail-footer) .btn{border-radius:var(--button-radius)}
+
+/* 桌台页：状态圆点、右侧详情、平面图 */
+:is([data-style=pocket],[data-style=neargo]) .table-status-filters .btn{background:var(--surface);border-radius:max(var(--button-radius),0px);padding-inline:12px}
+:is([data-style=pocket],[data-style=neargo])[data-button=soft] .table-status-filters .btn{border-radius:18px}
+:is([data-style=pocket],[data-style=neargo]) .table-status-filters .btn b{color:var(--sub);font-weight:var(--w400,400)}
+:is([data-style=pocket],[data-style=neargo]) .table-status-filters .btn.active{background:var(--primary)}
+:is([data-style=pocket],[data-style=neargo]) .table-status-filters .btn.active b{color:inherit;opacity:.75}
+:is([data-style=pocket],[data-style=neargo]) .table-dot.idle{background:#98a1b0}
+:is([data-style=pocket],[data-style=neargo]) .table-dot.dining{background:#2e90fa}
+:is([data-style=pocket],[data-style=neargo]) .table-dot.reserved{background:#12a365}
+:is([data-style=pocket],[data-style=neargo]) .table-dot.paid{background:#6a7280}
+:is([data-style=pocket],[data-style=neargo]) .table-dot.cleaning{background:#475063}
+:is([data-style=pocket],[data-style=neargo]) .table-dot:is(.bill,.paying){background:#f79009}
+:is([data-style=pocket],[data-style=neargo]) .table-dot.prepaid{background:#2e90fa}
+:is([data-style=pocket],[data-style=neargo]) .table-status-filters .table-dot.all{background:currentColor}
+:is([data-style=pocket],[data-style=neargo]) .table-detail-head{background:transparent}
+:is([data-style=pocket],[data-style=neargo]) .detail-block{box-shadow:none}
+:is([data-style=pocket],[data-style=neargo]) .detail-block+.detail-block{border-top:1px solid var(--hair)}
+:is([data-style=pocket],[data-style=neargo]) .floor-viewport{background:var(--faint)}
+:is([data-style=pocket],[data-style=neargo]) .floor-landmark.entrance{border-radius:8px}
+
+/* 弹窗、设置、提示 */
+:is([data-style=pocket],[data-style=neargo]) dialog{border-radius:20px;box-shadow:0 8px 30px rgba(15,20,30,.22)}
+:is([data-style=pocket],[data-style=neargo]) dialog::backdrop{background:rgba(12,14,18,.38);backdrop-filter:none}
+:is([data-style=pocket],[data-style=neargo]) :is(.notice,.checkout-context){background:var(--tile);color:var(--ink);border-radius:var(--button-radius)}
+:is([data-style=pocket],[data-style=neargo]) :is(.bill-group-heading h3,.checkout-due){color:var(--ink)}
+:is([data-style=pocket],[data-style=neargo]) .benefit-cards .btn.active span{color:inherit;opacity:.8}
+:is([data-style=pocket],[data-style=neargo]) .setting-options button{border-radius:var(--button-radius);color:var(--ink)}
+:is([data-style=pocket],[data-style=neargo]) #display-panel{box-shadow:-8px 0 30px rgba(15,20,30,.12)}
+:is([data-style=pocket],[data-style=neargo]) #toast{background:var(--ink);font-size:var(--f14,14px)}
+
+/* 管理、登录、组件页 */
+:is([data-style=pocket],[data-style=neargo]) .management-submenu>.btn{color:var(--sub)}
+:is([data-style=pocket],[data-style=neargo]) .admin-table td{box-shadow:0 -1px var(--hair)}
+:is([data-style=pocket],[data-style=neargo]) .product-section-title>span{background:var(--faint);color:var(--sub)}
+:is([data-style=pocket],[data-style=neargo]) .media-upload input::file-selector-button{background:var(--faint);color:var(--ink)}
+/* 设置面板打开时分类栏只有 72px，计数收成纯数字，分类名不换行 */
+:is([data-style=pocket],[data-style=neargo]).settings-open .catalog .categories button:not(.active) small,:is([data-style=pocket],[data-style=neargo]).settings-open .catalog .categories small{background:transparent;color:var(--sub);min-width:0;padding:0}
+/* 操作区放顶部时，快捷按钮与分隔线留出间距 */
+:is([data-style=pocket],[data-style=neargo])[data-actions=top] .cart-shortcuts{padding-top:10px}

@@ -1,0 +1,85 @@
+/* 厨房与餐饮设定页面样式：类名以 kitchen- 开头，只用令牌。 */
+.kitchen-demo{display:inline-flex;align-items:center;gap:6px;font-size:var(--support);color:var(--sub);white-space:nowrap}
+.kitchen-demo select{min-height:40px;border:0;border-radius:var(--button-radius);background:var(--tile);color:var(--ink);padding:6px 8px;font-size:var(--support);max-width:150px}
+.kitchen-bar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;flex:none}
+.kitchen-bar>.search-box{flex:1 1 220px}
+.kitchen-push{flex:1}
+.kitchen-tags{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
+.kitchen-none,.kitchen-note{color:var(--sub);font-size:var(--support);line-height:1.6}
+.kitchen-none{padding:16px 0;text-align:center}
+.kitchen-h{font-size:var(--body);font-weight:var(--weight-strong);margin:4px 0}
+.kitchen-h-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kitchen-h-row>:is(h2,h3){flex:1;min-width:120px;overflow-wrap:anywhere}
+.kitchen-h-row h2{font-size:var(--panel-title)}
+.kitchen-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.kitchen-date{min-width:88px;font-variant-numeric:tabular-nums}
+
+/* 出品看板 */
+.kitchen-cols{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.kitchen-col{min-height:0;min-width:0;display:flex;flex-direction:column;background:var(--faint);border-radius:var(--radius);padding:10px}
+.kitchen-col>header{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 8px;flex:none}
+.kitchen-col h2{font-size:var(--panel-title)}
+.kitchen-col>div{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.kitchen-ticket{flex:none;min-width:0}
+.kitchen-strip{position:sticky;bottom:0;flex:none;min-height:48px;border:0;border-radius:var(--button-radius);background:var(--ink);color:var(--surface);font-size:var(--body);padding:10px 16px}
+.kitchen-strip[hidden]{display:none}
+.kitchen-pass-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:var(--gap);align-items:start;margin-top:10px}
+.kitchen-card-foot{margin-top:8px}
+
+/* 卡片里的分段开关：没选中的不要也变成白底 */
+.page-body .ui-card :is(.segmented-control,.ui-tabs) .btn:not(.active,.primary,.danger,.text){background:transparent}
+.page-body .ui-card>.segmented-control{width:fit-content}
+
+/* 左列表右内容 */
+.kitchen-home{columns:2;column-gap:var(--gap)}
+.kitchen-home>.ui-card{break-inside:avoid;margin-bottom:var(--gap)}
+.kitchen-menus{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:20px;align-items:start}
+.kitchen-menus>section,.kitchen-two>section{min-width:0}
+.kitchen-detail{display:flex;flex-direction:column;gap:12px}
+.kitchen-two{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,1.6fr);gap:20px;align-items:start}
+.kitchen-pick{display:flex;align-items:center;gap:4px;min-width:0}
+.kitchen-pick>.ui-row{flex:1;width:auto}
+.kitchen-move{display:inline-flex;gap:4px;flex:none}
+.kitchen-move svg{transform:rotate(90deg)}
+.kitchen-when{margin-top:12px;max-width:320px}
+.kitchen-combo-group{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:var(--tile);border-radius:var(--card-radius);padding:12px}
+.kitchen-combo-group>:first-child{flex:1;min-width:0}
+
+/* 表单 */
+.kitchen-form{display:flex;flex-direction:column;gap:14px;min-width:0}
+.kitchen-error{color:var(--error);font-size:var(--support)}
+.kitchen-error:empty{display:none}
+.kitchen-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-size:var(--body)}
+.kitchen-switch strong{font-weight:var(--weight-medium)}
+.kitchen-switch small,.kitchen-radios small,.kitchen-checks small{display:block;color:var(--sub);font-size:var(--support)}
+.kitchen-switch input,.kitchen-radios input,.kitchen-checks input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--primary)}
+.kitchen-radios,.kitchen-checks{border:0;padding:0;margin:0;min-width:0;display:grid;gap:6px}
+.kitchen-radios legend,.kitchen-checks legend{font-size:var(--support);color:var(--sub);padding:0 0 6px}
+.kitchen-checks{grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr))}
+:is(.kitchen-radios,.kitchen-checks) label{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border-radius:var(--button-radius);background:var(--tile);font-size:var(--body);min-width:0;overflow-wrap:anywhere}
+.kitchen-radios label:has(:disabled){opacity:.6}
+.kitchen-choice{display:flex;gap:6px;min-width:0}
+.kitchen-choice label{flex:1}
+.kitchen-extra{width:5.6em;border:0;border-radius:var(--button-radius);background:var(--tile);color:var(--ink);padding:8px;font-size:var(--body);text-align:right}
+.kitchen-add{display:flex;gap:8px;align-items:flex-end}
+.kitchen-add>:first-child{flex:1}
+.kitchen-dishes td small{display:block;color:var(--sub);font-size:var(--support)}
+
+/* 摆位和桌码 */
+.kitchen-nudge{display:inline-flex;gap:4px}
+.kitchen-nudge .btn{min-width:44px;min-height:44px}
+.kitchen-floor-scroll{overflow:auto;border-radius:var(--card-radius);background:var(--tile)}
+.kitchen-floor{position:relative}
+.kitchen-floor.editing{background-image:radial-gradient(var(--hair) 1.5px,transparent 1.5px);background-size:20px 20px}
+.kitchen-spot{position:absolute;width:136px;height:92px;border:0;border-radius:var(--card-radius);background:var(--surface);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:var(--body)}
+.kitchen-spot small{color:var(--sub);font-size:var(--support)}
+.kitchen-floor.editing .kitchen-spot{cursor:grab;touch-action:none}
+.kitchen-spot.selected{outline:3px solid var(--primary)}
+.kitchen-spot.hit{background:var(--warn-bg)}
+.kitchen-spot.off{opacity:.55}
+.kitchen-qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:var(--gap)}
+
+@media(max-width:950px){.kitchen-home{columns:1}.kitchen-two{grid-template-columns:minmax(0,1fr)}.kitchen-menus{grid-template-columns:minmax(170px,210px) minmax(0,1fr);gap:14px}}
+@media(max-width:800px){.kitchen-menus{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kitchen-board.page-body{overflow:auto}.kitchen-cols{display:flex;flex-direction:column;flex:none}.kitchen-col{flex:none}.kitchen-col>div{overflow:visible}.kitchen-combo-group{flex-direction:column}}
+@media(prefers-reduced-motion:no-preference){.kitchen-spot{transition:background .15s}}

@@ -1,0 +1,141 @@
+/* NearGo 风格：以 pocket.css 为底座，只写不同的部分。只改颜色、字重和控件外观，不改布局。
+   用色规则：
+   - 深色块（--panel-dark）放结果和最终动作：顶栏、账单合计、桌台详情动作、结账动作、客显付款区。
+   - 金色（--accent）只给四处：当前导航、数量角标、深色动作区里唯一的主按钮（下一步）、深色块上的金额；厨房的新单提示同「接单」。
+   - 黑色（--primary）给选中和普通主操作；桌台七态保留自己的颜色。
+   - 金色不放在浅底上当文字，浅底上改用 --accent-ink。 */
+:root[data-style=neargo]{
+  --panel-dark:#14181e;--bar-dark:#18181a;--on-dark:#fff;--on-dark-sub:#a7afba;--dark-control:#272d36;--dark-line:#ffffff24;
+  --accent:#e3b56b;--on-accent:#17130a;--accent-ink:#80530c;--accent-bg:#fbf1df;
+  --canvas:#f0f1f3;
+
+  /* 字号：七档，其他地方不再写具体数字。「大 / 特大」时每档一起加 2 / 4px */
+  --type-step:0px;
+  --type-label:calc(12px + var(--type-step));  /* 标签、时间、说明、数量 */
+  --type-body:calc(14px + var(--type-step));   /* 正文、按钮、菜名、价格、表格 */
+  --type-head:calc(16px + var(--type-step));   /* 区块小标题、最终动作按钮 */
+  --type-panel:calc(18px + var(--type-step));  /* 弹窗和面板标题、列表里的时间与号码 */
+  --type-page:calc(22px + var(--type-step));   /* 页标题、桌号、合计 */
+  --type-num:calc(32px + var(--type-step));    /* 主金额、叫号 */
+  --type-hero:calc(44px + var(--type-step));   /* 客显等远看的大字 */
+  /* 字重：两档。普通 400，强调 600（标题、按钮、菜名、金额、选中）。GlobalOne UI 最粗 600，大数字靠字号拉开 */
+  --type-regular:400;--type-strong:600;
+
+  /* 旧变量和基础样式里的数字，全部归到上面几档（--fN / --wN 由各样式文件引用，别的风格用原来的数字） */
+  --support:var(--type-label);--text-label:var(--type-label);--text-meta:var(--type-label);
+  --body:var(--type-body);--panel-title:var(--type-panel);--title:var(--type-page);
+  --f10:var(--type-label);--f11:var(--type-label);--f12:var(--type-label);
+  --f13:var(--type-body);--f14:var(--type-body);
+  --f15:var(--type-head);--f16:var(--type-head);--f17:var(--type-head);
+  --f18:var(--type-panel);--f19:var(--type-panel);--f20:var(--type-panel);
+  --f22:var(--type-page);--f24:var(--type-page);--f26:var(--type-page);--f28:var(--type-page);
+  --f32:var(--type-num);--f34:var(--type-num);--f36:var(--type-num);
+  --w400:var(--type-regular);--w500:var(--type-strong);--w600:var(--type-strong);--w700:var(--type-strong);
+  --weight-medium:var(--type-strong);--weight-strong:var(--type-strong);
+}
+:root[data-style=neargo][data-scale=large]{--type-step:2px}
+:root[data-style=neargo][data-scale=xlarge]{--type-step:4px}
+[data-style=neargo] :is(b,strong,h1,h2,h3,h4,.btn,.dish-name strong,.badge,.brand-symbol){font-weight:var(--type-strong)}
+[data-style=neargo] :is(h1,h2,h3){line-height:1.3}
+[data-style=neargo] :is(.dock .amount,.front-title .front-number){font-size:var(--type-num);font-weight:var(--type-strong);line-height:1.2}
+[data-style=neargo] :is(.dock-top h2,.table-detail-head h2){font-size:var(--type-page)}
+/* 没选中的导航、分段用普通字重，选中才加粗 */
+[data-style=neargo] :is(.management-submenu,.segmented-control,.table-view-switch,.settings-tabs,.table-status-filters,.sys-footer) .btn:not(.active),[data-style=neargo] :is(.ui-tabs,.ui-chips) button:not(.active){font-weight:var(--type-regular)}
+[data-style=neargo] :is(.ui-tabs,.ui-chips) button.active{font-weight:var(--type-strong)}
+
+/* 顶栏 */
+[data-style=neargo] .sysbar{background:var(--bar-dark);color:var(--on-dark)}
+[data-style=neargo] .sysbar :is(.brand-store,.sys-actions .btn){color:var(--on-dark)}
+[data-style=neargo] .sysbar .brand small{color:var(--on-dark-sub)}
+[data-style=neargo] .sysbar .btn{background:transparent;color:#d9dde3}
+[data-style=neargo] .sysbar .btn:hover:not(:disabled){background:var(--dark-control);color:var(--on-dark)}
+[data-style=neargo] .sysbar .brand-store:hover{color:var(--accent)}
+[data-style=neargo] .sysbar .sys-actions .btn.active{background:var(--dark-control);color:var(--on-dark)}
+[data-style=neargo] .brand-symbol{background:var(--accent);color:var(--on-accent)}
+[data-style=neargo] .work-nav .btn.active,[data-style=neargo] .sysbar .work-nav .btn.active:hover{background:var(--accent);color:var(--on-accent);font-weight:var(--type-strong)}
+[data-style=neargo] .bottom-nav{background:var(--bar-dark)}
+[data-style=neargo] .bottom-nav .btn:not(.active){color:#d9dde3}
+[data-style=neargo] .sysbar :focus-visible{outline-color:var(--accent)}
+
+/* 分类：选中为黑底白字 */
+[data-style=neargo] .categories button.active{background:var(--primary);color:var(--on-primary);font-weight:var(--type-strong)}
+[data-style=neargo] .catalog .categories small{background:var(--surface);color:var(--sub)}
+[data-style=neargo] .categories button.active small{background:#ffffff24;color:inherit}
+[data-style=neargo] .table-area-rail.categories button.active small{background:transparent;color:inherit;opacity:.8}
+[data-style=neargo].settings-open .catalog .categories button.active small{background:transparent;color:inherit}
+/* 直接落在灰底上的按钮用白底，和灰底分开 */
+[data-style=neargo] .page-body :is(.ui-chip,.ui-tabs):not(.active):not(:is(.ui-card,.ui-list,.ui-split-side,dialog,.drawer) *){background:var(--surface)}
+[data-style=neargo] :is(.front-heading-actions,.page-head) .btn:not(.primary,.text,.active,.danger){background:var(--surface)}
+
+/* 菜品卡：图占主位，下面只剩菜名和价格 */
+[data-style=neargo] .dish.picked::after{display:none}
+[data-style=neargo] .dish .badge{background:var(--accent);color:var(--on-accent);box-shadow:none;min-width:26px;height:26px;padding:0 7px;font-size:var(--type-label);line-height:26px}
+[data-style=neargo] :is(.tags,.dish-bottom>small):empty{display:none}
+[data-style=neargo] .dish-bottom b{font-weight:var(--type-strong)}
+[data-style=neargo][data-photos=on] .dish-bottom{margin-top:0}
+[data-style=neargo][data-photos=on] .dish-info .tags{order:3}
+[data-style=neargo] .dish.unavailable{background:var(--surface)}
+[data-style=neargo] .dish.unavailable .photo{opacity:1}
+[data-style=neargo] .dish.unavailable .photo img{filter:grayscale(1) contrast(.6) brightness(1.35);opacity:1}
+[data-style=neargo] .dish.unavailable .dish-info{color:var(--sub)}
+[data-style=neargo] .photo-flag{position:absolute;left:8px;top:8px;z-index:2;background:#22262d;color:#fff;border-radius:6px;padding:2px 8px;font-size:var(--text-label);font-weight:var(--type-strong);line-height:1.6}
+[data-style=neargo] .photo:has(.photo-initial){background:#f7f6f2}
+[data-style=neargo] .photo-initial{position:absolute;left:14px;bottom:8px;color:#c9c4b6;font-size:var(--type-num);line-height:1.1;font-weight:var(--type-strong)}
+
+/* 深色动作区：账单、桌台详情、结账 */
+[data-style=neargo] :is(.dock>.order-footer,.table-detail-footer,.checkout-modal .modal-footer,.ui-split-side>footer),[data-style=neargo][data-actions=top] .order-footer{background:var(--panel-dark);color:var(--on-dark);box-shadow:none;padding:14px 16px}
+[data-style=neargo] .order-footer :is(small,.total-row .btn,.discount-strip,.fees){color:var(--on-dark-sub)}
+[data-style=neargo] .order-footer .amount{color:var(--on-dark)}
+[data-style=neargo] .order-footer .discount-strip .btn{background:transparent;color:var(--accent)}
+[data-style=neargo] .order-footer .fees b{color:var(--on-dark)}
+[data-style=neargo] .discount-strip{background:transparent}
+[data-style=neargo] :is(.order-footer .order-actions,.table-detail-footer,.checkout-modal .modal-footer,.ui-split-side>footer) .btn{background:var(--dark-control);color:var(--on-dark);min-height:52px}
+[data-style=neargo] :is(.order-footer .order-actions,.table-detail-footer,.checkout-modal .modal-footer,.ui-split-side>footer) .btn.primary{background:var(--accent);color:var(--on-accent);font-weight:var(--type-strong)}
+[data-style=neargo] :is(.table-detail-footer,.checkout-modal .modal-footer,.ui-split-side>footer) .btn.danger{color:#ff9d94}
+[data-style=neargo] :is(.order-footer .order-actions,.table-detail-footer,.checkout-modal .modal-footer,.ui-split-side>footer) .btn:disabled{opacity:1;background:var(--dark-control);color:#8b94a1}
+[data-style=neargo] :is(.order-footer,.table-detail-footer,.checkout-modal .modal-footer,.ui-split-side>footer) :focus-visible{outline-color:var(--accent)}
+[data-style=neargo] .checkout-due b{font-weight:var(--type-strong)}
+[data-style=neargo] .ui-kv .ok :is(dt,dd){color:var(--accent-ink)}
+
+[data-style=neargo] .cashier-screen .ui-hero{gap:clamp(12px,2vw,24px)}
+/* 客显：左边账单，右边付款 */
+[data-style=neargo] .cashier-screen:is(.order,.pay,.done){padding:0;gap:0;align-items:stretch;overflow:hidden;background:var(--canvas)}
+[data-style=neargo] .cashier-screen .ui-hero{border-radius:0}
+[data-style=neargo] .cashier-screen-bill{padding:clamp(12px,3vw,32px);display:flex;flex-direction:column;gap:12px;overflow:hidden;min-height:0}
+[data-style=neargo] .cashier-screen-bill .ui-bill-lines{flex:1 1 auto;min-height:0;overflow:auto}
+[data-style=neargo] .cashier-screen-bill .ui-kv{flex:none}
+[data-style=neargo] .cashier-screen-bill .ui-kv .total{border:0}
+[data-style=neargo] .cashier-screen-bill .ui-kv .total dd{font-size:var(--title);font-weight:var(--type-strong)}
+@media(max-width:600px){[data-style=neargo] .cashier-screen:is(.order,.pay,.done){overflow:visible}}
+[data-style=neargo] .ui-hero h2{font-size:var(--type-hero)}
+[data-style=neargo] .ui-hero-amount{font-size:var(--type-hero)}
+[data-style=neargo] :is(.ui-hero h2,.ui-hero-amount){font-weight:var(--type-strong)}
+@media(max-width:1100px){[data-style=neargo] :is(.ui-hero h2,.ui-hero-amount){font-size:var(--type-num)}}
+
+/* 各页共用：列表选中、卡片标题、统计、左侧导航 */
+[data-style=neargo] .ui-row.selected{background:var(--accent-bg);box-shadow:inset 3px 0 var(--accent)}
+[data-style=neargo] :is(.ui-card>header :is(h2,h3),.ui-card>:is(h2,h3),.kitchen-h,.checkout-title h3,.checkout-summary h3,.settled-section h3,.detail-block h3,.admin-setting-cards h3,.product-section-title h3){font-size:var(--type-head)}
+[data-style=neargo] .ui-stats b{font-size:var(--type-page)}
+[data-style=neargo] :is(.management-submenu>.btn,.management-group-toggle.btn){font-size:var(--type-body)}
+[data-style=neargo] .management-submenu>.btn:not(.active):hover{color:var(--ink)}
+/* 演示用的下拉统一成虚线框，和正式控件区分开 */
+[data-style=neargo] :is(.kitchen-demo,.front-demo) select{background:var(--surface);box-shadow:none;border:1px dashed var(--sub)}
+
+/* 厨房：单子要站着看，桌号、菜名、份数放大一档；新单提示用金色 */
+[data-style=neargo] .ui-ticket>header strong{font-size:var(--type-page)}
+[data-style=neargo] .ui-ticket li :is(strong,em){font-size:var(--type-head)}
+[data-style=neargo] .kitchen-strip{background:var(--accent);color:var(--on-accent);font-size:var(--type-head);font-weight:var(--type-strong)}
+[data-style=neargo] .kitchen-pass-grid .ui-card>header :is(h2,h3){font-size:var(--type-panel)}
+
+/* 登录、选门店 */
+[data-style=neargo] .auth-story{background:var(--panel-dark);color:var(--on-dark);border-radius:var(--radius);padding:clamp(20px,4vw,48px);align-self:stretch;justify-content:center}
+[data-style=neargo] .auth-story h1{font-weight:var(--type-strong)}
+[data-style=neargo] .auth-workspace .auth-story>small{color:var(--accent)}
+[data-style=neargo] :is(.auth-story p,.auth-steps){color:var(--on-dark-sub)}
+[data-style=neargo] .auth-card{box-shadow:none}
+[data-style=neargo] .store-cards article{box-shadow:none}
+[data-style=neargo] :is(.admin-field>span,.ui-field-label){font-weight:var(--type-regular)}
+[data-style=neargo] .ui-split-side h2{font-size:var(--type-page)}
+[data-style=neargo] .gallery-index .active{background:var(--primary);color:var(--on-primary)}
+/* 大数字的字距同 Pocket（PosType.amountXL / amountL） */
+[data-style=neargo] :is(.dock .amount,.front-title .front-number,.ui-hero h2,.ui-hero-amount){letter-spacing:-.5px}

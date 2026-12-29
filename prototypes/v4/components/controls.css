@@ -1,0 +1,35 @@
+/* Shared control recipe; selected state is a flat tint across both workspaces. */
+.btn,.setting-options button{box-shadow:none;font-weight:var(--w500,500);letter-spacing:0}
+.btn.active,.setting-options button.active{box-shadow:none;background:var(--tint);color:var(--primary)}
+.btn:disabled{opacity:.5}.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.segmented-control{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.segmented-control .btn{min-height:36px;padding:7px 10px;font-size:var(--support);white-space:nowrap;background:var(--tile)}
+.segmented-control .btn.active{background:var(--tint);color:var(--primary)}
+.order-toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:4px var(--pad) 6px}
+.order-toolbar .search-box{flex:1 1 180px;min-width:70px;max-width:280px;min-height:36px;gap:6px;padding:0 10px}
+.order-toolbar .search-box input{font-size:var(--support);line-height:1.4}
+.order-toolbar .search-box .icon-btn{width:28px;min-width:28px;min-height:28px;padding:0}
+.order-toolbar .layout-toggle{margin-left:auto;width:36px;min-height:36px;padding:8px;background:var(--tile)}
+.layout-toggle svg{display:block;width:20px;height:20px}
+.menu-heading{padding:10px var(--pad) 6px;min-height:46px}.menu-heading h1{font-size:var(--title);line-height:1.3}
+.menu-heading h1 small{line-height:1.4}.menu-caption{min-height:22px;padding-bottom:4px}
+.dish-info{padding:10px;gap:5px}.dish-name strong{font-weight:var(--w600,600);line-height:1.45}
+.setting-options button{border-radius:var(--button-radius)}
+@media(max-width:540px){.order-toolbar{gap:4px}.order-toolbar .search-box{padding:0 8px;flex-basis:100px}.segmented-control{gap:2px}.segmented-control .btn{padding:7px 6px;font-size:var(--f11,11px)}.order-toolbar .layout-toggle{width:34px;flex-shrink:0}.order-toolbar .search-box input{font-size:var(--f12,12px)}}
+/* Category rails shrink within the catalog and scroll inside their own bounds. */
+.catalog{min-width:0;min-height:0}.catalog>.categories{min-width:0;min-height:0;max-width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}.catalog>.categories button{min-width:0;max-width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}.categories button>span{min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.4}.categories button>small{white-space:nowrap;min-width:0;font-size:var(--f11,11px)}.catalog:is(.cat-top,.cat-bottom)>.categories{overflow-x:auto;overflow-y:hidden}.catalog:is(.cat-top,.cat-bottom)>.categories button{max-width:none;flex-shrink:0}.catalog:is(.cat-top,.cat-bottom)>.categories button>span{white-space:nowrap}
+@media(max-width:950px){.catalog>.categories{overflow-x:auto;overflow-y:hidden}.catalog>.categories button{max-width:none;flex-shrink:0}.catalog>.categories button>span{white-space:nowrap}}
+.table-area-filters{flex-wrap:wrap;row-gap:4px}.table-view-switch{display:flex;gap:2px;margin-left:auto}.table-view-switch .btn{font-size:var(--f11,11px);min-height:30px;padding:6px 8px}.table-area-filters>small{margin-left:4px}.floor-area{margin-bottom:16px}.floor-area-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 0 8px}.floor-area-title h3{font-size:var(--f14,14px)}.floor-area-title small{font-size:var(--f10,10px)}.floor-viewport{overflow:auto;max-width:100%;border-radius:var(--radius);background:var(--tile)}.floor-canvas{width:900px;height:460px;position:relative;background-image:radial-gradient(#82928a22 1px,transparent 1px);background-size:20px 20px}.floor-landmark{position:absolute;color:var(--sub);font-size:var(--f11,11px);letter-spacing:2px}.floor-landmark.entrance{bottom:14px;left:420px;padding:6px 20px;background:var(--surface)}.floor-landmark.aisle{top:218px;left:430px}.floor-canvas .selected{box-shadow:inset 0 3px var(--primary),0 4px 16px #18382f14}.floor-plan-list{min-width:0}
+/* Table areas share the category rail; neutral table cards use soft elevation. */
+.table-board-with-rail{display:grid;grid-template-columns:var(--rail-width) minmax(0,1fr);grid-template-areas:'categories content';overflow:hidden}
+.table-board-content{grid-area:content;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.table-area-rail.categories{min-width:0;min-height:0;padding:8px 6px 8px 4px;border-radius:0;background:linear-gradient(90deg,color-mix(in srgb,var(--tint) 18%,var(--surface)),var(--surface));box-shadow:6px 0 12px -10px #18382f50;overflow:auto}
+.table-area-rail.categories button{min-width:0;max-width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;min-height:44px;padding:10px 8px;font-size:var(--body);border-radius:6px;margin-bottom:2px}
+.table-area-rail button>span{overflow-wrap:anywhere;white-space:normal;line-height:1.4}.table-area-rail button>small{font-size:var(--f10,10px);white-space:nowrap}
+.table-heading{padding:12px}.table-status-filters{padding:0 12px 8px;gap:4px}.table-status-filters .btn{font-size:var(--f11,11px);padding:6px 8px;min-height:32px}.table-area-filters{background:transparent;padding:2px 12px 6px}.table-view-switch{margin-left:0}.table-area-filters>small{margin-left:auto}.table-grid-scroll{padding:10px 12px 14px}
+.table-grid{grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px}
+.floor-canvas .selected{background:#fff;box-shadow:inset 0 3px var(--primary),0 3px 12px #18221e15}
+@media(max-width:950px){.table-board-with-rail{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);grid-template-areas:'categories' 'content'}.table-area-rail.categories{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;padding:4px 8px;box-shadow:0 6px 12px -10px #18382f50;min-height:48px}.table-area-rail.categories button{width:auto;flex-shrink:0;max-width:none;margin:0;min-height:40px}.table-area-rail.categories button>span{white-space:nowrap}}
+@media(max-width:540px){.table-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.table-heading{padding:10px}.table-grid-scroll{padding:8px 10px 12px}}
+.system-entry.btn{width:38px;min-width:38px;padding:8px;display:inline-flex;align-items:center;justify-content:center}.system-entry svg{width:21px;height:21px;flex:none}.shape-settings{padding:10px 0}.shape-settings summary{font-size:var(--f12,12px);color:var(--sub);cursor:pointer;padding:6px 0}.shape-settings[open] summary{margin-bottom:8px}
+.settings-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.settings-tabs>.btn{min-width:0;justify-content:center;padding:8px 4px}

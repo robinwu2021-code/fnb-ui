@@ -1,0 +1,123 @@
+// C9 开班、钱箱与交班；C10 餐饮日结；C11 钱箱日结与刷卡批次。三页从交班串起来。
+import {esc,money,btn,tag,banner,stateView,tabs,listRow,list,card,splitView,keyValues,statStrip,receiptPaper,resultView,field,formGrid,dataTable,dateSwitcher,choice,toFen} from '../../components/index.mjs';
+import {makePage,can,sceneOf,demo,approve,now,soonTag,roles,busyTables} from './common.mjs';
+import {shift,shifts,cardBatches,methodName,daily,today,yesterday,dayIssues,nextNo,unpaidChecks,exceptions} from './data.mjs';
+import {quote,DENOMS,countTotal,drawerExpected} from './calc.mjs';
+
+const pair=(x,ctx)=>Array.isArray(x)?ctx.L(...x):x||'';
+const me=()=>demo.role==='cashier'?['林晓','Lin Xiao']:roles.find(r=>r[0]===demo.role).slice(1);
+const openTables=busyTables;
+const signed=n=>(n>0?'+':'')+money(n);
+const shortBy=(n,ctx)=>n===0?ctx.L('没有差异','No difference'):n>0?ctx.L('多了 ','Over by ')+money(n):ctx.L('少了 ','Short by ')+money(-n);
+
+// —— C9 ——
+let reasonError=false,floatError='';
+const salesRows=(s,ctx)=>Object.entries(s.sales).filter(([,v])=>v).map(([k,v])=>[methodName(k,ctx),money(v)]);
+function openForm(ctx,offline){
+  const {L}=ctx,other=sceneOf('cashier-shift')==='other';
+  return `<div class="cashier-cols">${card({title:L('开班','Open shift'),body:`<div class="cashier-stack">${other?banner({tone:'warn',text:L('1号收银台还有张敏的班没有交。请先交班，或由主管代交。','Zhang Min’s shift on Register 01 is still open. It must be closed first, or by a supervisor.'),actionHtml:btn({label:L('代为交班','Close for them'),action:'cashier-shift-take',variant:'text',size:'sm'})}):banner({tone:'info',text:L('还没开班。开班后才能收现金、开钱箱。','No open shift. Open one to take cash or open the drawer.')})}<form id="cashier-open" data-form="cashier-shift-open">${formGrid(field({label:L('备用金','Opening float'),name:'float',type:'text',value:'500.00',unit:'¥',error:floatError,attrs:'inputmode="decimal" autocomplete="off"',disabled:offline||other,hint:L('点一下钱箱里的零钱再填','Count the change in the drawer first')})+field({label:L('收银台','Register'),name:'register',type:'select',options:[['1',L('1号收银台','Register 01')],['2',L('2号收银台','Register 02')]],disabled:offline||other}))}</form>${btn({label:L('开班','Open shift'),variant:'primary',size:'lg',submit:true,form:'cashier-open',disabled:offline||other})}</div>`})}${card({title:L('今天的班次','Shifts today'),body:shiftRows(ctx)})}</div>`;
+}
+const shiftRows=ctx=>list(shifts.map(s=>listRow({icon:'user',title:pair(s.by,ctx)+' · '+pair(s.register,ctx),tags:tag(...(s.state==='open'?[ctx.L('未交班','Open'),'warn']:[ctx.L('已交班','Closed'),'ok'])),sub:`${s.id} · ${s.time}`,value:money(s.live?shift.cashIn:s.cash)})));
+function report(ctx){
+  const {L}=ctx,s=shift,expected=drawerExpected(s),counted=countTotal(s.counts);
+  return receiptPaper({title:ctx.storeName(),sub:L('交班报表','Shift report')+' · '+s.id,rows:[[L('收银员','Cashier'),pair(s.by,ctx)],[L('时间','Time'),`${s.opened}–${s.closedAt||'—'}`],'-',...salesRows(s,ctx),[L('营业额','Sales'),money(Object.values(s.sales).reduce((a,b)=>a+b,0)),'strong'],'-',[L('备用金','Float'),money(s.float)],[L('现金收入','Cash in'),money(s.cashIn)],[L('退现金','Cash refunds'),money(-s.cashRefund)],...s.moves.map(m=>[pair(m.reason,ctx),signed(m.kind==='in'?m.amount:-m.amount)]),[L('钱箱应有','Expected'),money(expected)],[L('点钞','Counted'),money(counted)],[L('差异','Difference'),signed(counted-expected),'strong'],...(s.reason?[[L('原因','Reason'),s.reason]]:[])],foot:L('示例，不是正式凭证','Sample only')});
+}
+const shiftPage=makePage({route:'cashier-shift',title:['交班与钱箱','Shift & cash drawer'],entry:[{place:'shift'},{place:'manage'}],back:'manage',fill:true,need:'shift',
+  states:[['none','未开班','No open shift'],['other','别人还没交班','Someone else’s shift open'],['unsynced','有订单待同步','Unsynced orders'],['nodiff','点钞没有差异','Count matches']],offline:['离线中，不能开班、交班或动钱箱；数字是上次连线时的。','Offline. Shift and drawer actions are unavailable; figures are from the last sync.'],
+  empty:['今天还没有班次','No shifts today','开班后会列在这里。','They appear here once opened.'],
+  head:ctx=>shift.state==='open'&&!['none','other'].includes(sceneOf('cashier-shift'))?btn({label:ctx.L('存入现金','Cash in'),icon:'plus',action:'cashier-move',data:{kind:'in'},disabled:!ctx.online})+btn({label:ctx.L('取出现金','Cash out'),icon:'minus',action:'cashier-move',data:{kind:'out'},disabled:!ctx.online}):'',
+  body(ctx,{scene,offline}){
+    const {L}=ctx,s=shift;
+    if(['none','other'].includes(scene)||s.state==='none')return openForm(ctx,offline);
+    if(s.state==='closed')return splitView({main:card({body:resultView({title:L('已交班','Shift closed'),text:L('接下来做日结。两种日结分开做：餐饮日结关营业日，钱箱日结关钱箱和班次。','Next, close the day. The dining day and the cash drawer are closed separately.'),actionsHtml:btn({label:L('餐饮日结','Dining day close'),action:'page-open',data:{route:'cashier-day-close'},variant:'primary'})+btn({label:L('钱箱日结','Drawer day close'),action:'page-open',data:{route:'cashier-drawer-close'}})+btn({label:L('开新的一班','Open new shift'),action:'cashier-shift-new'})})}),side:`<div class="cashier-paper">${report(ctx)}</div>`,sideFoot:btn({label:L('打印交班报表','Print report'),icon:'print',action:'cashier-shift-print',size:'lg'}),label:L('交班报表','Shift report')});
+    const expected=drawerExpected(s),filled=Object.values(s.counts).some(v=>v!==''&&v!=null);
+    if(scene==='nodiff'){let rest=expected;s.counts={};for(const d of DENOMS){s.counts[d]=String(Math.floor(rest/d));rest%=d;}}
+    const counted=countTotal(s.counts),has=filled||scene==='nodiff',diff=counted-expected,tables=openTables(ctx),unsynced=s.unsynced||(scene==='unsynced'?2:0);
+    const main=`<div class="cashier-stack">${tables.length?banner({tone:'warn',text:L(`还有 ${tables.length} 桌没结：${tables.slice(0,5).map(t=>t.id).join('、')}${tables.length>5?'…':''}。可以交班，下一班接着收。`,`${tables.length} tables unsettled: ${tables.slice(0,5).map(t=>t.id).join(', ')}. You may close; the next shift collects.`),actionHtml:btn({label:L('去看','View'),action:'cashier-go-tables',variant:'text',size:'sm'})}):''}${unsynced?banner({tone:'warn',icon:'sync',text:L(`${unsynced} 笔离线收款待同步，交班后会继续上传。`,`${unsynced} offline payments not synced. They keep uploading after closing.`)}):''}${statStrip([{label:L('钱箱应有','Expected in drawer'),value:money(expected)},{label:L('现金收入','Cash in'),value:money(s.cashIn)},{label:L('收款笔数','Payments'),value:String(s.count)}])}${card({title:`${pair(s.by,ctx)} · ${pair(s.register,ctx)}`,extra:tag(L('已开班 ','Open since ')+s.opened,'ok'),body:keyValues([[L('备用金','Float'),money(s.float)],[L('现金收入','Cash in'),money(s.cashIn)],[L('退现金','Cash refunds'),money(-s.cashRefund)],[L('存入和取出','Cash moves'),signed(s.moves.reduce((n,m)=>n+(m.kind==='in'?m.amount:-m.amount),0))],[L('钱箱应有','Expected'),money(expected),'total']])})}<div class="cashier-cols">${card({title:L('钱箱存取','Cash moves'),body:s.moves.length?list(s.moves.map(m=>listRow({title:pair(m.reason,ctx),sub:`${m.time} · ${pair(m.by,ctx)}`,value:signed(m.kind==='in'?m.amount:-m.amount)}))):stateView({title:L('还没有存取','No cash moves')})})}${card({title:L('各种收款','By method'),body:keyValues(salesRows(s,ctx))})}</div></div>`;
+    const side=`<div class="cashier-stack"><h2>${L('点钞','Count cash')}</h2><div class="cashier-count">${DENOMS.map(d=>`<label><span>${money(d)}</span><input id="cashier-count-${d}" data-input="cashier-count" data-denom="${d}" type="text" inputmode="numeric" autocomplete="off" value="${esc(s.counts[d]??'')}" placeholder="0"${offline?' disabled':''} aria-label="${esc(money(d)+L(' 张数',' count'))}"><b>${money(d*(Number(s.counts[d])||0))}</b></label>`).join('')}</div>${keyValues([[L('点到','Counted'),money(counted)],[L('应有','Expected'),money(expected)],[L('差异','Difference'),has?shortBy(diff,ctx):L('还没点','Not counted'),!has?'':diff?'warn':'ok']])}${has&&diff?field({label:L('差异原因','Reason for difference'),id:'cashier-reason',input:'cashier-reason',value:s.reason,required:true,error:reasonError?L('有差异要写原因','A reason is required'):'',placeholder:L('例如：找零多给了','e.g. gave too much change')}):''}</div>`;
+    return splitView({main,side,sideFoot:btn({label:has?L('交班','Close shift'):L('先点钞再交班','Count cash first'),variant:'primary',size:'lg',action:'cashier-shift-close',disabled:offline||!has}),label:L('点钞','Count cash')});
+  },
+  actions:{
+    'cashier-go-tables':(_,ctx)=>ctx.openTables(),
+    'cashier-shift-take'(_,ctx){approve(ctx,ctx.L('代张敏交班','Close Zhang Min’s shift')).then(who=>{if(!who)return;demo.scenes['cashier-shift']='none';ctx.toast('已代为交班，可以开班了','Closed. You can open a shift now');ctx.render();});},
+    'cashier-move'(el,ctx){const {L}=ctx,into=el.dataset.kind==='in';ctx.drawer({title:into?L('存入现金','Cash in'):L('取出现金','Cash out'),body:`<form id="cashier-move" data-form="cashier-move"><input type="hidden" name="kind" value="${el.dataset.kind}">${formGrid(field({label:L('金额','Amount'),name:'amount',unit:'¥',required:true,attrs:'inputmode="decimal" autocomplete="off"',wide:true})+field({label:L('原因','Reason'),name:'reason',type:'select',wide:true,options:into?[['change',L('补零钱','Add change')],['return',L('还回来','Returned')]]:[['buy',L('临时采买','Petty purchase')],['bank',L('存银行','Bank deposit')],['other',L('其他','Other')]]}))}</form>${into?'':banner({tone:'neutral',text:L('取出 ¥200 以上要主管授权。','Taking out over ¥200 needs approval.')})}`,footer:btn({label:L('确定','Confirm'),submit:true,form:'cashier-move',variant:'primary'})});},
+    async 'cashier-shift-close'(_,ctx){
+      const s=shift,{L}=ctx,diff=countTotal(s.counts)-drawerExpected(s);
+      if(diff&&!s.reason.trim()){reasonError=true;ctx.render();document.getElementById('cashier-reason')?.focus();return;}
+      if(!await ctx.confirm({title:L('确认交班？','Close this shift?'),text:L(`点到 ${money(countTotal(s.counts))}，${shortBy(diff,ctx)}。交班后不能再改。`,`Counted ${money(countTotal(s.counts))}. ${shortBy(diff,ctx)}. This cannot be changed later.`),ok:L('交班','Close shift')}))return;
+      s.state='closed';s.closedAt=now();s.diff=diff;const row=shifts.find(x=>x.live);if(row)Object.assign(row,{state:'closed',cash:s.cashIn,diff,time:`${s.opened}–${s.closedAt}`,live:false});ctx.render();
+    },
+    'cashier-shift-new'(_,ctx){shift.state='none';ctx.render();},'cashier-shift-print'(_,ctx){ctx.toast('已送到打印机（演示）','Sent to printer (demo)');}
+  },
+  inputs:{'cashier-count'(v,ctx,el){shift.counts[el.dataset.denom]=v.replace(/\D/g,'').slice(0,4);ctx.render();},'cashier-reason'(v,ctx){shift.reason=v;if(reasonError&&v.trim()){reasonError=false;ctx.render();}}},
+  forms:{
+    'cashier-shift-open'(v,ctx){const n=toFen(v.float);if(n==null){floatError=ctx.L('请填金额，例如 500.00','Enter an amount, e.g. 500.00');return ctx.render();}floatError='';demo.scenes['cashier-shift']='normal';const id=nextNo('S1228-');Object.assign(shift,{state:'open',id,by:me(),register:v.register==='2'?['2号收银台','Register 02']:['1号收银台','Register 01'],opened:now(),closedAt:'',float:n,cashIn:0,cashRefund:0,sales:{},count:0,moves:[],unsynced:0,counts:{},reason:''});for(const s of shifts)s.live=false;shifts.push({id,by:shift.by,register:shift.register,time:shift.opened+'–',cash:0,diff:0,state:'open',live:true});ctx.toast('已开班','Shift opened');ctx.render();},
+    async 'cashier-move'(v,ctx){
+      const n=toFen(v.amount),out=v.kind==='out';if(!n)return ctx.toast('金额不对','Invalid amount');if(out&&n>drawerExpected(shift))return ctx.toast('钱箱里没有这么多','Not enough cash in the drawer');
+      ctx.closeDrawer();if(out&&n>20000&&!await approve(ctx,ctx.L(`从钱箱取出 ${money(n)}`,`Take ${money(n)} out of the drawer`)))return;
+      shift.moves.push({id:nextNo('mv'),kind:v.kind,amount:n,reason:({change:['补零钱','Added change'],return:['还回来','Returned'],buy:['临时采买','Petty purchase'],bank:['存银行','Bank deposit'],other:['其他','Other']})[v.reason],time:now(),by:me()});ctx.toast(out?'已取出':'已存入','Saved');ctx.render();
+    }
+  }
+});
+
+// —— C10 餐饮日结 ——
+const dc={ago:1,ack:false,busy:false,late:[]};
+const dayOf=ago=>Object.keys(daily)[ago];
+const dayClose=makePage({route:'cashier-day-close',title:['餐饮日结','Dining day close'],entry:{place:'manage'},back:'cashier-shift',fill:true,offline:['离线中，只能看，不能日结。','Offline. View only.'],
+  states:[['ready','都处理好了','Ready to close'],['unknown','结果不明','Result unknown'],['closed','已日结','Closed']],empty:['这一天没有营业','No business this day','没有桌单和订单，不用日结。','No orders, nothing to close.'],
+  enter(){dc.ack=false;dc.busy=false;},
+  body(ctx,{scene,offline}){
+    const {L}=ctx,date=dayOf(dc.ago),d=daily[date],isToday=dc.ago===0,closed=d.closed||scene==='closed',live=openTables(ctx).length;
+    const issues=isToday?[]:date===yesterday&&scene!=='ready'?dayIssues:[],todo=issues.filter(i=>!i.done&&!i.carry),carried=issues.filter(i=>i.carry),groups=[...new Set(todo.map(i=>i.kind[0]))];
+    const switcher=`<div class="cashier-between">${dateSwitcher({text:date,action:'cashier-day-move',L,nextDisabled:dc.ago===0})}${tag(...(closed?[L('已日结','Closed'),'ok']:isToday?[L('营业中','In business'),'info']:[L('还没日结','Not closed'),'warn']))}</div>`;
+    let content;
+    if(scene==='unknown'&&!closed)content=card({body:resultView({tone:'warn',title:L('不知道有没有日结成功','Close result unknown'),text:L('请先查询，不要重复日结。','Check first. Do not close again.'),actionsHtml:btn({label:L('查询结果','Check result'),action:'cashier-day-check',variant:'primary'})})});
+    else if(closed)content=`${card({body:resultView({title:L('已日结','Day closed'),text:`${pair(d.by||['陈明','Chen Ming'],ctx)} · ${d.at||now()}`,actionsHtml:btn({label:L('看餐饮日报','Daily report'),action:'page-open',data:{route:'cashier-daily',params:JSON.stringify({date})},variant:'primary'})+btn({label:L('钱箱日结','Drawer day close'),action:'page-open',data:{route:'cashier-drawer-close'}})})})}${card({title:L('补记','Late entries'),extra:soonTag(ctx),body:`${dc.late.length?list(dc.late.map(x=>listRow({title:x.text,sub:x.time}))):`<p>${L('日结后才发现的事，写在这里，不改已关的数字。','Note anything found after closing. Closed figures do not change.')}</p>`}${btn({label:L('加一条','Add note'),action:'cashier-day-late'})}`})}`;
+    else if(isToday)content=`${banner({text:L('今天还在营业，次日 04:00 后才能日结。现在可以先看还有什么没处理。','Still in business. You can close after 04:00 tomorrow; preview below.')})}${card({title:L('现在还没处理的','Open right now'),body:list([listRow({icon:'table',title:L('还没结的桌','Unsettled tables'),value:String(live),action:'cashier-go-tables',chevron:true}),listRow({icon:'receipt',title:L('没结的账单','Unsettled bills'),value:String(unpaidChecks.filter(u=>u.state==='open').length),action:'page-open',data:{route:'cashier-exceptions',params:'{"tab":"unpaid"}'},chevron:true}),listRow({icon:'alert',title:L('订单异常','Order issues'),value:String(exceptions.filter(e=>!e.done).length),action:'page-open',data:{route:'cashier-exceptions'},chevron:true})])})}`;
+    else content=`${todo.length?banner({tone:'warn',text:L(`还有 ${todo.length} 件没处理，处理完才能日结。`,`${todo.length} items left before closing.`)}):banner({tone:'ok',text:L('都处理好了，可以日结。','All clear. Ready to close.')})}${groups.map(g=>{const own=todo.filter(i=>i.kind[0]===g);return card({title:L(...own[0].kind),extra:tag(String(own.length),'warn'),body:list(own.map(i=>listRow({title:pair(i.title,ctx),trail:btn({label:L('去处理','Handle'),action:'cashier-day-go',data:{id:i.id},size:'sm'})+btn({label:L('已处理（演示）','Done (demo)'),action:'cashier-day-done',data:{id:i.id},size:'sm',variant:'text'})+btn({label:L('留到今天','Carry over'),action:'cashier-day-carry',data:{id:i.id},size:'sm',variant:'text'})})))});}).join('')}${carried.length?card({title:L('留到今天的事','Carried to today'),extra:soonTag(ctx),body:list(carried.map(i=>listRow({title:pair(i.title,ctx),sub:L('负责：','Owner: ')+pair(i.carry,ctx),trail:btn({label:L('拿回来','Undo'),action:'cashier-day-carry',data:{id:i.id},size:'sm',variant:'text'})})))}):''}`;
+    const unpaid=dayIssues.some(i=>i.id==='i2'&&!i.done)&&date===yesterday?quote(unpaidChecks.find(u=>u.id==='U-0021').lines).due:0,side=`<div class="cashier-stack"><h2>${L('当天汇总','Day summary')}</h2>${keyValues([[L('营业额','Sales'),money(d.sales)],[L('退款','Refunds'),money(-d.refunds)],[L('优惠','Offers'),money(-d.discount)],[L('单数','Orders'),String(d.orders)],[L('客数','Guests'),String(d.guests)],...(unpaid?[[L('没收的钱','Uncollected'),money(unpaid),'warn']]:[])])}${!closed&&!isToday&&unpaid?choice({label:L(`我知道还有 ${money(unpaid)} 没收`,`I understand ${money(unpaid)} is uncollected`),name:'ack',checked:dc.ack,input:'cashier-day-ack'}):''}<small>${L('餐饮日结关的是营业日。钱箱和班次在「钱箱日结」关。','This closes the business day. Drawers and shifts close under Drawer day close.')}</small></div>`;
+    const ok=can('dayClose')&&!offline&&!todo.length&&(!unpaid||dc.ack)&&!dc.busy;
+    return splitView({main:`<div class="cashier-stack">${switcher}${content}</div>`,side,label:L('当天汇总','Day summary'),sideFoot:closed||isToday||scene==='unknown'?btn({label:L('去钱箱日结','Drawer day close'),action:'page-open',data:{route:'cashier-drawer-close'},size:'lg'}):btn({label:!can('dayClose')?L('要主管或店长日结','Supervisor or manager only'):L('确认日结','Close day'),variant:'primary',size:'lg',action:'cashier-day-ok',loading:dc.busy,disabled:!ok})});
+  },
+  actions:{
+    'cashier-day-move'(el,ctx){dc.ago=Math.min(Object.keys(daily).length-1,Math.max(0,dc.ago-Number(el.dataset.delta)));dc.ack=false;ctx.render();},
+    'cashier-day-go'(el,ctx){const i=dayIssues.find(x=>x.id===el.dataset.id);if(i.go==='tables')ctx.openTables(i.table);else ctx.go(i.go,i.params||{});},
+    'cashier-day-done'(el,ctx){dayIssues.find(x=>x.id===el.dataset.id).done=true;ctx.render();},
+    'cashier-day-carry'(el,ctx){const i=dayIssues.find(x=>x.id===el.dataset.id);i.carry=i.carry?null:['陈明','Chen Ming'];ctx.render();},
+    'cashier-day-check'(_,ctx){demo.scenes['cashier-day-close']='normal';finishDay(ctx);},
+    async 'cashier-day-ok'(_,ctx){const {L}=ctx;if(!await ctx.confirm({title:L('确认日结？','Close the day?'),text:L(`${dayOf(dc.ago)} 日结后，这一天的桌单和金额不能再改。`,`After closing ${dayOf(dc.ago)}, its orders and amounts cannot be changed.`),ok:L('日结','Close day')}))return;dc.busy=true;ctx.render();setTimeout(()=>finishDay(ctx),900);},
+    async 'cashier-day-late'(_,ctx){const {L}=ctx;ctx.drawer({title:L('补记','Late entry'),body:`<form id="cashier-late" data-form="cashier-day-late">${field({label:L('发生了什么','What happened'),name:'text',type:'textarea',required:true})}</form>`,footer:btn({label:L('保存','Save'),submit:true,form:'cashier-late',variant:'primary'})});}
+  },
+  inputs:{'cashier-day-ack'(v,ctx){dc.ack=v;ctx.render();}},
+  forms:{'cashier-day-late'(v,ctx){if(!v.text.trim())return;dc.late.push({text:v.text.trim(),time:now()});ctx.closeDrawer();ctx.render();}}
+});
+function finishDay(ctx){dc.busy=false;const d=daily[dayOf(dc.ago)];Object.assign(d,{closed:true,by:me(),at:'12-28 '+now()});ctx.toast('已日结','Day closed');ctx.render();}
+
+// —— C11 钱箱日结 ——
+const de={tab:'shifts',done:null,preview:false};
+const drawerClose=makePage({route:'cashier-drawer-close',title:['钱箱日结','Drawer day close'],entry:{place:'manage'},back:'cashier-shift',fill:true,offline:['离线中，看不到最新的班次，不能日结。','Offline. Shifts may be outdated; closing is unavailable.'],
+  states:[['unsynced','离线订单待同步','Unsynced orders'],['closed','已日结','Closed'],['ready','都交班了','All shifts closed']],empty:['今天还没有班次','No shifts today'],
+  body(ctx,{scene,offline}){
+    const {L}=ctx,ready=scene==='ready',rows=shifts.map(s=>({...s,state:ready?'closed':s.state,cash:s.live?shift.cashIn:s.cash})),open=rows.filter(s=>s.state==='open'),unsynced=shift.unsynced||(scene==='unsynced'?3:0),batches=cardBatches.filter(b=>b.state==='open'),unsure=batches.reduce((n,b)=>n+b.unsure,0),closed=de.done||scene==='closed';
+    const cash=rows.reduce((n,s)=>n+s.cash,0),diff=rows.reduce((n,s)=>n+s.diff,0);
+    const shiftTable=dataTable({label:L('班次','Shifts'),rows,cols:[{key:'by',label:L('收银员','Cashier'),cell:r=>esc(pair(r.by,ctx))},{key:'register',label:L('收银台','Register'),cell:r=>esc(pair(r.register,ctx))},{key:'time',label:L('时间','Time')},{key:'cash',label:L('现金收入','Cash in'),align:'right',cell:r=>money(r.cash)},{key:'diff',label:L('点钞差异','Difference'),align:'right',cell:r=>r.state==='open'?'—':r.diff?signed(r.diff):L('无','None')},{key:'state',label:L('状态','Status'),cell:r=>r.state==='open'?tag(L('未交班','Open'),'warn'):tag(L('已交班','Closed'),'ok')}],foot:{by:L('合计','Total'),cash:money(cash),diff:diff?signed(diff):L('无','None')}});
+    const batchList=card({title:L('刷卡批次','Card batches'),body:`${banner({text:L('结帐后，这批刷卡不能取消，只能退款。','After settling, card payments can only be refunded, not cancelled.')})}${list(cardBatches.map(b=>listRow({icon:'card',title:`${b.id} · ${b.terminal}`,tags:tag(...(b.state==='settled'?[L('已结帐','Settled'),'ok']:b.unsure?[L(`${b.unsure} 笔待核对`,`${b.unsure} unconfirmed`),'warn']:[L('未结帐','Open'),'info'])),sub:`${b.count} ${L('笔','payments')} · ${money(b.amount)}`,trail:b.state==='open'?btn({label:L('结帐','Settle'),action:'cashier-batch-settle',data:{id:b.id},size:'sm',disabled:offline||!can('shift')}):''})))}`});
+    const blocks=[open.length&&banner({tone:'warn',text:L(`还有 ${open.length} 个班次没交班`,`${open.length} shift still open`),actionHtml:btn({label:L('去交班','Close shift'),action:'page-open',data:{route:'cashier-shift'},variant:'text',size:'sm'})}),unsynced&&banner({tone:'warn',icon:'sync',text:L(`${unsynced} 笔离线订单没有同步，要先同步`,`${unsynced} offline orders must sync first`),actionHtml:btn({label:L('去同步','Sync'),action:'cashier-drawer-sync',variant:'text',size:'sm'})}),unsure&&banner({tone:'warn',icon:'card',text:L(`${unsure} 笔刷卡结果待核对，日结要店长或主管授权`,`${unsure} card result unconfirmed. Closing needs approval`)}),!can('dayClose')&&banner({tone:'neutral',icon:'lock',text:L('这个角色没有日结权限，只能看班次。','This role can view shifts but not close the day.')})].filter(Boolean).join('');
+    const d=daily[today],paper=receiptPaper({title:ctx.storeName(),sub:L('日结单','Day close')+' · '+today+(closed?'':L('（预览）',' (preview)')),rows:[[L('营业额','Sales'),money(d.sales)],[L('笔数','Payments'),String(d.orders)],[L('退款','Refunds'),money(-d.refunds)],[L('折扣','Discounts'),money(-d.discount)],'-',...rows.map(s=>[pair(s.by,ctx)+L(' 现金',' cash'),money(s.cash)]),[L('点钞差异','Difference'),diff?signed(diff):L('无','None')],'-',...cardBatches.map(b=>[b.id,money(b.amount)])],foot:L('示例，不是正式凭证','Sample only')});
+    const main=`<div class="cashier-stack">${closed?banner({tone:'ok',text:L('今天已日结','Closed today')+(de.done?` · ${pair(de.done.by,ctx)} · ${de.done.at}`:'')}):blocks}${statStrip([{label:L('营业额','Sales'),value:money(d.sales)},{label:L('现金收入','Cash in'),value:money(cash)},{label:L('点钞差异','Difference'),value:diff?signed(diff):L('无','None'),tone:diff?'warn':''}])}${tabs({label:L('钱箱日结','Drawer day close'),action:'cashier-drawer-tab',value:de.tab,items:[['shifts',L('班次','Shifts'),rows.length],['cards',L('刷卡批次','Card batches'),batches.length]]})}${de.tab==='shifts'?shiftTable:batchList}</div>`;
+    return splitView({main,side:`<div class="cashier-paper">${paper}</div>`,label:L('日结单','Day close slip'),sideFoot:closed?btn({label:L('补印日结单','Reprint'),icon:'print',action:'cashier-shift-print',size:'lg'})+btn({label:L('去餐饮日结','Dining day close'),action:'page-open',data:{route:'cashier-day-close'},size:'lg',variant:'primary'}):btn({label:L('确认日结','Close day'),variant:'primary',size:'lg',action:'cashier-drawer-ok',disabled:offline||!!open.length||!!unsynced||!can('dayClose')})});
+  },
+  actions:{
+    'cashier-drawer-tab'(el,ctx){de.tab=el.dataset.value;ctx.render();},
+    'cashier-drawer-sync'(_,ctx){shift.unsynced=0;demo.scenes['cashier-drawer-close']='normal';ctx.toast('已同步（演示）','Synced (demo)');ctx.render();},
+    async 'cashier-batch-settle'(el,ctx){const b=cardBatches.find(x=>x.id===el.dataset.id),{L}=ctx;if(b.unsure&&!await approve(ctx,L(`${b.id} 有 ${b.unsure} 笔待核对，仍要结帐`,`${b.id} has ${b.unsure} unconfirmed. Settle anyway`)))return;if(!await ctx.confirm({title:L('这批刷卡结帐？','Settle this batch?'),text:L(`${b.count} 笔，${money(b.amount)}。结帐后不能取消交易。`,`${b.count} payments, ${money(b.amount)}. They cannot be cancelled afterwards.`),ok:L('结帐','Settle')}))return;b.state='settled';b.unsure=0;ctx.render();},
+    async 'cashier-drawer-ok'(_,ctx){
+      const {L}=ctx,unsure=cardBatches.some(b=>b.state==='open'&&b.unsure);
+      // 有待核对的刷卡时，即使是主管自己按，也再确认一次
+      if(!await ctx.confirm({title:L('确认钱箱日结？','Close the drawer day?'),text:unsure?L('还有刷卡结果待核对，日结后要到后台处理。未结帐的刷卡批次会一起结帐。','Some card results are unconfirmed and must be handled in the back office. Open batches are settled too.'):L('未结帐的刷卡批次会一起结帐，之后不能再开今天的班。','Open card batches are settled too. No more shifts can open today.'),ok:L('日结','Close day')}))return;
+      if(unsure&&!await approve(ctx,L('有待核对刷卡，仍要日结','Close with unconfirmed card payments')))return;
+      for(const b of cardBatches)Object.assign(b,{state:'settled',unsure:0});de.done={by:me(),at:now()};demo.scenes['cashier-drawer-close']='normal';ctx.toast('已日结','Day closed');ctx.render();
+    }
+  }
+});
+export const shiftPages=[shiftPage,dayClose,drawerClose];
