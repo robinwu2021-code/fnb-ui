@@ -1,9 +1,5 @@
 package ai.neargo.pos.fnb.ui.order
 
-import org.koin.compose.koinInject
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.key
 import ai.neargo.pos.core.common.Ids
 import ai.neargo.pos.core.common.TaiwanTime
 import ai.neargo.pos.core.designsystem.components.ButtonKind
@@ -61,6 +57,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -73,8 +70,7 @@ import java.time.LocalDate
 @Composable
 internal fun RefundListPane(nav: OrderNav) {
     val c = rememberController { RefundsController(get(), get(), it) }
-    val orders = koinInject<PadOrders>(); val scope = rememberCoroutineScope()
-    ReloadOnResume { scope.launch { orders.restore(); c.load() } }
+    ReloadOnResume { c.load() }
     val ui by c.ui.collectAsState(); val list = ui.list; val f = ui.failure
     val load: Load<*> = if (list != null) Load.Ready(list) else if (f != null) Load.Failed(f) else Load.Loading
     var dates by remember { mutableStateOf(false) }
@@ -90,8 +86,8 @@ private fun LocalDate.short() = toString().drop(5)
 
 private fun OrderNav.open(t: RefundTarget) = when (t) {
     is RefundTarget.Detail -> picked = "${t.orderNo}|${t.refundNo.orEmpty()}"
-    // 没有退款单号＝还不知道结果的那一笔，从退款页接着处理
-    is RefundTarget.Status -> if (t.refundNo == null) refund(t.orderNo) else ask(t.orderNo, t.refundNo)
+    // 没有退款单号＝还没有定论的那一笔
+    is RefundTarget.Status -> ask(t.orderNo, t.refundNo)
     is RefundTarget.Order -> go(OrderPage.Store, t.orderNo)
 }
 

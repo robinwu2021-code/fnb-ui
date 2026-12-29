@@ -15,8 +15,14 @@ class FakeServer : Dispatcher() {
     @Volatile var stores = listOf("S1" to "西門店", "S2" to "信義店")
     @Volatile var perms = """"owner":true,"perms":["*"]"""
     @Volatile var expired = false
+    /** 只有这个接口回登入失效 */
+    @Volatile var expiredOn: String? = null
+    /** 取权限的接口：null 正常；500 出错；403 不准用这家店 */
+    @Volatile var contextFails: Int? = null
     val till = FakeTill()
     val refunds = FakeRefunds()
+    val food = FakeFood()
+    val single = FakeSinglePay()
     /** 西門店的钱箱；[drawer2] 信義店的，还没开班 */
     val drawer = FakeDrawer(till, refunds)
     val drawer2 = FakeDrawer(till, refunds, "CT").also { it.shift = null }
@@ -28,8 +34,9 @@ class FakeServer : Dispatcher() {
     override fun dispatch(request: RecordedRequest): MockResponse {
         seen += request
         val path = request.path!!.substringBefore('?')
-        if (expired && request.getHeader("Authorization") != null) return MockResponse().setResponseCode(401).setBody("""{"code":10401,"msg":"expired"}""")
-        till.reply(path, request)?.let { return it }
+        if ((expired || path == expiredOn) && request.getHeader("Authorization") != null) return MockResponse().setResponseCode(401).setBody("""{"code":10401,"msg":"expired"}""")
+        contextFails?.takeIf { path == "/biz/context" }?.let { return MockResponse().setResponseCode(it).setBody("""{"code":10$it,"msg":"no"}""") }
+        (food.reply(path, request) ?: single.reply(path, request) ?: till.reply(path, request))?.let { return it }
         (if (request.getHeader("X-Store-No") == "S2") drawer2 else drawer).reply(path, request)?.let { return it }
         refunds.reply(path, request)?.let { return it }
         val body = when (path) {

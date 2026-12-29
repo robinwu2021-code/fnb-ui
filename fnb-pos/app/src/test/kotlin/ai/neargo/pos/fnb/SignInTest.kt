@@ -82,7 +82,8 @@ class SignInTest {
         // 后台请求可能先碰到失效，已经被带回登入页就不用再按
         ui.await("还在店里或已被带走") { ui.shows("切換門店") || ui.shows("登入已過期") }
         runCatching { ui.onAllNodesWithText("切換門店").onLast().performScrollTo().performClick() }
-        ui.waitFor("登入已過期"); ui.shot("login-expired")
+        ui.waitFor("登入已過期"); // 后台心跳也是 POST，脚手架分不出来，两种说明都可能（05 清单）
+        ui.await("有说明") { ui.shows("登入後可以繼續使用") || ui.shows("請先查訂單") }; ui.shot("login-expired")
         assertFalse("令牌清掉了", TestApp.secure.map.values.any { FakeServer.TOKEN in it })
     }
 }

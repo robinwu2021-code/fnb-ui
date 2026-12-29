@@ -5,6 +5,7 @@ import ai.neargo.pos.core.printing.PrintQueue
 import ai.neargo.pos.core.printing.PrintSettingsStore
 import ai.neargo.pos.core.printing.PrinterRegistry
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -56,6 +57,15 @@ class LanPrintTest {
         ui.tap("打印佇列"); ui.waitFor("失敗"); ui.shot("print-queue-failed")
         paper.noPaper = false; ui.tap("全部重試"); ui.waitFor("已全部重印"); assertEquals(2, paper.slips.size)
         assertEquals(0, koin.get<PrintQueue>().failedCount)
+    }
+
+    @Test fun `换店看不到也印不了上一家的单 换回来还在`() {
+        addPrinter(); ui.tap("測試列印"); ui.waitFor("測試頁已出紙"); ui.tap("確認出紙"); ui.waitFor("預設")
+        val queue = koin.get<PrintQueue>(); paper.noPaper = true; ui.tap("小票版面"); ui.tap("列印測試"); ui.waitFor("印表機缺紙"); val before = paper.slips.size; paper.noPaper = false
+        fun go(store: String) { ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }; ui.toManage(); ui.tap("切換門店"); ui.tap("測試餐廳 · $store"); ui.toManage(); ui.waitFor(store) }
+        go("信義店"); ui.await("队列换成信义的") { queue.jobs.value.isEmpty() }; assertEquals(0, queue.failedCount); ui.openPrint("打印佇列"); ui.waitForIdle(); ui.shot("print-queue-other-store")
+        ui.waitFor("沒有列印紀錄"); assertEquals(0, runBlocking { queue.retryAll() }); assertEquals("没有印出上一家的单", before, paper.slips.size)
+        go("西門店"); ui.await("西门的回来了") { queue.failedCount == 1 }; ui.openPrint("打印佇列"); ui.waitFor("失敗"); ui.tap("全部重試"); ui.waitFor("已全部重印"); assertEquals(before + 1, paper.slips.size)
     }
 
     @Test fun `关掉印表机自检和清单都变异常`() {

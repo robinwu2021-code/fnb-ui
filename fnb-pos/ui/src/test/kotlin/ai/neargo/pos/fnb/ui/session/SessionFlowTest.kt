@@ -140,6 +140,13 @@ class SessionFlowTest {
         assertEquals(PadPage.Login(expired = true), a.flow.page.value); assertNull(a.staff.current.value)
     }
 
+    @Test fun `收款途中失效会记着，去忘记密码再回来还在，登进去才拿掉`() = runTest {
+        val a = signedInApp(); a.accounts.signOut(); a.flow.toLogin(EndReason.Expired, duringWrite = true)
+        val told = PadPage.Login(expired = true, inWrite = true); assertEquals(told, a.flow.page.value)
+        a.flow.forgot(); a.flow.login("0912000111"); assertEquals(told.copy(prefill = "0912000111"), a.flow.page.value)
+        a.flow.signedIn(account); runCurrent(); a.flow.login(); assertEquals(PadPage.Login(), a.flow.page.value)
+    }
+
     @Test fun `登入失效的同时按了换门店，留在登入页`() = lateAfterExpiry({}) { changeStore() }
 
     @Test fun `登入失效的同时按了换人，留在登入页`() = lateAfterExpiry({}) { switchStaff() }

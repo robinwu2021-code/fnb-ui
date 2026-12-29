@@ -164,6 +164,11 @@ class CheckoutCashTest {
         TestApp.network.set(true); ui.waitFor("確認收現金 NT$350"); ui.can("確認收現金 NT$350"); assertEquals(0, posts())
     }
 
+    @Test fun `收现金途中登入失效提醒先查订单不是说没收到`() {
+        cash("350"); ui.type("350"); server.expiredOn = "/biz/payment/offline-records"; ui.press("確認收現金 NT$350")
+        ui.waitFor("登入已過期"); ui.waitFor("請先查訂單"); ui.shot("sale-expired")
+    }
+
     @Test fun `没有收款权限看不到入口`() {
         server.perms = """"owner":false,"perms":["${PermCodes.ORDER_CREATE}"]"""
         ui.enterStore(); ui.waitFor("不可以"); assertFalse(ui.onAllNodes(hasText("收款") and hasClickAction()).fetchSemanticsNodes().isNotEmpty())

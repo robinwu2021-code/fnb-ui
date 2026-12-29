@@ -54,7 +54,11 @@ private fun LoginForm(page: PadPage.Login, ui: AccountLoginUi, c: AccountLoginCo
     val go = AuthAction(stringResource(PosR.string.pos_sign_in), ui.loggingIn, stringResource(PosR.string.pos_signing_in), onClick = c::login)
     AuthPanel(stringResource(if (staff) PosR.string.login_title_staff else PosR.string.login_title_password), go) {
         page.notice?.let { PosNotice(it, tone = Tone.Warn) }
-        if (page.expired) PosNotice(stringResource(PosR.string.pos_session_expired), tone = Tone.Warn, icon = "shield")
+        if (page.expired) {
+            PosNotice(stringResource(PosR.string.pos_session_expired), tone = Tone.Warn, icon = "shield")
+            // 收款、退款途中断的，结果不知道：先查订单，别直接重做
+            if (page.inWrite) PosNotice(stringResource(PosR.string.app_expired_in_write), tone = Tone.Bad, icon = "alert") else PosText(stringResource(PosR.string.app_expired_body), TextRole.Caption)
+        }
         Segments(ui.segment, c)
         if (staff) StaffFields(ui, c) else AccountFields(ui, c)
         PasswordField(

@@ -1,6 +1,5 @@
 package ai.neargo.pos.fnb.ui.order
 
-import androidx.compose.runtime.produceState
 import ai.neargo.pos.core.access.PrintActions
 import ai.neargo.pos.core.access.WorkActions
 import ai.neargo.pos.core.access.offers
@@ -33,11 +32,11 @@ import ai.neargo.pos.core.ui.LocalStoreActions
 import ai.neargo.pos.core.ui.loadError
 import ai.neargo.pos.core.ui.rememberAccess
 import ai.neargo.pos.core.ui.word
-import ai.neargo.pos.feature.orders.OneOrder
 import ai.neargo.pos.feature.orders.Order
 import ai.neargo.pos.feature.orders.OrderRepository
 import ai.neargo.pos.feature.orders.OrderStatus
 import ai.neargo.pos.feature.orders.PayState
+import ai.neargo.pos.feature.orders.PendingRefunds
 import ai.neargo.pos.feature.orders.StoreRefund
 import ai.neargo.pos.feature.orders.goodsText
 import ai.neargo.pos.feature.orders.methodRes
@@ -59,6 +58,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -144,8 +144,8 @@ private fun StoreOrderButtons(o: Order, nav: OrderNav, reload: () -> Unit) {
     if (o.payState == PayState.ToConfirm || o.payState == PayState.Unpaid) return PosButton(stringResource(PosR.string.rf_check_again), reload, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary, icon = "refresh")
     // 刷卡单要在刷卡机上退，这版平板没有
     val full = !o.terminalCard && o.canRefundWith(access) && o.refundOpen(actions) && !o.refundable.isZero && !o.noReceipt
-    val to = o.refundOrderNo ?: o.no; val orders = koinInject<PadOrders>()
-    val unsure by produceState(false, o) { value = orders.unsure(to) != null }
+    val to = o.refundOrderNo ?: o.no; val pendings = koinInject<PendingRefunds>()
+    val unsure by produceState(false, o) { value = pendings.find(to)?.unsure == true }
     val dish = o.dishReturn && access.offers(WorkActions.DineDesk)
     Row(horizontalArrangement = Arrangement.spacedBy(PosDims.gap)) {
         if (canReprint()) ReprintButton(o, Modifier.weight(1f))

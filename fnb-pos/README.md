@@ -36,7 +36,7 @@ tools/fetch-scaffold.sh          # 从本机的 Pocket 仓库取固定版本；�
 | `ui/` | 平板页面，每页一个包 |
 | `special/` | 只有平板用的：平面图、厨房屏、操作栏、客显、局域网。还没建，做到时再加 |
 
-临时的几处，脚手架补上后删掉：`app/…/device/`（设备号与绑定门店，A8）、`print_host_strings.xml`（把「手機」改成「平板」）、`ui/sale/` 里的 `PadPayments`、`ScanCollect`、`QrCollect`、`QrMemo`、`OwnBill`、`LeftCodes`，`ui/shift/` 里的 `ShiftClosing`、`LostReport`（交班没收到回应时补报表），`ui/order/` 里的 `PadOrders`、`RefundMemo`（退款结果不明时存请求键），`ui/dine/` 里的 `DineWords`（把写死的繁体换成四种语言）和 `ClosedTables`（退菜清单补桌号），见 05 清单第二节。`ui/print/ReceiptHeader.kt` 要留：每家店各记各的抬头、页脚、统编，换店时写进脚手架的打印设定。
+临时的几处，脚手架补上后删掉：`app/…/device/`（设备号与绑定门店，A8）、`print_host_strings.xml`（把「手機」改成「平板」）、`ui/sale/` 里的 `PadPayments`、`ScanCollect`、`QrCollect`、`QrMemo`、`OwnBill`、`LeftCodes`，`ui/shift/` 里的 `ShiftClosing`、`LostReport`（交班没收到回应时补报表），`ui/order/CarriedRefunds.kt`（把旧版记着的不明退款搬进脚手架，所有平板都升级后可删），`ui/dine/` 里的 `DineWords`（把写死的繁体换成四种语言）和 `ClosedTables`（退菜清单补桌号），见 05 清单第二节。`ui/print/ReceiptHeader.kt` 要留：每家店各记各的抬头、页脚、统编，换店时写进脚手架的打印设定。
 
 `ui/session/SessionFlow` 决定现在是哪一页（启动、登录、选店、换人、店内），新的流转加在那里，不要在页面里自己跳。
 

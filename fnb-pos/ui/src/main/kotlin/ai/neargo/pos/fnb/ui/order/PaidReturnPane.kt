@@ -6,6 +6,7 @@ import ai.neargo.pos.core.common.NetworkStatus
 import ai.neargo.pos.core.designsystem.components.ButtonKind
 import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.designsystem.components.GroupTitle
+import ai.neargo.pos.core.designsystem.components.KeyValue
 import ai.neargo.pos.core.designsystem.components.PosButton
 import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosListItem
@@ -18,10 +19,12 @@ import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingAmount
+import ai.neargo.pos.core.designsystem.components.TrailingValue
 import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.word
 import ai.neargo.pos.feature.dine.PaidBill
+import ai.neargo.pos.feature.dine.PaidDish
 import ai.neargo.pos.feature.dine.PaidReturnController
 import ai.neargo.pos.feature.dine.PaidReturnUi
 import ai.neargo.pos.feature.dine.R as DineR
@@ -72,7 +75,7 @@ private val WHY = listOf("上錯" to R.string.fnb_dine_ord_why_wrong, "顧客不
 
 @Composable
 private fun PaidReturnSide(c: PaidReturnController, ui: PaidReturnUi, b: PaidBill, name: String, toDine: ToDine) = SidePane({
-    if (!ui.dishes.isNullOrEmpty()) PosButton(stringResource(R.string.fnb_dine_ord_return_send), { c.send { toDine.go { go(DineStep.Returns) } } }, Modifier.fillMaxWidth(), kind = ButtonKind.Danger,
+    if (!ui.dishes.isNullOrEmpty()) PosButton(stringResource(if (ui.pending != null) DineR.string.dine_paid_return_again else R.string.fnb_dine_ord_return_send), { c.send { toDine.go { go(DineStep.Returns) } } }, Modifier.fillMaxWidth(), kind = ButtonKind.Danger,
         enabled = rememberOnline() && ui.qty.isNotEmpty() && ui.reason != null, loading = ui.busy)
 }) {
     val dishes = ui.dishes; val failed = ui.dishesFailed
@@ -81,6 +84,7 @@ private fun PaidReturnSide(c: PaidReturnController, ui: PaidReturnUi, b: PaidBil
         failed != null -> PosNotice(failed, tone = Tone.Warn, actionText = stringResource(PosR.string.pos_retry), onAction = { c.open(b) })
         dishes == null -> PosSkeleton(SkeletonShape.ListRows, rows = 3)
         dishes.isEmpty() -> EmptyState(stringResource(R.string.fnb_dine_ord_return_empty), icon = "refund")
+        ui.pending != null -> PendingReturn(dishes, ui.reason.orEmpty())
         else -> {
             PosCard(padding = CardPadding.List) {
                 dishes.forEachIndexed { i, d ->
@@ -93,4 +97,14 @@ private fun PaidReturnSide(c: PaidReturnController, ui: PaidReturnUi, b: PaidBil
             PosNotice(stringResource(if (b.checkNo != null) R.string.fnb_dine_ord_return_note else R.string.fnb_dine_ord_return_note_pre), icon = "info")
         }
     }
+}
+
+/** 上一次不知道送到没有的申请：只列出来，不能改，只能照原样再送 */
+@Composable
+private fun PendingReturn(dishes: List<PaidDish>, reason: String) {
+    PosNotice(stringResource(DineR.string.dine_paid_return_unsure), tone = Tone.Warn, icon = "alert")
+    PosCard(padding = CardPadding.List) {
+        dishes.forEachIndexed { i, d -> PosListItem(d.name, divider = i < dishes.lastIndex, trailing = { TrailingValue("×${d.left}") }) }
+    }
+    KeyValue(stringResource(PosR.string.rf_reason), WHY.firstOrNull { it.first == reason }?.let { stringResource(it.second) } ?: reason)
 }

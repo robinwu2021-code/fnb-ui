@@ -1,11 +1,5 @@
 package ai.neargo.pos.fnb.ui.order
 
-import ai.neargo.pos.core.designsystem.components.PosSkeleton
-import ai.neargo.pos.core.designsystem.components.SkeletonShape
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import ai.neargo.pos.feature.orders.refundHow
 import ai.neargo.pos.core.auth.PermissionSource
 import ai.neargo.pos.core.common.AppFailure
 import ai.neargo.pos.core.common.FailureKind
@@ -18,10 +12,12 @@ import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosChip
 import ai.neargo.pos.core.designsystem.components.PosListItem
 import ai.neargo.pos.core.designsystem.components.PosNotice
+import ai.neargo.pos.core.designsystem.components.PosSkeleton
 import ai.neargo.pos.core.designsystem.components.PosTag
 import ai.neargo.pos.core.designsystem.components.PosText
 import ai.neargo.pos.core.designsystem.components.PosTextField
 import ai.neargo.pos.core.designsystem.components.QuantityStepper
+import ai.neargo.pos.core.designsystem.components.SkeletonShape
 import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingAmount
@@ -37,6 +33,7 @@ import ai.neargo.pos.feature.auth.staff.StaffSession
 import ai.neargo.pos.feature.dine.Load
 import ai.neargo.pos.feature.dine.l
 import ai.neargo.pos.feature.orders.Order
+import ai.neargo.pos.feature.orders.PendingRefunds
 import ai.neargo.pos.feature.orders.RefundController
 import ai.neargo.pos.feature.orders.RefundStep
 import ai.neargo.pos.feature.orders.RefundUi
@@ -44,6 +41,7 @@ import ai.neargo.pos.feature.orders.goodsText
 import ai.neargo.pos.feature.orders.hintRes
 import ai.neargo.pos.feature.orders.lineBlock
 import ai.neargo.pos.feature.orders.payWord
+import ai.neargo.pos.feature.orders.refundHow
 import ai.neargo.pos.feature.orders.retailLines
 import ai.neargo.pos.feature.orders.terminalCard
 import ai.neargo.pos.feature.orders.voidOnly
@@ -61,6 +59,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -70,12 +71,12 @@ import org.koin.compose.koinInject
 /** 先看这张单有没有不知道结果的退款：有就接着处理那一笔，没有才能新退。进来时定下，途中不换 */
 @Composable
 internal fun RefundScreen(orderNo: String, nav: OrderNav) {
-    val orders = koinInject<PadOrders>()
+    val pendings = koinInject<PendingRefunds>()
     var resuming by rememberSaveable(orderNo) { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(orderNo) {
         if (resuming != null) return@LaunchedEffect
-        val x = orders.unsure(orderNo)
-        if (x?.how != null) { orders.restore(); nav.ask(orderNo) } else resuming = x != null
+        val x = pendings.find(orderNo)?.takeIf { it.unsure }
+        if (x?.unified == false) nav.ask(orderNo) else resuming = x != null
     }
     when (resuming) { null -> PosSkeleton(SkeletonShape.Detail); true -> RefundResume(orderNo, nav); false -> RefundForm(orderNo, nav) }
 }
@@ -84,7 +85,7 @@ internal fun RefundScreen(orderNo: String, nav: OrderNav) {
 @Composable
 private fun RefundForm(orderNo: String, nav: OrderNav) {
     val gate = LocalGate.current; val net = koinInject<NetworkStatus>()
-    val c = rememberController(orderNo) { RefundController(get<PadOrders>(), orderNo, it, gate, false, get()) { net.online.value } }
+    val c = rememberController(orderNo) { RefundController(get(), orderNo, it, gate, false, get()) { net.online.value } }
     LaunchedEffect(orderNo) { c.load() }
     val ui by c.ui.collectAsState()
     val back = { if (ui.step == RefundStep.Result || !c.back()) nav.back() }
@@ -155,7 +156,8 @@ private fun RefundConfirm(c: RefundController, ui: RefundUi, o: Order) {
 @Composable
 private fun RefundButtons(c: RefundController, ui: RefundUi, o: Order) {
     val access = rememberAccess(); val perms by koinInject<PermissionSource>().current.collectAsState(); val me by koinInject<StaffSession>().current.collectAsState()
-    val open = o.canRefundWith(access) && !o.terminalCard && !o.refundable.isZero && o.refundOpen(LocalStoreActions.current)
+    // 上一笔还没结果的只能照原样再送：可能已经退完，不看还剩多少
+    val open = o.canRefundWith(access) && !o.terminalCard && (ui.unconfirmed || !o.refundable.isZero) && o.refundOpen(LocalStoreActions.current)
     if (!open) PosNotice(stringResource(PosR.string.rf_not_allowed), tone = Tone.Warn, icon = "lock")
     if (ui.step == RefundStep.Pick) return PosButton(stringResource(PosR.string.order_collect_next), c::next, Modifier.fillMaxWidth(), enabled = open && !ui.amount.isZero, loading = ui.busy)
     PosButton(stringResource(PosR.string.rf_submit), {

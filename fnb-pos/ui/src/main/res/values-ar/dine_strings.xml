@@ -525,11 +525,9 @@
     <string name="fnb_dine_tile_takeout">سفري %1$s</string>
     <string name="fnb_dine_tile_guest">طلب ضيف %1$s</string>
     <string name="fnb_dine_tile_settled_table">طاولة مسددة</string>
-    <string name="fnb_dine_ord_rf_block">لم تصل نتيجة الاسترداد السابق بعد. لا تسترد مرة أخرى، وارجع إلى الطلب للتحقق منه أولًا</string>
-    <string name="fnb_dine_ord_rf_unsure">لم تصل نتيجة في المرة السابقة، فلا نعرف هل تم الاسترداد. لا تبدأ استردادًا آخر ولا تسلّم نقدًا الآن. اضغط «إعادة الإرسال»: إن كان قد تم فستظهر النتيجة فقط، وإلا فسيُنفَّذ الآن</string>
+    <string name="fnb_dine_ord_rf_unsure">لم تصل نتيجة في المرة السابقة، فلا نعرف هل تم الاسترداد. لا تبدأ استردادًا آخر ولا تسلّم نقدًا الآن. اضغط «إعادة الإرسال كما هو»: إن كان قد تم فستظهر النتيجة فقط، وإلا فسيُنفَّذ الآن</string>
     <string name="fnb_dine_ord_rf_still">لا توجد نتيجة بعد. حاول لاحقًا</string>
     <string name="fnb_dine_ord_rf_none">لم يتم هذا الاسترداد: %1$s. راجع الطلب قبل إعادة الاسترداد</string>
-    <string name="fnb_dine_ord_rf_resend">إعادة الإرسال</string>
     <string name="fnb_dine_ord_rf_sent">وقت الإرسال</string>
     <string name="fnb_dine_ord_rf_given">تم هذا الاسترداد في المرة السابقة. ربما سُلِّم النقد للعميل، فتحقق أولًا</string>
 </resources>

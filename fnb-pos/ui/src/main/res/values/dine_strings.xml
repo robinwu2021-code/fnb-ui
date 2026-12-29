@@ -525,11 +525,9 @@
     <string name="fnb_dine_tile_takeout">外帶 %1$s</string>
     <string name="fnb_dine_tile_guest">顧客掃碼 %1$s</string>
     <string name="fnb_dine_tile_settled_table">已結帳的桌</string>
-    <string name="fnb_dine_ord_rf_block">上一筆退款還沒有結果，先不要再退。請回訂單查上一筆</string>
-    <string name="fnb_dine_ord_rf_unsure">上次送出後沒有收到結果，不知道退了沒有。先別另外退，也先別給現金。按「再送一次」：已經退過的只會回報結果，沒退到才會退</string>
+    <string name="fnb_dine_ord_rf_unsure">上次送出後沒有收到結果，不知道退了沒有。先別另外退，也先別給現金。按「照原樣再送」：已經退過的只會回報結果，沒退到才會退</string>
     <string name="fnb_dine_ord_rf_still">還是沒有收到結果，請稍後再試</string>
     <string name="fnb_dine_ord_rf_none">這筆沒有退成：%1$s。請回訂單看清楚再重新退</string>
-    <string name="fnb_dine_ord_rf_resend">再送一次</string>
     <string name="fnb_dine_ord_rf_sent">送出時間</string>
     <string name="fnb_dine_ord_rf_given">這筆上次就退好了。現金可能已經給過客人，請先確認</string>
 </resources>

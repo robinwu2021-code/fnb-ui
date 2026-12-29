@@ -1,7 +1,6 @@
 package ai.neargo.pos.fnb.ui.session
 
 import ai.neargo.pos.core.access.AccessControl
-import ai.neargo.pos.core.access.viewOnly
 import ai.neargo.pos.core.designsystem.components.BrandMark
 import ai.neargo.pos.core.designsystem.components.LocalToastState
 import ai.neargo.pos.core.designsystem.components.PosTag
@@ -10,10 +9,10 @@ import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.rememberToastState
 import ai.neargo.pos.core.designsystem.theme.Pos
 import ai.neargo.pos.core.hardware.ScanHub
+import ai.neargo.pos.core.ui.AccessFrame
 import ai.neargo.pos.core.ui.LocalAccess
 import ai.neargo.pos.core.ui.LocalScanSource
-import ai.neargo.pos.core.ui.ReadOnlyFrame
-import ai.neargo.pos.core.ui.word
+import ai.neargo.pos.core.ui.LocalSignInAgain
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.login.AuthFrame
 import ai.neargo.pos.fnb.ui.login.ForgotPasswordScreen
@@ -55,7 +54,7 @@ fun PadRoot(status: @Composable () -> Unit, demo: Boolean = false, flow: Session
                 PadPage.Forgot -> AuthFrame(status) { ForgotPasswordScreen(flow) }
                 is PadPage.Stores -> StoreSelectScreen(p, flow)
                 PadPage.Staff -> StaffSwitchScreen(flow, status)
-                PadPage.Home -> InStore(access) { HomeScreen(flow, status) }
+                PadPage.Home -> InStore(access, flow::signOut) { HomeScreen(flow, status) }
             }
             // 示范模式的数字都是假的，每一页都要看得出来
             if (demo) PosTag(stringResource(R.string.fnb_demo), Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(8.dp), tone = Tone.Warn)
@@ -65,11 +64,11 @@ fun PadRoot(status: @Composable () -> Unit, demo: Boolean = false, flow: Session
     }
 }
 
-/** 进店之后都包着：离线太久只能查看的提示，和请店长授权的面板 */
+/** 进店之后都包着：只能查看、权限没取到、不能用这家店的提示（带重试或重新登入），和请店长授权的面板 */
 @Composable
-private fun InStore(access: AccessControl, content: @Composable () -> Unit) {
+private fun InStore(access: AccessControl, signOut: () -> Unit, content: @Composable () -> Unit) {
     val now by access.changes.collectAsState()
-    GrantPanelHost { ReadOnlyFrame(now.viewOnly?.word) { Box(it) { content() } } }
+    CompositionLocalProvider(LocalSignInAgain provides signOut) { GrantPanelHost { AccessFrame(now) { Box(it) { content() } } } }
 }
 
 @Composable

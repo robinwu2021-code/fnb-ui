@@ -525,11 +525,9 @@
     <string name="fnb_dine_tile_takeout">Takeaway %1$s</string>
     <string name="fnb_dine_tile_guest">Guest order %1$s</string>
     <string name="fnb_dine_tile_settled_table">Settled table</string>
-    <string name="fnb_dine_ord_rf_block">The last refund has no result yet. Don\'t refund again. Go back to the order and check it first</string>
-    <string name="fnb_dine_ord_rf_unsure">No result came back last time, so it may or may not have been refunded. Don\'t start another refund or hand over cash yet. Tap Send again: if it already went through you\'ll just see the result; if not, it will be refunded now</string>
+    <string name="fnb_dine_ord_rf_unsure">No result came back last time, so it may or may not have been refunded. Don\'t start another refund or hand over cash yet. Tap Send again as is: if it already went through you\'ll just see the result; if not, it will be refunded now</string>
     <string name="fnb_dine_ord_rf_still">Still no result. Try again later</string>
     <string name="fnb_dine_ord_rf_none">This refund did not go through: %1$s. Check the order before refunding again</string>
-    <string name="fnb_dine_ord_rf_resend">Send again</string>
     <string name="fnb_dine_ord_rf_sent">Sent at</string>
     <string name="fnb_dine_ord_rf_given">This was already refunded last time. The cash may have been given to the customer, so check first</string>
 </resources>

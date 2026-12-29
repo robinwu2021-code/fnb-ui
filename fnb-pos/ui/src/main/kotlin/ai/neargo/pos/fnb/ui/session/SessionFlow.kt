@@ -42,6 +42,8 @@ class SessionFlow(
     val page: StateFlow<PadPage> = state.asStateFlow()
     private val staff get() = who.staff
     private var started = false
+    /** 登入失效的说明，去忘记密码再回来、被锁一阵子都还在，登进去才拿掉 */
+    private var ended = PadPage.Login()
 
     /** 离线用 PIN 换进来的人，恢复连线后要用自己的帐号登入：令牌还是上一位的，写进后台会记成别人 */
     val ownLoginNeeded: Flow<Boolean> = combine(who.network.online, who.context.current) { on, now -> on && now.actor?.tokenOwner == false }
@@ -67,7 +69,7 @@ class SessionFlow(
         if (!state.compareAndSet(PadPage.Starting, next) && next == PadPage.Home) staff.signOut()
     }
 
-    fun signedIn(s: AccountSession) = go { accounts.signedIn(s); state.value = PadPage.Stores() }
+    fun signedIn(s: AccountSession) = go { ended = PadPage.Login(); accounts.signedIn(s); state.value = PadPage.Stores() }
 
     /** 门店已经选定、权限头已经换好（StoreAccessSource.enter），这里补上「谁在操作」 */
     fun entered(chosen: StoreAccess) = go {
@@ -98,15 +100,18 @@ class SessionFlow(
     fun backHome() { state.update { if (it == PadPage.Stores(canBack = true)) PadPage.Home else it } }
     fun forgot() { state.value = PadPage.Forgot }
     fun locked(minutes: Int) { state.value = PadPage.Locked(minutes) }
-    fun login(prefill: String? = null) { state.value = PadPage.Login(prefill) }
+    fun login(prefill: String? = null) { state.value = ended.copy(prefill = prefill) }
     /** 已经在登入页就不用再登出，免得盖掉「登入已過期」 */
     fun signOut() { go { if (state.value !is PadPage.Login) signOutNow(PadPage.Login()) } }
 
-    private suspend fun signOutNow(next: PadPage) { accounts.signOut(); state.value = next }
+    private suspend fun signOutNow(next: PadPage) { accounts.signOut(); ended = PadPage.Login(); state.value = next }
     private suspend fun removed(why: String) { staff.consumeNotice(); signOutNow(PadPage.Login(notice = why)) }
 
     /** 令牌失效，脚手架已经清好会话 */
-    override fun toLogin(reason: EndReason) { state.value = PadPage.Login(expired = reason == EndReason.Expired) }
+    override fun toLogin(reason: EndReason, duringWrite: Boolean) {
+        val gone = reason == EndReason.Expired
+        ended = PadPage.Login(expired = gone, inWrite = gone && duringWrite); state.value = ended
+    }
 
     private fun go(block: suspend () -> Unit) = scope.launch { block() }
 }

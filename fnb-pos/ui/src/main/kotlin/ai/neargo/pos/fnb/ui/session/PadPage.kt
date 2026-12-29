@@ -4,8 +4,8 @@ package ai.neargo.pos.fnb.ui.session
 sealed interface PadPage {
     /** 正在读本机的登入与门店 */
     data object Starting : PadPage
-    /** [expired] 登入失效被带回来；[notice] 系统登出的原因；[prefill] 设完密码带回的帐号 */
-    data class Login(val prefill: String? = null, val expired: Boolean = false, val notice: String? = null) : PadPage
+    /** [expired] 登入失效被带回来；[inWrite] 失效时正在收款、退款这类操作，结果不确定；[notice] 系统登出的原因；[prefill] 设完密码带回的帐号 */
+    data class Login(val prefill: String? = null, val expired: Boolean = false, val inWrite: Boolean = false, val notice: String? = null) : PadPage
     data class Locked(val minutes: Int) : PadPage
     data object Forgot : PadPage
     /** [canBack]：已经在店里，来换门店的 */
