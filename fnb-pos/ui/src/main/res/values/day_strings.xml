@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fnb_day_offline">離線中，關帳要連線才能做</string>
+    <string name="fnb_day_clear">都處理完了，可以關帳</string>
+    <string name="fnb_day_nothing">這天沒有要處理的</string>
+    <string name="fnb_day_elsewhere">平板上不能處理，請到電腦後台</string>
+</resources>

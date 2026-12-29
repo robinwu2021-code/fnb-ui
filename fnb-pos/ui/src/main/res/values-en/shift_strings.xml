@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fnb_shift_title">Shift &amp; cash drawer</string>
+    <string name="fnb_shift_ask">Close this shift?</string>
+    <string name="fnb_shift_ask_body">Counted %1$s, difference %2$s. This can’t be changed after closing.</string>
+    <string name="fnb_demo">Demo data</string>
+    <string name="fnb_shift_hold">Shift is closing. Wait for the result before switching store or staff</string>
+    <string name="fnb_shift_lost">This shift is closed, but this tablet has no report for it</string>
+    <string name="fnb_shift_retry">The last attempt to close didn’t finish and the shift is still open. Check the cash count and close it again</string>
+</resources>

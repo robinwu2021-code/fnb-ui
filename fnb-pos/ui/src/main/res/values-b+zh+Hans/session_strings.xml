@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fnb_story_title">从开店到每一笔好生意</string>
+    <string name="fnb_story_sub">统一管理桌台、菜单与菜品，让前台操作更从容。</string>
+    <string name="fnb_step_open">开始营业</string>
+    <string name="fnb_switch_staff">换人／登出</string>
+    <string name="fnb_switch_ask">换人或登出？</string>
+    <string name="fnb_switch_body_online">会登出当前账号，下一位用自己的账号登录。</string>
+    <string name="fnb_switch_body_pin">当前离线，下一位要输入自己的 PIN 才能使用。</string>
+    <string name="fnb_switch_body_blocked">当前离线，而且没有开启员工 PIN。现在登出就登不回来，请联网后再换人。</string>
+</resources>

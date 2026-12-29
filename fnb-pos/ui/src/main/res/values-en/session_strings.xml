@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fnb_story_title">From opening the doors to every good sale</string>
+    <string name="fnb_story_sub">Tables, menus and dishes in one place, so the front of house runs calmly.</string>
+    <string name="fnb_step_open">Open for business</string>
+    <string name="fnb_switch_staff">Switch staff / Sign out</string>
+    <string name="fnb_switch_ask">Switch staff or sign out?</string>
+    <string name="fnb_switch_body_online">The current account will be signed out. The next person signs in with their own account.</string>
+    <string name="fnb_switch_body_pin">You are offline. The next person must enter their own PIN to continue.</string>
+    <string name="fnb_switch_body_blocked">You are offline and staff PIN is off. If you sign out now you cannot sign back in. Connect to the internet first.</string>
+</resources>

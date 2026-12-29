@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fnb_story_title">من افتتاح المتجر إلى كل عملية بيع ناجحة</string>
+    <string name="fnb_story_sub">إدارة الطاولات والقوائم والأطباق في مكان واحد ليعمل فريق الصالة بهدوء.</string>
+    <string name="fnb_step_open">بدء العمل</string>
+    <string name="fnb_switch_staff">تبديل الموظف / تسجيل الخروج</string>
+    <string name="fnb_switch_ask">تبديل الموظف أو تسجيل الخروج؟</string>
+    <string name="fnb_switch_body_online">سيتم تسجيل خروج الحساب الحالي، ويسجّل الموظف التالي الدخول بحسابه.</string>
+    <string name="fnb_switch_body_pin">أنت غير متصل. يجب على الموظف التالي إدخال رمز PIN الخاص به للمتابعة.</string>
+    <string name="fnb_switch_body_blocked">أنت غير متصل ورمز PIN للموظفين متوقف. إذا سجّلت الخروج الآن فلن تتمكن من الدخول مجددًا. اتصل بالإنترنت أولًا.</string>
+</resources>

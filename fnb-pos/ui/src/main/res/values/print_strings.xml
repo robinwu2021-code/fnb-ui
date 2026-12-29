@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fnb_print_title">列印與周邊</string>
+    <string name="fnb_check_network">網路</string>
+    <string name="fnb_check_battery">電量</string>
+    <string name="fnb_check_space">儲存空間</string>
+    <string name="fnb_check_free">剩餘 %1$s</string>
+    <string name="fnb_check_offline">離線</string>
+    <string name="fnb_check_offline_do">請檢查網路線或 WiFi；離線時收不到新的廚房票</string>
+    <string name="fnb_check_battery_do">電量偏低，請接上電源</string>
+    <string name="fnb_check_try_print">這台不回報狀態，請試印一張確認</string>
+    <string name="fnb_check_ok">全部正常</string>
+    <string name="fnb_check_warn">%1$d 項需要處理</string>
+    <string name="fnb_check_bad">%1$d 項不可用</string>
+    <string name="fnb_queue_memory">重開應用後，這裡的單會清空。失敗和結果不明的請先處理。</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fnb_shift_title">الوردية ودرج النقود</string>
+    <string name="fnb_shift_ask">إغلاق هذه الوردية؟</string>
+    <string name="fnb_shift_ask_body">المعدود %1$s، الفرق %2$s. لا يمكن تعديل ذلك بعد الإغلاق.</string>
+    <string name="fnb_demo">بيانات تجريبية</string>
+    <string name="fnb_shift_hold">جارٍ إغلاق الوردية. انتظر النتيجة قبل تغيير المتجر أو الموظف</string>
+    <string name="fnb_shift_lost">أُغلقت هذه الوردية، لكن لا يوجد تقرير لها على هذا الجهاز</string>
+    <string name="fnb_shift_retry">لم يكتمل إغلاق الوردية السابق وما زالت مفتوحة. تحقق من عدّ النقد ثم أغلقها مرة أخرى</string>
+</resources>

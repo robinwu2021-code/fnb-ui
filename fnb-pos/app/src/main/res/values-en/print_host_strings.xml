@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pa_gone">Another device took over printing. This one has stopped.</string>
+    <string name="pa_x_here">This tablet prints kitchen tickets</string>
+    <string name="pa_x_now_other">Currently another device</string>
+    <string name="pa_x_other_phone">another device</string>
+    <string name="pa_x_swap_note">The print host is now %1$s. Once this tablet takes over, that one stops printing.</string>
+    <string name="pa_x_setup_note">Kitchen tickets will always go to the printer from this tablet. Keep it in the store and plugged in.</string>
+    <string name="pa_x_no_wifi">This tablet is not on the store WiFi, so it cannot reach the printers</string>
+    <string name="pa_x_phone">This tablet</string>
+    <string name="pa_x_take_over">Print from this tablet</string>
+    <string name="pa_x_take_over_q">Print from this tablet?</string>
+    <string name="pa_x_become_ok">This tablet is now the print host</string>
+    <string name="pa_x_take_ok">This tablet prints now</string>
+    <string name="pa_x_gone_to">%1$s prints now. This tablet has stopped.</string>
+    <string name="pa_x_back_here">Print from this tablet again</string>
+    <string name="pa_x_dead_ask">Ask the owner or a manager to take over on their device. Tell the kitchen in person until then.</string>
+</resources>

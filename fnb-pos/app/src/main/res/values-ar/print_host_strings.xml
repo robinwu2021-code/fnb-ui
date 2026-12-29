@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pa_gone">تولى جهاز آخر الطباعة وتوقف هذا الجهاز.</string>
+    <string name="pa_x_here">هذا الجهاز اللوحي يطبع تذاكر المطبخ</string>
+    <string name="pa_x_now_other">حاليًا جهاز آخر</string>
+    <string name="pa_x_other_phone">جهاز آخر</string>
+    <string name="pa_x_swap_note">مضيف الطباعة الآن هو %1$s. عندما يتولى هذا الجهاز اللوحي سيتوقف ذاك عن الطباعة.</string>
+    <string name="pa_x_setup_note">ستُرسل تذاكر المطبخ دائمًا إلى الطابعة من هذا الجهاز اللوحي. أبقه في المتجر وموصولًا بالكهرباء.</string>
+    <string name="pa_x_no_wifi">هذا الجهاز اللوحي غير متصل بشبكة WiFi الخاصة بالمتجر ولا يمكنه الوصول إلى الطابعات</string>
+    <string name="pa_x_phone">هذا الجهاز اللوحي</string>
+    <string name="pa_x_take_over">الطباعة من هذا الجهاز اللوحي</string>
+    <string name="pa_x_take_over_q">الطباعة من هذا الجهاز اللوحي؟</string>
+    <string name="pa_x_become_ok">أصبح هذا الجهاز اللوحي مضيف الطباعة</string>
+    <string name="pa_x_take_ok">هذا الجهاز اللوحي يطبع الآن</string>
+    <string name="pa_x_gone_to">يطبع الآن %1$s. توقف هذا الجهاز اللوحي.</string>
+    <string name="pa_x_back_here">العودة للطباعة من هذا الجهاز اللوحي</string>
+    <string name="pa_x_dead_ask">اطلب من المالك أو المدير تولي الطباعة من جهازه، وأبلغ المطبخ شفهيًا حتى ذلك الحين.</string>
+</resources>

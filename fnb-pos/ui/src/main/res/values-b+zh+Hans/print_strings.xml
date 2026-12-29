@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fnb_print_title">打印与周边</string>
+    <string name="fnb_check_network">网络</string>
+    <string name="fnb_check_battery">电量</string>
+    <string name="fnb_check_space">存储空间</string>
+    <string name="fnb_check_free">剩余 %1$s</string>
+    <string name="fnb_check_offline">离线</string>
+    <string name="fnb_check_offline_do">请检查网线或 WiFi；离线时收不到新的厨房票</string>
+    <string name="fnb_check_battery_do">电量偏低，请接上电源</string>
+    <string name="fnb_check_try_print">这台不回报状态，请试印一张确认</string>
+    <string name="fnb_check_ok">全部正常</string>
+    <string name="fnb_check_warn">%1$d 项需要处理</string>
+    <string name="fnb_check_bad">%1$d 项不可用</string>
+    <string name="fnb_queue_memory">重开应用后，这里的单会清空。失败和结果不明的请先处理。</string>
+</resources>

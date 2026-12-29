@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fnb_day_offline">غير متصل، إغلاق اليوم يتطلب اتصالًا</string>
+    <string name="fnb_day_clear">لا شيء معلق، يمكنك إغلاق اليوم</string>
+    <string name="fnb_day_nothing">لا شيء للمعالجة</string>
+    <string name="fnb_day_elsewhere">عالج هذا من لوحة التحكم على الحاسوب</string>
+</resources>

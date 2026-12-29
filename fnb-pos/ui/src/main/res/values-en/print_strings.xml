@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fnb_print_title">Printing &amp; devices</string>
+    <string name="fnb_check_network">Network</string>
+    <string name="fnb_check_battery">Battery</string>
+    <string name="fnb_check_space">Storage</string>
+    <string name="fnb_check_free">%1$s free</string>
+    <string name="fnb_check_offline">Offline</string>
+    <string name="fnb_check_offline_do">Check the network cable or WiFi. New kitchen tickets don’t arrive while offline.</string>
+    <string name="fnb_check_battery_do">Battery is low. Plug in the tablet.</string>
+    <string name="fnb_check_try_print">This printer doesn’t report its status. Print a test page to check it.</string>
+    <string name="fnb_check_ok">Everything is working</string>
+    <string name="fnb_check_warn">Needs attention: %1$d</string>
+    <string name="fnb_check_bad">Not working: %1$d</string>
+    <string name="fnb_queue_memory">This list clears when the app restarts. Deal with failed and unsure tickets first.</string>
+</resources>

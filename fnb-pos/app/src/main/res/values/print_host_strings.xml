@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 盖过脚手架的同名文案：那边写的是「手機」，这台是平板。脚手架改成「裝置」后删掉 -->
+<resources>
+    <string name="pa_x_here">這台平板正在列印廚房票</string>
+    <string name="pa_x_now_other">現在是另一台裝置</string>
+    <string name="pa_x_other_phone">另一台裝置</string>
+    <string name="pa_x_setup_note">廚房票會固定由這台平板送到打印機。請把它留在店裡、插著電。</string>
+    <string name="pa_x_no_wifi">這台平板沒連上店內 WiFi，連不到打印機</string>
+    <string name="pa_x_phone">這台平板</string>
+    <string name="pa_x_dead_ask">請老闆或店長在自己的裝置上接手，這段時間先口頭通知廚房。</string>
+    <!-- 下面和脚手架一样：英文、阿拉伯文改过，缺省也要有同名的，不然正式包过不了检查 -->
+    <string name="pa_gone">已改由別台列印，這台已停止</string>
+    <string name="pa_x_swap_note">現在的列印主機是「%1$s」。改由這台列印後，那台會停止列印。</string>
+    <string name="pa_x_take_over">改由這台列印</string>
+    <string name="pa_x_take_over_q">改由這台列印？</string>
+    <string name="pa_x_become_ok">已設為列印主機</string>
+    <string name="pa_x_take_ok">已改由這台列印</string>
+    <string name="pa_x_gone_to">已改由「%1$s」列印，這台已停止</string>
+    <string name="pa_x_back_here">改回這台列印</string>
+</resources>

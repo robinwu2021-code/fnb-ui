@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fnb_shift_title">交班与钱箱</string>
+    <string name="fnb_shift_ask">确认交班？</string>
+    <string name="fnb_shift_ask_body">点到 %1$s，差异 %2$s。交班后不能再改。</string>
+    <string name="fnb_demo">示范数据</string>
+    <string name="fnb_shift_hold">正在交班，等有结果再换店、换人</string>
+    <string name="fnb_shift_lost">这一班已经交了，但这台平板没有留下报表</string>
+    <string name="fnb_shift_retry">上次交班没有完成，这一班还在。请确认点钞后再交一次</string>
+</resources>

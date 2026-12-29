@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fnb_day_offline">Offline. Closing the day needs a connection</string>
+    <string name="fnb_day_clear">All clear. You can close the day</string>
+    <string name="fnb_day_nothing">Nothing to handle</string>
+    <string name="fnb_day_elsewhere">Handle this in the web back office</string>
+</resources>

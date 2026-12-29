@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fnb_print_title">الطباعة والأجهزة</string>
+    <string name="fnb_check_network">الشبكة</string>
+    <string name="fnb_check_battery">البطارية</string>
+    <string name="fnb_check_space">مساحة التخزين</string>
+    <string name="fnb_check_free">المتبقي %1$s</string>
+    <string name="fnb_check_offline">غير متصل</string>
+    <string name="fnb_check_offline_do">تحقق من كابل الشبكة أو WiFi. لا تصل تذاكر المطبخ الجديدة دون اتصال.</string>
+    <string name="fnb_check_battery_do">البطارية منخفضة. صل الجهاز بالكهرباء.</string>
+    <string name="fnb_check_try_print">هذه الطابعة لا ترسل حالتها. اطبع صفحة اختبار للتأكد.</string>
+    <string name="fnb_check_ok">كل شيء يعمل</string>
+    <string name="fnb_check_warn">يحتاج إلى معالجة: %1$d</string>
+    <string name="fnb_check_bad">لا يعمل: %1$d</string>
+    <string name="fnb_queue_memory">تُمسح هذه القائمة عند إعادة تشغيل التطبيق. عالج التذاكر الفاشلة وغير المؤكدة أولاً.</string>
+</resources>
