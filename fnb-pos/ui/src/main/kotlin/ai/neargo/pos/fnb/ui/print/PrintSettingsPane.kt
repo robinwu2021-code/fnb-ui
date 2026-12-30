@@ -1,5 +1,6 @@
 package ai.neargo.pos.fnb.ui.print
 
+import ai.neargo.pos.core.designsystem.components.TagChevron
 import ai.neargo.pos.core.designsystem.components.GroupTitle
 import ai.neargo.pos.core.designsystem.components.KeyValue
 import ai.neargo.pos.core.designsystem.components.PosCard
@@ -19,6 +20,8 @@ import ai.neargo.pos.feature.printer.PrinterController
 import ai.neargo.pos.feature.printer.PrinterUi
 import ai.neargo.pos.feature.printer.icon
 import ai.neargo.pos.feature.printer.statusTag
+import ai.neargo.pos.fnb.ui.kit.ChipLine
+import ai.neargo.pos.fnb.ui.kit.TwoPanes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,7 +50,7 @@ private fun ReceiptPrinter(ui: PrinterUi, onPrinters: () -> Unit) {
         if (p == null) PosListItem(stringResource(PosR.string.prw_e_none), icon = "print", onClick = onPrinters, divider = false)
         else PosListItem(
             printWord(p.name), subtitle = "${printWord(p.address)} · ${p.paper.mm} mm", icon = p.connection.icon, onClick = onPrinters, divider = false,
-            trailing = { TagsChevron(listOf(statusTag(st))) },
+            trailing = { TagChevron(listOf(statusTag(st))) },
         )
     }
     ui.receiptNotice?.let { PosNotice(it, tone = if (p == null || st == PrinterStatus.Offline) Tone.Bad else Tone.Warn, icon = "alert") }

@@ -33,9 +33,9 @@ import ai.neargo.pos.feature.orders.noteRes
 import ai.neargo.pos.feature.orders.ticketRef
 import ai.neargo.pos.feature.orders.titleRes
 import ai.neargo.pos.feature.orders.toRefundSlip
-import ai.neargo.pos.fnb.ui.print.rememberNotify
-import ai.neargo.pos.fnb.ui.shift.PaneColumn
-import ai.neargo.pos.fnb.ui.shift.SidePane
+import ai.neargo.pos.fnb.ui.kit.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,6 +59,7 @@ internal fun RefundDone(refresh: () -> Unit, ui: RefundUi, orderNo: String, nav:
     val progress = done?.legs?.takeIf { it.isNotEmpty() }?.let(RefundProgress::of)
     val finished = done != null && (progress == null || progress == RefundProgress.Done)
     AutoRefundSlip(done, ui, finished)
+    LaunchedEffect(done != null) { if (done != null) nav.settled(orderNo) }
     WideWorkbench(side = { SidePane({ RefundDoneButtons(refresh, ui, done, finished, orderNo, nav) }) { if (done != null) RefundFacts(ui, done) } }, summary = { Column { RefundDoneButtons(refresh, ui, done, finished, orderNo, nav) } }) {
         PaneColumn(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {

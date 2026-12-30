@@ -19,6 +19,8 @@ import ai.neargo.pos.core.ui.BigAmount
 import ai.neargo.pos.feature.shift.OpenShiftController
 import ai.neargo.pos.feature.shift.OpenShiftUi
 import ai.neargo.pos.core.designsystem.wide.WideWorkbench
+import ai.neargo.pos.fnb.ui.kit.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.SidePane
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row

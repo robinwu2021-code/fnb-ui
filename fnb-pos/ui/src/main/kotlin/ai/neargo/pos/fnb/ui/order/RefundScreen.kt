@@ -1,5 +1,6 @@
 package ai.neargo.pos.fnb.ui.order
 
+import ai.neargo.pos.core.designsystem.components.ChipFlow
 import ai.neargo.pos.core.auth.PermissionSource
 import ai.neargo.pos.core.common.AppFailure
 import ai.neargo.pos.core.common.FailureKind
@@ -30,7 +31,7 @@ import ai.neargo.pos.core.ui.BigAmount
 import ai.neargo.pos.core.ui.LocalStoreActions
 import ai.neargo.pos.core.ui.rememberAccess
 import ai.neargo.pos.feature.auth.staff.StaffSession
-import ai.neargo.pos.feature.dine.Load
+import ai.neargo.pos.core.common.Load
 import ai.neargo.pos.feature.dine.l
 import ai.neargo.pos.feature.orders.Order
 import ai.neargo.pos.feature.orders.PendingRefunds
@@ -46,9 +47,9 @@ import ai.neargo.pos.feature.orders.retailLines
 import ai.neargo.pos.feature.orders.terminalCard
 import ai.neargo.pos.feature.orders.voidOnly
 import ai.neargo.pos.feature.printer.icon
-import ai.neargo.pos.fnb.ui.dine.ChipFlow
-import ai.neargo.pos.fnb.ui.dine.DinePage
-import ai.neargo.pos.fnb.ui.dine.SmallChip
+import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.SidePage
+import ai.neargo.pos.fnb.ui.kit.SmallChip
 import ai.neargo.pos.fnb.ui.staff.LocalGate
 import ai.neargo.pos.starter.rememberController
 import androidx.activity.compose.BackHandler
@@ -93,7 +94,7 @@ private fun RefundForm(orderNo: String, nav: OrderNav) {
     if (ui.step == RefundStep.Result) return RefundDone(c::refreshProgress, ui, orderNo, nav)
     val o = ui.order
     val load: Load<*> = if (o != null) Load.Ready(o) else if (ui.error != null) Load.Failed(AppFailure(FailureKind.Unknown, "order")) else Load.Loading
-    DinePage(stringResource(PosR.string.rf_title) + (o?.let { " · #${it.short}" } ?: ""), back, load, { c.load() },
+    SidePage(stringResource(PosR.string.rf_title) + (o?.let { " · #${it.short}" } ?: ""), back, load, { c.load() },
         side = { if (o != null) if (ui.step == RefundStep.Pick) RefundAmount(c, ui, o) else RefundConfirm(c, ui, o) },
         buttons = { if (o != null) RefundButtons(c, ui, o) },
     ) { if (o != null) RefundItems(c, ui, o) }
@@ -143,9 +144,7 @@ private fun RefundConfirm(c: RefundController, ui: RefundUi, o: Order) {
         BigAmount(ui.amount, size = AmountSize.L, color = Pos.colors.bad, rolling = false)
         KeyValue(stringResource(PosR.string.rf_how), refundHowWord(o.refundHow.first))
     }
-    if (ui.allocation.isNotEmpty()) PosCard(padding = CardPadding.List) {
-        ui.allocation.forEachIndexed { i, l -> PosListItem(payWord(l.name), subtitle = l.kind?.let { stringResource(it.hintRes) }, icon = l.kind?.icon ?: "refund", divider = i < ui.allocation.lastIndex, trailing = { TrailingAmount(l.amount.format()) }) }
-    }
+    if (ui.allocation.isNotEmpty()) ListCard(ui.allocation) { l, divider -> PosListItem(payWord(l.name), subtitle = l.kind?.let { stringResource(it.hintRes) }, icon = l.kind?.icon ?: "refund", divider = divider, trailing = { TrailingAmount(l.amount.format()) }) }
     GroupTitle(stringResource(PosR.string.rf_reason_required))
     ChipFlow { RefundController.REASONS.forEach { r -> SmallChip(refundReason(r), ui.reason == r) { c.reason(r) } } }
     c.blockReason?.let { PosNotice(it, tone = Tone.Bad, icon = "wifix") }

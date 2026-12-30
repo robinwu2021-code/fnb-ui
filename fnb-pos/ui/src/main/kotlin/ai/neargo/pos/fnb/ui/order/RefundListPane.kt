@@ -1,5 +1,6 @@
 package ai.neargo.pos.fnb.ui.order
 
+import ai.neargo.pos.core.ui.ReloadOnResume
 import ai.neargo.pos.core.common.Ids
 import ai.neargo.pos.core.common.TaiwanTime
 import ai.neargo.pos.core.designsystem.components.ButtonKind
@@ -29,7 +30,7 @@ import ai.neargo.pos.core.ui.AmountSize
 import ai.neargo.pos.core.ui.BigAmount
 import ai.neargo.pos.core.ui.DocumentNumberRow
 import ai.neargo.pos.core.ui.loadError
-import ai.neargo.pos.feature.dine.Load
+import ai.neargo.pos.core.common.Load
 import ai.neargo.pos.feature.orders.Order
 import ai.neargo.pos.feature.orders.PayState
 import ai.neargo.pos.feature.orders.RefundFilter
@@ -46,9 +47,7 @@ import ai.neargo.pos.feature.orders.res
 import ai.neargo.pos.feature.printer.icon
 import ai.neargo.pos.feature.printer.tone
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.dine.ReloadOnResume
-import ai.neargo.pos.fnb.ui.dine.key
-import ai.neargo.pos.fnb.ui.shift.SidePane
+import ai.neargo.pos.fnb.ui.kit.SidePane
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

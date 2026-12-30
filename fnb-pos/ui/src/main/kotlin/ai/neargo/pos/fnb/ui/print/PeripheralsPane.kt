@@ -1,11 +1,11 @@
 package ai.neargo.pos.fnb.ui.print
 
+import ai.neargo.pos.core.ui.CatalogSwitch
 import ai.neargo.pos.core.designsystem.components.GroupTitle
 import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosListItem
 import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.Tone
-import ai.neargo.pos.core.designsystem.components.TrailingSwitch
 import ai.neargo.pos.core.designsystem.components.TrailingTags
 import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.printing.LabelSize
@@ -19,6 +19,9 @@ import ai.neargo.pos.feature.printer.PrinterController
 import ai.neargo.pos.feature.printer.statusTag
 import ai.neargo.pos.feature.printer.text
 import ai.neargo.pos.core.access.ShiftActions
+import ai.neargo.pos.fnb.ui.kit.ChipLine
+import ai.neargo.pos.fnb.ui.kit.TwoPanes
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.staff.LocalGate
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.runtime.Composable
@@ -47,7 +50,7 @@ private fun DrawerCard(c: PeripheralsController, ui: PeripheralUi, onPrinters: (
             stringResource(PosR.string.prt_drawer_on), subtitle = p?.let { "${printWord(it.name)} · ${ui.printers.statusOf(it).text()}" } ?: stringResource(PosR.string.prw_e_none),
             icon = "cash", onClick = onPrinters, trailing = if (p != null && !p.drawer) ({ TrailingTags(listOf(TagSpec(off, Tone.Warn))) }) else null,
         )
-        PosListItem(stringResource(PosR.string.prt_drawer_cash), onClick = { c.setDrawerOnCash(!ui.drawerOnCash) }, trailing = { TrailingSwitch(ui.drawerOnCash) })
+        CatalogSwitch(stringResource(PosR.string.prt_drawer_cash), ui.drawerOnCash, { c.setDrawerOnCash(!ui.drawerOnCash) })
         PosListItem(
             stringResource(PosR.string.prt_drawer_test), enabled = rememberSlot(ShiftActions.CashDrawer).enabled, divider = false,
             onClick = { gate.guard(ShiftActions.CashDrawer) { scope.launch { notify(c.openDrawer()) } } },

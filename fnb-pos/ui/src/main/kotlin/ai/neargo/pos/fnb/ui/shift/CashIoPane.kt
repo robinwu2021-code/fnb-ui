@@ -28,8 +28,12 @@ import ai.neargo.pos.feature.shift.CashMovement
 import ai.neargo.pos.core.access.ShiftActions
 import ai.neargo.pos.feature.shift.reasonText
 import ai.neargo.pos.feature.shift.signedText
+import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.LockNotice
+import ai.neargo.pos.fnb.ui.kit.PaneColumn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -46,11 +50,11 @@ import org.koin.compose.getKoin
 internal fun CashIoPane(c: CashIoController, online: Boolean) {
     val ui by c.ui.collectAsState()
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(PosDims.gap)) {
-        PaneColumn(halfPane.weight(1f)) { EntryForm(c, ui, online) }
-        PaneColumn(halfPane.weight(1f)) {
+        PaneColumn(Modifier.weight(1f).fillMaxHeight()) { EntryForm(c, ui, online) }
+        PaneColumn(Modifier.weight(1f).fillMaxHeight()) {
             GroupTitle(stringResource(PosR.string.sh_io_records))
             if (ui.records.isEmpty()) PosNotice(stringResource(PosR.string.sh_none_word))
-            else PosCard(padding = CardPadding.List) { ui.records.forEachIndexed { i, m -> RecordRow(m, divider = i < ui.records.lastIndex) } }
+            else ListCard(ui.records) { m, divider -> RecordRow(m, divider = divider) }
             if (rememberDrawer() != null) PosCard(padding = CardPadding.List) {
                 PosListItem(stringResource(PosR.string.sh_io_open_drawer), icon = "cash", divider = false, onClick = c::openDrawer)
             }
@@ -68,7 +72,7 @@ private fun EntryForm(c: CashIoController, ui: CashIoUi, online: Boolean) {
     SegmentedControl(CashKind.entries.map { it.label }, ui.kind.ordinal, { c.kind(CashKind.entries[it]) }, Modifier.fillMaxWidth())
     PosCard { BigAmount(ui.amount, Modifier.align(Alignment.CenterHorizontally), color = if (ui.amount.isZero) Pos.colors.sub else null, rolling = false) }
     ChoiceFlow { ui.reasons.forEach { r -> PosChip(reasonText(r), ui.reason == r, { c.reason(r) }) } }
-    rememberVerdict(ShiftActions.CashOut).word?.takeIf { ui.kind == CashKind.Out }?.let { PosNotice(it, tone = Tone.Warn, icon = "lock") }
+    LockNotice(rememberVerdict(ShiftActions.CashOut).word?.takeIf { ui.kind == CashKind.Out })
     PosKeypad(c::key)
     PosButton(
         stringResource(PosR.string.rf_step_confirm), c::confirm, Modifier.fillMaxWidth(), enabled = ui.canConfirm && online && allowed,

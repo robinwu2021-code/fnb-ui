@@ -1,6 +1,7 @@
 package ai.neargo.pos.fnb.ui.dine
 
 import ai.neargo.pos.feature.dine.RecordOf
+import ai.neargo.pos.fnb.ui.dine.menu.PrepaidMenu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue

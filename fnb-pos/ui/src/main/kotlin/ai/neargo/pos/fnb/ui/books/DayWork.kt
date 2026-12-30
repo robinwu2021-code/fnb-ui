@@ -1,5 +1,6 @@
 package ai.neargo.pos.fnb.ui.books
 
+import ai.neargo.pos.core.ui.rememberOnline
 import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.designsystem.components.GroupTitle
 import ai.neargo.pos.core.designsystem.components.PosButton
@@ -19,7 +20,7 @@ import ai.neargo.pos.feature.dine.DayIssue
 import ai.neargo.pos.feature.dine.R as DineR
 import ai.neargo.pos.feature.orders.due
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.dine.rememberOnline
+import ai.neargo.pos.fnb.ui.kit.ListCard
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 
@@ -33,7 +34,7 @@ internal fun DayWork(s: DayScene) {
     else s.ui.ends?.takeIf { !s.done }?.let { PosNotice(stringResource(DineR.string.dine_day_wait, it), tone = Tone.Warn, icon = "clock") }
     if (issues.isNotEmpty()) {
         GroupTitle(stringResource(DineR.string.dine_day_issues, issues.size))
-        PosCard(padding = CardPadding.List) { issues.forEachIndexed { i, x -> IssueRow(s, x, i < issues.lastIndex) } }
+        ListCard(issues) { x, divider -> IssueRow(s, x, divider) }
     }
     if (due.isNotEmpty()) DueRows(s, due, ack = s.open && s.canSign && issues.isEmpty())
     if (old.isNotEmpty()) {
@@ -58,7 +59,7 @@ private fun DueRows(s: DayScene, due: List<DayIssue>, ack: Boolean) {
 @Composable
 private fun MoneyRows(s: DayScene, title: String, list: List<DayIssue>, canGo: Boolean) {
     GroupTitle(title)
-    PosCard(padding = CardPadding.List) { list.forEachIndexed { i, x -> MoneyRow(s, x, i < list.lastIndex, canGo) } }
+    ListCard(list) { x, divider -> MoneyRow(s, x, divider, canGo) }
 }
 
 @Composable

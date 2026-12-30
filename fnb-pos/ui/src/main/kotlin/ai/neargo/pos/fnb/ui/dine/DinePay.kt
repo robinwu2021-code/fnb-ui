@@ -4,7 +4,7 @@ import ai.neargo.pos.core.designsystem.components.LocalToastState
 import ai.neargo.pos.feature.auth.staff.StaffSession
 import ai.neargo.pos.feature.dine.DineCharge
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.print.rememberNotify
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.res.stringResource
@@ -27,3 +27,6 @@ fun DineTillMessages() {
     val till = koinInject<DineTill>(); val toast = LocalToastState.current
     LaunchedEffect(till) { till.messages.collect { toast?.show(it) } }
 }
+
+/** 从桌单去别的页：贈送、併台、拆單、操作紀錄…… 没有权限或门店没开的为 null，入口就不出现 */
+internal class DineLinks(val pay: DinePay, val returns: (() -> Unit)? = null, val records: ((String) -> Unit)? = null, val usage: ((String) -> Unit)? = null)

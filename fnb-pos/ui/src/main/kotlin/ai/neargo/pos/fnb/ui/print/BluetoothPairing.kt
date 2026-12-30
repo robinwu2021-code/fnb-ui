@@ -1,5 +1,6 @@
 package ai.neargo.pos.fnb.ui.print
 
+import ai.neargo.pos.core.ui.ReloadOnResume
 import ai.neargo.pos.core.designsystem.components.ButtonKind
 import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.designsystem.components.PosButton
@@ -17,6 +18,7 @@ import ai.neargo.pos.feature.printer.BluetoothPrinterScanner
 import ai.neargo.pos.feature.printer.BtAsk
 import ai.neargo.pos.feature.printer.BtPairController
 import ai.neargo.pos.feature.printer.BtState
+import ai.neargo.pos.fnb.ui.kit.ButtonPair
 import ai.neargo.pos.starter.rememberController
 import android.bluetooth.BluetoothAdapter
 import android.content.ActivityNotFoundException
@@ -34,7 +36,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import org.koin.compose.koinInject
 
 /** 蓝牙：没开、要权限、搜寻中、清单、配对中、失败，规则在脚手架的 BtPairController */
@@ -46,7 +47,7 @@ internal fun BluetoothPairing(onAdded: (String) -> Unit) {
     LaunchedEffect(bt) { bt.start() }
     DisposableEffect(bt) { onDispose { bt.stop() } }
     // 从系统设定回来重看一次
-    LifecycleResumeEffect(state) { if (state == BtState.NoPermission || state == BtState.Off) bt.start(); onPauseOrDispose { } }
+    ReloadOnResume(state) { if (state == BtState.NoPermission || state == BtState.Off) bt.start() }
     SystemPrompts(bt)
     when (val s = state) {
         BtState.Off -> {

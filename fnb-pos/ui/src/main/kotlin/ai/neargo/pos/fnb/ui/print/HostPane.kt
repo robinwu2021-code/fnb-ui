@@ -1,5 +1,6 @@
 package ai.neargo.pos.fnb.ui.print
 
+import ai.neargo.pos.core.designsystem.components.TagChevron
 import ai.neargo.pos.core.common.TaiwanTime
 import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.designsystem.components.GroupTitle
@@ -27,6 +28,10 @@ import ai.neargo.pos.feature.printer.agent.W
 import ai.neargo.pos.feature.printer.agent.healthTag
 import ai.neargo.pos.feature.printer.agent.sceneName
 import ai.neargo.pos.feature.printer.agent.where
+import ai.neargo.pos.fnb.ui.kit.Every
+import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.TwoPanes
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -62,7 +67,7 @@ private fun HostStatus(onMissed: () -> Unit) {
     TwoPanes(left = { Alerts(ui, onMissed); Printers(ui) { c.editor.open(it) } }) {
         GroupTitle(W.recent)
         if (ui.recent.isEmpty()) EmptyState(W.noRecent, icon = "receipt")
-        else PosCard(padding = CardPadding.List) { ui.recent.forEachIndexed { i, r -> RecentRow(r, i < ui.recent.lastIndex) } }
+        else ListCard(ui.recent) { r, divider -> RecentRow(r, divider) }
         PosText(W.screenOn, TextRole.Caption, Modifier.fillMaxWidth(), align = TextAlign.Center)
     }
     HostPrinterSheet(c.editor)
@@ -83,7 +88,7 @@ private fun Printers(ui: StatusUi, onEdit: (Int) -> Unit) {
             val waiting = ui.waiting[p.printerNo]?.takeIf { it > 0 && p.health != PrinterHealth.Ready }
             PosListItem(
                 p.name, subtitle = listOfNotNull(p.address ?: W.addressUnknown, waiting?.let(W::waitingN)).joinToString(" · "), icon = "print",
-                onClick = if (p.address != null) ({ onEdit(i) }) else null, trailing = { TagsChevron(listOf(healthTag(p.health))) },
+                onClick = if (p.address != null) ({ onEdit(i) }) else null, trailing = { TagChevron(listOf(healthTag(p.health))) },
             )
         }
         PosListItem(W.add, icon = "plus", onClick = { onEdit(-1) })

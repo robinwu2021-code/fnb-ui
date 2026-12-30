@@ -1,12 +1,14 @@
 package ai.neargo.pos.fnb.ui.order
 
+import ai.neargo.pos.core.ui.rememberOnline
+import ai.neargo.pos.core.ui.ReloadOnResume
+import ai.neargo.pos.fnb.ui.kit.ListCard
 import androidx.compose.runtime.key
 import ai.neargo.pos.core.access.CommonActions
 import ai.neargo.pos.core.access.allows
 import ai.neargo.pos.core.common.TaiwanTime
 import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.designsystem.components.GroupTitle
-import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosChipRow
 import ai.neargo.pos.core.designsystem.components.PosListItem
 import ai.neargo.pos.core.designsystem.components.PosNotice
@@ -17,10 +19,9 @@ import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingAmount
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.rememberAccess
-import ai.neargo.pos.feature.dine.Load
+import ai.neargo.pos.core.common.Load
 import ai.neargo.pos.feature.dine.of
 import ai.neargo.pos.feature.orders.Order
 import ai.neargo.pos.feature.orders.OrdersController
@@ -36,9 +37,6 @@ import ai.neargo.pos.feature.printer.icon
 import ai.neargo.pos.feature.printer.tone
 import ai.neargo.pos.feature.shift.net
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.dine.ReloadOnResume
-import ai.neargo.pos.fnb.ui.dine.key
-import ai.neargo.pos.fnb.ui.dine.rememberOnline
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -84,7 +82,7 @@ private fun StoreOrderList(ui: OrdersUi, c: OrdersController, picked: String?, o
     if (ui.groups.isEmpty()) return EmptyState(ui.emptyMessage, icon = "list")
     ui.groups.forEach { (day, list) ->
         GroupTitle(dayWord(day))
-        PosCard(padding = CardPadding.List) { list.forEachIndexed { i, o -> StoreOrderRow(o, i < list.lastIndex) { onOpen(o.no) } } }
+        ListCard(list) { o, divider -> StoreOrderRow(o, divider) { onOpen(o.no) } }
     }
 }
 

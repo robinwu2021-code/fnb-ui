@@ -15,7 +15,7 @@ import ai.neargo.pos.core.hardware.CheckRow
 import ai.neargo.pos.core.hardware.SelfCheckState
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.shift.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.PaneColumn
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth

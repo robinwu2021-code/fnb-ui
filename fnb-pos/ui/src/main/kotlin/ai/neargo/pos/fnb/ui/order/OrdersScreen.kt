@@ -1,5 +1,8 @@
 package ai.neargo.pos.fnb.ui.order
 
+import ai.neargo.pos.fnb.ui.kit.LoadPane
+import ai.neargo.pos.fnb.ui.kit.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.SideHint
 import androidx.compose.runtime.key
 import ai.neargo.pos.core.access.WorkActions
 import ai.neargo.pos.core.access.offers
@@ -10,18 +13,15 @@ import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.rememberAccess
 import ai.neargo.pos.core.ui.word
 import ai.neargo.pos.feature.dine.DineRepository
-import ai.neargo.pos.feature.dine.Load
+import ai.neargo.pos.core.common.Load
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.dine.FloorHint
-import ai.neargo.pos.fnb.ui.dine.LoadPane
-import ai.neargo.pos.fnb.ui.dine.key
-import ai.neargo.pos.fnb.ui.shift.PaneColumn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.flow.first
@@ -31,6 +31,7 @@ import org.koin.compose.koinInject
 @Composable
 fun OrdersScreen(nav: OrderNav, toDine: ToDine, toPay: () -> Unit) {
     val refunding = nav.refunding; val asking = nav.asking
+    DisposableEffect(nav) { onDispose { nav.left() } }
     BackHandler(enabled = refunding == null && (asking != null || nav.picked != null)) { if (asking != null) nav.back() else nav.picked = null }
     when {
         refunding != null -> key(refunding) { RefundScreen(refunding, nav) }
@@ -73,7 +74,7 @@ private fun OrderPage.word() = stringResource(when (this) {
 @Composable
 internal fun OrderFrame(nav: OrderNav, load: Load<*>, retry: () -> Unit, side: (@Composable () -> Unit)?, hint: Int, head: @Composable ColumnScope.() -> Unit = {}, list: @Composable ColumnScope.() -> Unit) {
     val pages = orderPages()
-    WideWorkbench(side = { if (side != null) side() else FloorHint(hint, "receipt") }, summary = { side?.invoke() }) {
+    WideWorkbench(side = { if (side != null) side() else SideHint(hint, "receipt") }, summary = { side?.invoke() }) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(PosDims.gap)) {
             SegmentedControl(pages.map { it.word() }, pages.indexOf(nav.page).coerceAtLeast(0), { nav.go(pages[it]) })
             head()

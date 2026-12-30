@@ -20,14 +20,14 @@ import ai.neargo.pos.core.ui.BigAmount
 import ai.neargo.pos.core.ui.DocumentNumberRow
 import ai.neargo.pos.core.ui.LocalStoreActions
 import ai.neargo.pos.core.ui.rememberAccess
-import ai.neargo.pos.feature.dine.Load
+import ai.neargo.pos.core.common.Load
 import ai.neargo.pos.feature.orders.ChannelRefund
 import ai.neargo.pos.feature.orders.ChannelRefundState
 import ai.neargo.pos.feature.orders.RefundQueryPhase
 import ai.neargo.pos.feature.orders.RefundStatusController
 import ai.neargo.pos.feature.orders.RefundStatusUi
-import ai.neargo.pos.fnb.ui.dine.DinePage
-import ai.neargo.pos.fnb.ui.print.rememberNotify
+import ai.neargo.pos.fnb.ui.kit.SidePage
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,7 +50,7 @@ internal fun RefundQueryScreen(orderNo: String, refundNo: String?, nav: OrderNav
     if (ui.isPending && ui.pending?.unified == true) return RefundResume(orderNo, nav)
     // 还没退的再送时会真的退，要有退这张单的权限
     val mayRefund = ui.order?.let { it.canRefundWith(rememberAccess()) && it.refundOpen(LocalStoreActions.current) } == true
-    DinePage(stringResource(PosR.string.rf_page_title), nav::back, Load.Ready(Unit), { c.start() }, side = { RefundQueryFacts(ui, orderNo) }, buttons = { RefundQueryButtons(c, ui, mayRefund, orderNo, nav) }) {
+    SidePage(stringResource(PosR.string.rf_page_title), nav::back, Load.Ready(Unit), { c.start() }, side = { RefundQueryFacts(ui, orderNo) }, buttons = { RefundQueryButtons(c, ui, mayRefund, orderNo, nav) }) {
         when (val p = ui.phase) {
             RefundQueryPhase.Querying -> { PosSkeleton(SkeletonShape.Detail); PosText(stringResource(PosR.string.rf_querying_note), TextRole.Caption) }
             is RefundQueryPhase.Done -> RefundQueryResult(c, ui, p.result)

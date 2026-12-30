@@ -10,7 +10,6 @@ import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.AmountSize
 import ai.neargo.pos.core.ui.BigAmount
 import ai.neargo.pos.core.ui.word
-import ai.neargo.pos.feature.sale.PaidOrder
 import ai.neargo.pos.feature.sale.methodHead
 import ai.neargo.pos.fnb.ui.R
 import androidx.compose.runtime.Composable

@@ -17,8 +17,8 @@ import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.AmountSize
 import ai.neargo.pos.core.ui.BigAmount
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.shift.PaneColumn
 import ai.neargo.pos.core.designsystem.wide.WideBreak
+import ai.neargo.pos.fnb.ui.kit.PaneColumn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

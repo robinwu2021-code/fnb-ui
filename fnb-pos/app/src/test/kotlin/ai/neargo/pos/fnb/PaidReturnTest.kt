@@ -67,7 +67,29 @@ class PaidReturnTest {
         ui.press("再送一次"); ui.await("有结果了") { !ui.shows(UNSURE) }; assertEquals(1, food.returns.size)
     }
 
+    @Test fun `清单上标出没结果的 有结果后不见`() {
+        lose(Mode.Lost); page("收款單"); page("付款後退菜"); ui.waitFor(TAG); ui.shot("return-list-tag")
+        open(); ui.press("再送一次"); ui.await("有结果了") { !ui.shows(UNSURE) }
+        ui.await("标示不见") { !ui.shows(TAG) }; assertEquals(1, food.returns.size)
+    }
+
+    @Test fun `单子已经不在清单里 照样列在最前面 送得出去`() {
+        lose(Mode.Dropped); food.gone = true; page("收款單"); page("付款後退菜"); ui.waitFor(TAG); ui.waitFor("滷肉飯×2"); assertFalse(ui.shows("滷肉飯×3")); ui.shot("return-list-old")
+        ui.onAllNodesWithText("滷肉飯×2", substring = true).onFirst().performClick(); ui.waitFor(UNSURE); assertEquals(0, steppers())
+        ui.press("再送一次"); ui.await("建好了") { food.returns.size == 1 }; ui.await("不再列") { !ui.shows(TAG) }
+        assertEquals("键没换", 1, food.keys.distinct().size)
+    }
+
+    @Test fun `标示四种语言都有`() {
+        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val words = listOf("zh-TW", "zh-Hans", "en", "ar").map { tag ->
+            app.createConfigurationContext(android.content.res.Configuration(app.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag(tag)) })
+                .getString(ai.neargo.pos.feature.dine.R.string.dine_paid_return_unsure_tag)
+        }
+        assertEquals(TAG, words.first()); assertEquals("四种说法都不同", 4, words.distinct().size)
+    }
+
     private fun go(store: String) { ui.toManage(); ui.tap("切換門店"); ui.tap("測試餐廳 · $store"); ui.toManage(); ui.waitFor(store) }
 
-    private companion object { const val KEY = "dine_pending_paid_returns"; const val UNSURE = "上一次的退菜申請不確定有沒有送到" }
+    private companion object { const val KEY = "dine_pending_paid_returns"; const val UNSURE = "上一次的退菜申請不確定有沒有送到"; const val TAG = "上次申請沒有結果" }
 }

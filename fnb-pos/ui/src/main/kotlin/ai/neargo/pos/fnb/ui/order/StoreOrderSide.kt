@@ -19,7 +19,6 @@ import ai.neargo.pos.core.designsystem.components.PosTag
 import ai.neargo.pos.core.designsystem.components.SkeletonShape
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingAmount
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.designsystem.theme.PosDims
 import ai.neargo.pos.core.printing.DocKind
 import ai.neargo.pos.core.printing.PrinterRegistry
@@ -47,8 +46,9 @@ import ai.neargo.pos.feature.orders.withRefunded
 import ai.neargo.pos.feature.printer.tone
 import ai.neargo.pos.feature.sale.note
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.print.rememberNotify
-import ai.neargo.pos.fnb.ui.shift.SidePane
+import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -122,12 +122,10 @@ private fun StoreOrderDetail(o: Order, refund: StoreRefund?) {
 /** 买了什么；有优惠的单，每行是优惠前的金额，下面列到应收 */
 @Composable
 private fun StoreOrderItems(o: Order) {
-    PosCard(padding = CardPadding.List) {
-        o.items.forEachIndexed { i, x ->
-            val back = x.refundedQty ?: x.refunded
-            PosListItem(goodsText(x.name), subtitle = "${x.price.format()} × ${x.qty}".let { if (back > 0) stringResource(PosR.string.order_line_refunded, it, back) else it },
-                divider = i < o.items.lastIndex, trailing = { TrailingAmount(x.amount.format(), negative = x.price.isNegative) })
-        }
+    ListCard(o.items) { x, divider ->
+        val back = x.refundedQty ?: x.refunded
+        PosListItem(goodsText(x.name), subtitle = "${x.price.format()} × ${x.qty}".let { if (back > 0) stringResource(PosR.string.order_line_refunded, it, back) else it },
+            divider = divider, trailing = { TrailingAmount(x.amount.format(), negative = x.price.isNegative) })
     }
     val a = o.amounts ?: return
     PosCard {

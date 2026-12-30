@@ -1,5 +1,7 @@
 package ai.neargo.pos.fnb.ui.books
 
+import ai.neargo.pos.core.ui.rememberOnline
+import ai.neargo.pos.core.ui.ReloadOnResume
 import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.designsystem.components.KeyValue
 import ai.neargo.pos.core.designsystem.components.PosCard
@@ -9,18 +11,16 @@ import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.TrailingAmount
 import ai.neargo.pos.core.designsystem.components.TrailingTags
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.feature.dine.GiftDay
 import ai.neargo.pos.feature.dine.GiftLogController
 import ai.neargo.pos.feature.dine.GiftLogRepository
 import ai.neargo.pos.feature.dine.GiftRecord
 import ai.neargo.pos.feature.dine.GiftRules
 import ai.neargo.pos.feature.dine.R as DineR
-import ai.neargo.pos.feature.dine.ready
+import ai.neargo.pos.core.common.value
 import ai.neargo.pos.feature.printer.agent.where
-import ai.neargo.pos.fnb.ui.dine.GiftDetail
-import ai.neargo.pos.fnb.ui.dine.ReloadOnResume
-import ai.neargo.pos.fnb.ui.dine.rememberOnline
+import ai.neargo.pos.fnb.ui.dine.regroup.GiftDetail
+import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
@@ -38,14 +38,14 @@ fun GiftLogScreen(first: LocalDate?, onBack: () -> Unit) {
     val repo = koinInject<GiftLogRepository>()
     val c = rememberController { GiftLogController(repo, it, first) }
     if (rememberOnline()) ReloadOnResume { c.reload() }
-    val load by c.load.collectAsState(); val day by c.day.collectAsState(); val cal by c.calendar.collectAsState(); val open by c.open.collectAsState(); val s = load.ready
+    val load by c.load.collectAsState(); val day by c.day.collectAsState(); val cal by c.calendar.collectAsState(); val open by c.open.collectAsState(); val s = load.value
     BooksPage(stringResource(DineR.string.dine_gift_log), onBack, load, { c.reload() }, BooksWords(DineR.string.dine_gift_offline, DineR.string.dine_gift_denied), day, cal?.today, c::day, side = {
         if (s != null && s.items.isNotEmpty()) GiftTotals(s, repo::money)
         val g = open; if (s != null && g != null) PosCard { PosText(g.heading(), TextRole.RowTitle); GiftDetail(g, s.calendar.zone, repo::money) }
     }) {
         if (s == null) return@BooksPage
         if (s.items.isEmpty()) return@BooksPage EmptyState(stringResource(DineR.string.dine_gift_empty), icon = "heart")
-        PosCard(padding = CardPadding.List) { s.items.forEachIndexed { i, g -> GiftRow(g, s.calendar.zone, repo::money, i < s.items.lastIndex) { c.open(g) } } }
+        ListCard(s.items) { g, divider -> GiftRow(g, s.calendar.zone, repo::money, divider) { c.open(g) } }
     }
 }
 

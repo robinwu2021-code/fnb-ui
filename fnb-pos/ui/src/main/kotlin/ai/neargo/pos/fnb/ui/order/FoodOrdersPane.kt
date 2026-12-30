@@ -1,7 +1,6 @@
 package ai.neargo.pos.fnb.ui.order
 
-import ai.neargo.pos.fnb.ui.dine.dineWord
-import ai.neargo.pos.fnb.ui.dine.words
+import ai.neargo.pos.core.ui.ReloadOnResume
 import ai.neargo.pos.core.access.WorkActions
 import ai.neargo.pos.core.access.offers
 import ai.neargo.pos.core.designsystem.components.ButtonKind
@@ -19,7 +18,6 @@ import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingAmount
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.designsystem.theme.PosDims
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.DocumentNumberRow
@@ -34,14 +32,16 @@ import ai.neargo.pos.feature.dine.FoodOrdersController
 import ai.neargo.pos.feature.dine.FoodOrdersUi
 import ai.neargo.pos.feature.dine.R as DineR
 import ai.neargo.pos.feature.dine.Takeout
-import ai.neargo.pos.feature.dine.ready
+import ai.neargo.pos.core.common.value
 import ai.neargo.pos.feature.dine.tableId
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.DineStep
 import ai.neargo.pos.fnb.ui.dine.FloorTab
-import ai.neargo.pos.fnb.ui.dine.ReloadOnResume
-import ai.neargo.pos.fnb.ui.print.rememberNotify
-import ai.neargo.pos.fnb.ui.shift.SidePane
+import ai.neargo.pos.fnb.ui.dine.dineWord
+import ai.neargo.pos.fnb.ui.dine.words
+import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -59,7 +59,7 @@ internal fun FoodOrdersPane(nav: OrderNav, toDine: ToDine) {
     val notify = rememberNotify()
     val c = rememberController { FoodOrdersController(get(), get(), get(), get(), it, notify) }
     ReloadOnResume { c.reload() }
-    val load by c.load.collectAsState(); val ui by c.ui.collectAsState(); val o = load.ready
+    val load by c.load.collectAsState(); val ui by c.ui.collectAsState(); val o = load.value
     val open = o?.let { all -> (all.open + all.done).firstOrNull { it.no == nav.picked } }
     OrderFrame(
         nav, load, { c.reload() }, open?.let { x -> { FoodSide(x, nav, toDine) } }, R.string.fnb_dine_ord_pick,
@@ -93,11 +93,9 @@ private fun FoodList(list: List<FoodOrder>, ui: FoodOrdersUi, o: FoodOrders, c: 
     if (o.prepaidFailed || ui.tab == 0 && o.takeoutsFailed || ui.tab == 1 && o.doneFailed)
         PosNotice(stringResource(R.string.fnb_dine_ord_partial), tone = Tone.Warn, actionText = stringResource(PosR.string.pos_retry), onAction = { c.reload() })
     if (list.isEmpty()) return EmptyState(stringResource(R.string.fnb_dine_ord_none), icon = "receipt")
-    PosCard(padding = CardPadding.List) {
-        list.forEachIndexed { i, x ->
-            PosListItem(dineWord(x.title), subtitle = listOf(x.kind.word(), x.at, x.text).filter { it.isNotBlank() }.joinToString(" · "), divider = i < list.lastIndex, onClick = { onOpen(x) },
-                trailing = { TrailingAmount(x.amount?.format()?.let { if (x.done) stringResource(R.string.fnb_dine_ord_at_order, it) else it }.orEmpty(), tags = listOf(x.state())) })
-        }
+    ListCard(list) { x, divider ->
+        PosListItem(dineWord(x.title), subtitle = listOf(x.kind.word(), x.at, x.text).filter { it.isNotBlank() }.joinToString(" · "), divider = divider, onClick = { onOpen(x) },
+            trailing = { TrailingAmount(x.amount?.format()?.let { if (x.done) stringResource(R.string.fnb_dine_ord_at_order, it) else it }.orEmpty(), tags = listOf(x.state())) })
     }
 }
 

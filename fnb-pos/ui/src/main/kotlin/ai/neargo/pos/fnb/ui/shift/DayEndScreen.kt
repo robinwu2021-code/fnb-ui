@@ -18,7 +18,6 @@ import ai.neargo.pos.core.designsystem.components.StatStrip
 import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingAmount
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.designsystem.theme.Pos
 import ai.neargo.pos.core.designsystem.theme.PosDims
 import ai.neargo.pos.core.model.Money
@@ -36,6 +35,9 @@ import ai.neargo.pos.core.access.ShiftActions
 import ai.neargo.pos.feature.shift.ShiftLedger
 import ai.neargo.pos.feature.shift.diffText
 import ai.neargo.pos.feature.shift.readyToClose
+import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.SidePane
 import ai.neargo.pos.fnb.ui.staff.LocalGate
 import ai.neargo.pos.core.designsystem.wide.WideWorkbench
 import ai.neargo.pos.starter.rememberController
@@ -124,7 +126,7 @@ private fun Shifts(t: DayTotals, ui: DayEndUi) {
     when {
         t.cash == null -> PosNotice(stringResource(if (ui.offlineReason != null) PosR.string.sh_day_offline_shifts else PosR.string.sh_day_shifts_failed))
         t.shifts.isEmpty() -> PosNotice(stringResource(PosR.string.sh_day_no_shifts))
-        else -> PosCard(padding = CardPadding.List) { t.shifts.forEachIndexed { i, s -> ShiftRow(s, i < t.shifts.lastIndex) } }
+        else -> ListCard(t.shifts) { s, divider -> ShiftRow(s, divider) }
     }
 }
 

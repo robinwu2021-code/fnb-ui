@@ -1,16 +1,15 @@
 package ai.neargo.pos.fnb.ui.print
 
+import ai.neargo.pos.core.designsystem.components.TagChevron
 import ai.neargo.pos.core.access.AdminActions
 import ai.neargo.pos.core.designsystem.components.ButtonKind
 import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.designsystem.components.GroupTitle
 import ai.neargo.pos.core.designsystem.components.PosButton
-import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosDialog
 import ai.neargo.pos.core.designsystem.components.PosListItem
 import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.Tone
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.designsystem.theme.Pos
 import ai.neargo.pos.core.printing.PrinterConfig
 import ai.neargo.pos.core.text.R as PosR
@@ -20,6 +19,9 @@ import ai.neargo.pos.feature.printer.PrinterUi
 import ai.neargo.pos.feature.printer.icon
 import ai.neargo.pos.feature.printer.line
 import ai.neargo.pos.feature.printer.statusTag
+import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.TwoPanes
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.staff.LocalGate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -76,13 +78,11 @@ internal fun PrintersPane(c: PrinterController) {
 }
 
 @Composable
-private fun PrinterList(ui: PrinterUi, current: String?, onPick: (String) -> Unit) = PosCard(padding = CardPadding.List) {
-    ui.printers.forEachIndexed { i, p ->
-        PosListItem(
-            printWord(p.name), if (p.id == current) Modifier.background(Pos.colors.fill) else Modifier, subtitle = p.line(), icon = p.connection.icon,
-            onClick = { onPick(p.id) }, divider = i < ui.printers.lastIndex, trailing = { TagsChevron(printerTags(ui, p)) },
-        )
-    }
+private fun PrinterList(ui: PrinterUi, current: String?, onPick: (String) -> Unit) = ListCard(ui.printers) { p, divider ->
+    PosListItem(
+        printWord(p.name), if (p.id == current) Modifier.background(Pos.colors.fill) else Modifier, subtitle = p.line(), icon = p.connection.icon,
+        onClick = { onPick(p.id) }, divider = divider, trailing = { TagChevron(printerTags(ui, p)) },
+    )
 }
 
 @Composable

@@ -17,6 +17,7 @@ import ai.neargo.pos.feature.printer.agent.PrinterEdit
 import ai.neargo.pos.feature.printer.agent.PrinterEditor
 import ai.neargo.pos.feature.printer.agent.W
 import ai.neargo.pos.feature.printer.agent.healthTag
+import ai.neargo.pos.fnb.ui.kit.ButtonPair
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState

@@ -1,13 +1,11 @@
 package ai.neargo.pos.fnb.ui.order
 
 import ai.neargo.pos.core.designsystem.components.GroupTitle
-import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosListItem
 import ai.neargo.pos.core.designsystem.components.PosNotice
 import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingAmount
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.feature.dine.l
 import ai.neargo.pos.feature.orders.RefundLegView
@@ -18,6 +16,7 @@ import ai.neargo.pos.feature.orders.refundHowRes
 import ai.neargo.pos.feature.orders.refundReasonRes
 import ai.neargo.pos.feature.printer.icon
 import ai.neargo.pos.fnb.ui.R
+import ai.neargo.pos.fnb.ui.kit.ListCard
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 
@@ -43,10 +42,8 @@ internal fun refundReason(reason: String): String = refundReasonRes(reason)?.let
 @Composable
 internal fun RefundLegs(legs: List<RefundLegView>, justSent: Boolean) {
     GroupTitle(stringResource(PosR.string.rf_legs))
-    PosCard(padding = CardPadding.List) {
-        legs.forEachIndexed { i, l ->
-            PosListItem(payWord(l.name), subtitle = l.state, subtitleMaxLines = 4, icon = l.kind?.icon ?: "refund", divider = i < legs.lastIndex, trailing = { TrailingAmount(l.amount.format()) })
-        }
+    ListCard(legs) { l, divider ->
+        PosListItem(payWord(l.name), subtitle = l.state, subtitleMaxLines = 4, icon = l.kind?.icon ?: "refund", divider = divider, trailing = { TrailingAmount(l.amount.format()) })
     }
     val cash = legs.cashToReturn()
     if (justSent && !cash.isZero) PosNotice(stringResource(PosR.string.rf_take_cash, cash.format()), tone = Tone.Warn, icon = "cash")

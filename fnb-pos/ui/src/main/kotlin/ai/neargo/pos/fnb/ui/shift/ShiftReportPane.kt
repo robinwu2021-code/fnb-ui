@@ -29,6 +29,8 @@ import ai.neargo.pos.feature.shift.reasonText
 import ai.neargo.pos.feature.shift.signedText
 import ai.neargo.pos.core.designsystem.wide.LocalTwoPane
 import ai.neargo.pos.core.designsystem.wide.WideWorkbench
+import ai.neargo.pos.fnb.ui.kit.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.SidePane
 import ai.neargo.pos.starter.rememberController
 import ai.neargo.pos.fnb.ui.R
 import androidx.compose.foundation.layout.Arrangement

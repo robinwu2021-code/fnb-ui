@@ -7,7 +7,7 @@ import ai.neargo.pos.core.network.StoreScope
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.feature.sale.AbandonOutcome
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.print.rememberNotify
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState

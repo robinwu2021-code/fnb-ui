@@ -20,6 +20,7 @@ import ai.neargo.pos.feature.shift.shiftNotes
 import ai.neargo.pos.feature.shift.signedText
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.core.designsystem.wide.WideWorkbench
+import ai.neargo.pos.fnb.ui.kit.SidePane
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column

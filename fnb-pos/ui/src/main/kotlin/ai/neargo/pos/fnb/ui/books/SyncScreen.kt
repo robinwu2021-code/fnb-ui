@@ -1,5 +1,6 @@
 package ai.neargo.pos.fnb.ui.books
 
+import ai.neargo.pos.core.ui.rememberOnline
 import ai.neargo.pos.core.access.AdminActions
 import ai.neargo.pos.core.common.NetworkStatus
 import ai.neargo.pos.core.designsystem.components.EmptyState
@@ -20,15 +21,13 @@ import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingActions
 import ai.neargo.pos.core.designsystem.components.TrailingAmount
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.model.Money
 import ai.neargo.pos.core.sync.TradeWritebackIssues
 import ai.neargo.pos.core.sync.WritebackIssue
 import ai.neargo.pos.core.text.R as PosR
-import ai.neargo.pos.feature.dine.Load
+import ai.neargo.pos.core.common.Load
 import ai.neargo.pos.feature.dine.d
 import ai.neargo.pos.feature.dine.hint
-import ai.neargo.pos.feature.dine.o
 import ai.neargo.pos.feature.printer.icon
 import ai.neargo.pos.feature.sale.R as SaleR
 import ai.neargo.pos.feature.sale.SyncConflictController
@@ -38,9 +37,9 @@ import ai.neargo.pos.feature.sale.SyncTrigger
 import ai.neargo.pos.feature.sale.SyncUi
 import ai.neargo.pos.feature.sale.WRITEBACK_ABANDON
 import ai.neargo.pos.feature.sale.writebackWord
-import ai.neargo.pos.fnb.ui.dine.DinePage
-import ai.neargo.pos.fnb.ui.dine.rememberOnline
-import ai.neargo.pos.fnb.ui.print.rememberNotify
+import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.SidePage
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.staff.LocalGate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -71,7 +70,7 @@ fun SyncScreen(onBack: () -> Unit) {
     val c = remember { SyncController(koin.getOrNull(), koin.getOrNull(), net, trigger, koin.getOrNull<SyncScopeFilter>() ?: SyncScopeFilter.All, koin.getOrNull(), scope, koin.getOrNull<TradeWritebackIssues>()) }
     val fix = remember { SyncConflictController(koin.getOrNull(), net, trigger, scope) }
     val ui by c.ui.collectAsState(); val cards by fix.cards.collectAsState(); var ask by remember { mutableStateOf<SyncAsk?>(null) }
-    DinePage(word(SaleR.string.sl_sync_title), onBack, if (ui.loaded) Load.Ready(ui) else Load.Loading, {}, side = { SyncFacts(ui) }, buttons = {
+    SidePage(word(SaleR.string.sl_sync_title), onBack, if (ui.loaded) Load.Ready(ui) else Load.Loading, {}, side = { SyncFacts(ui) }, buttons = {
         PosButton(word(SaleR.string.sl_sync_now), { notify(c.syncNow()) }, Modifier.fillMaxWidth(), enabled = ui.pending > 0, icon = "upload")
     }) {
         if (ui.engineMissing) PosNotice(word(SaleR.string.sl_sync_off), tone = Tone.Warn, icon = "shield")
@@ -103,7 +102,7 @@ private fun SyncFacts(ui: SyncUi) {
         KeyValue(word(SaleR.string.sl_sync_count, ui.outstanding), "")
     }
     val open = ui.categories.filter { it.count > 0 }
-    if (open.isNotEmpty()) PosCard(padding = CardPadding.List) { open.forEachIndexed { i, x -> PosListItem(x.title, subtitle = x.hint, icon = x.icon, divider = i < open.lastIndex, trailing = { PosTag("${x.count}", tone = Tone.Warn) }) } }
+    if (open.isNotEmpty()) ListCard(open) { x, divider -> PosListItem(x.title, subtitle = x.hint, icon = x.icon, divider = divider, trailing = { PosTag("${x.count}", tone = Tone.Warn) }) }
 }
 
 /** 传不上去的：可以重试；收款已入帐、只是桌单没更新的，也可以放弃 */
@@ -112,18 +111,16 @@ private fun SyncFailures(ui: SyncUi, c: SyncController, onAsk: (SyncAsk) -> Unit
     val notify = rememberNotify(); val retry = stringResource(PosR.string.after_sale_retry)
     if (ui.failed.isNotEmpty()) {
         GroupTitle(word(SaleR.string.sl_sync_failed))
-        PosCard(padding = CardPadding.List) { ui.failed.forEachIndexed { i, f -> PosListItem(f.title, subtitle = f.reason, icon = "alert", divider = i < ui.failed.lastIndex, trailing = { TrailingActions(listOf(TextAction(retry) { notify(c.retry(f.id)) })) }) } }
+        ListCard(ui.failed) { f, divider -> PosListItem(f.title, subtitle = f.reason, icon = "alert", divider = divider, trailing = { TrailingActions(listOf(TextAction(retry) { notify(c.retry(f.id)) })) }) }
     }
     if (ui.writebackUnreadable.isNotEmpty()) PosNotice(word(SaleR.string.sl_wb_unreadable), tone = Tone.Warn, icon = "shield")
     if (ui.writebackFailed.isEmpty()) return
     val give = stringResource(PosR.string.rf_give_up)
     GroupTitle(word(SaleR.string.sl_wb_refused))
-    PosCard(padding = CardPadding.List) {
-        ui.writebackFailed.forEachIndexed { i, f ->
-            val ask = giveUpAsk(f, c)
-            PosListItem(writebackWord(f.title), subtitle = writebackWord(f.reason), icon = "alert", divider = i < ui.writebackFailed.lastIndex,
-                trailing = { TrailingActions(listOf(TextAction(retry) { c.retryWriteback(f, notify) }, TextAction(give, danger = true) { onAsk(ask) })) })
-        }
+    ListCard(ui.writebackFailed) { f, divider ->
+        val ask = giveUpAsk(f, c)
+        PosListItem(writebackWord(f.title), subtitle = writebackWord(f.reason), icon = "alert", divider = divider,
+            trailing = { TrailingActions(listOf(TextAction(retry) { c.retryWriteback(f, notify) }, TextAction(give, danger = true) { onAsk(ask) })) })
     }
 }
 
@@ -141,11 +138,11 @@ private fun SyncDocs(ui: SyncUi) {
     ui.waitingOthers.forEach { PosNotice(it, icon = "user") }
     if (ui.orders.isNotEmpty()) {
         GroupTitle(word(SaleR.string.sl_sync_orders))
-        PosCard(padding = CardPadding.List) { ui.orders.forEachIndexed { i, o -> PosListItem(o.title, subtitle = o.subtitle, icon = o.icon, divider = i < ui.orders.lastIndex, trailing = { TrailingAmount(Money(o.amount ?: 0).format()) }) } }
+        ListCard(ui.orders) { o, divider -> PosListItem(o.title, subtitle = o.subtitle, icon = o.icon, divider = divider, trailing = { TrailingAmount(Money(o.amount ?: 0).format()) }) }
     }
     if (ui.drafts.isNotEmpty()) {
         GroupTitle(word(SaleR.string.sl_sync_drafts))
-        PosCard(padding = CardPadding.List) { ui.drafts.forEachIndexed { i, d -> PosListItem(d.title, subtitle = d.subtitle, icon = "note", divider = i < ui.drafts.lastIndex, trailing = { PosTag(word(SaleR.string.sl_sync_unsent), tone = Tone.Warn) }) } }
+        ListCard(ui.drafts) { d, divider -> PosListItem(d.title, subtitle = d.subtitle, icon = "note", divider = divider, trailing = { PosTag(word(SaleR.string.sl_sync_unsent), tone = Tone.Warn) }) }
     }
 }
 

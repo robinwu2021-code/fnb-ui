@@ -18,7 +18,7 @@ import ai.neargo.pos.core.ui.DocumentNumberRow
 import ai.neargo.pos.core.ui.LocalStoreActions
 import ai.neargo.pos.core.ui.rememberAccess
 import ai.neargo.pos.feature.auth.staff.StaffSession
-import ai.neargo.pos.feature.dine.Load
+import ai.neargo.pos.core.common.Load
 import ai.neargo.pos.feature.orders.OrderRepository
 import ai.neargo.pos.feature.orders.PendingRefund
 import ai.neargo.pos.feature.orders.PendingRefunds
@@ -28,7 +28,7 @@ import ai.neargo.pos.feature.orders.RefundUi
 import ai.neargo.pos.feature.orders.refundHow
 import ai.neargo.pos.feature.orders.refundRefusal
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.dine.DinePage
+import ai.neargo.pos.fnb.ui.kit.SidePage
 import ai.neargo.pos.starter.rememberController
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -106,7 +106,7 @@ internal fun RefundResume(orderNo: String, nav: OrderNav) {
     val ui by c.ui.collectAsState(); val x = ui.unsure; val f = ui.failure
     BackHandler(onBack = nav::back)
     if (ui.form.step == RefundStep.Result) return RefundDone(c::refresh, ui.form, orderNo, nav, ui.replayed)
-    DinePage(stringResource(PosR.string.rf_page_title), nav::back, if (x != null) Load.Ready(x) else if (f != null) Load.Failed(f) else Load.Loading, { c.load() },
+    SidePage(stringResource(PosR.string.rf_page_title), nav::back, if (x != null) Load.Ready(x) else if (f != null) Load.Failed(f) else Load.Loading, { c.load() },
         side = { if (x != null) ResumeFacts(x) }, buttons = { ResumeButtons(c, ui, nav) }) {
         val refused = ui.refused
         if (refused != null) PosNotice(stringResource(R.string.fnb_dine_ord_rf_none, refused), tone = Tone.Bad)

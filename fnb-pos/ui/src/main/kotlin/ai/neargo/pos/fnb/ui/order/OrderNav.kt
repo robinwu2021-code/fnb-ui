@@ -26,17 +26,24 @@ class OrderNav(page: OrderPage = OrderPage.Food) {
     /** 查这张单的退款结果；第二个是退款单号，结果不明时没有 */
     var asking by mutableStateOf<Pair<String, String?>?>(null); private set
 
+    /** 正在退、正在查的那一笔已经有结果：离开再回来直接看那张订单，不再停在旧的退款页 */
+    private var settled by mutableStateOf<String?>(null)
+    fun settled(no: String) { settled = no }
+    /** 离开「訂單」时 */
+    fun left() { settled?.let { go(OrderPage.Store, it) } }
+
     /** 收款單看的是「快捷支付」（只输金额收的） */
     var quick by mutableStateOf(false); private set
 
     fun quick(on: Boolean) { if (quick != on) { quick = on; picked = null } }
-    fun go(to: OrderPage, no: String? = null) { page = to; picked = no; refunding = null; asking = null }
-    fun refund(no: String) { asking = null; refunding = no }
-    fun ask(no: String, refundNo: String? = null) { refunding = null; asking = no to refundNo }
-    fun back() { refunding = null; asking = null }
+    fun go(to: OrderPage, no: String? = null) { page = to; picked = no; refunding = null; asking = null; settled = null }
+    fun refund(no: String) { asking = null; refunding = no; settled = null }
+    fun ask(no: String, refundNo: String? = null) { refunding = null; asking = no to refundNo; settled = null }
+    fun back() { refunding = null; asking = null; settled = null }
 
     companion object {
-        val Saver = listSaver<OrderNav, String?>({ listOf(it.page.name, it.picked, it.refunding, it.asking?.first, it.asking?.second, "1".takeIf { _ -> it.quick }) }) { l ->
+        val Saver = listSaver<OrderNav, String?>({ val done = it.settled; val quick = "1".takeIf { _ -> it.quick }
+            if (done != null) listOf(OrderPage.Store.name, done, null, null, null, quick) else listOf(it.page.name, it.picked, it.refunding, it.asking?.first, it.asking?.second, quick) }) { l ->
             OrderNav(OrderPage.valueOf(l[0]!!)).also { n -> n.picked = l[1]; n.refunding = l[2]; n.asking = l[3]?.let { it to l[4] }; n.quick = l[5] != null }
         }
     }

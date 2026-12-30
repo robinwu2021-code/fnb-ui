@@ -1,5 +1,7 @@
 package ai.neargo.pos.fnb.ui.print
 
+import ai.neargo.pos.core.ui.ReloadOnResume
+import ai.neargo.pos.core.designsystem.components.TagChevron
 import ai.neargo.pos.core.designsystem.components.ButtonKind
 import ai.neargo.pos.core.designsystem.components.GroupTitle
 import ai.neargo.pos.core.designsystem.components.PosButton
@@ -26,6 +28,7 @@ import ai.neargo.pos.feature.printer.agent.W
 import ai.neargo.pos.feature.printer.agent.healthTag
 import ai.neargo.pos.feature.printer.agent.shownName
 import ai.neargo.pos.feature.printer.agent.told
+import ai.neargo.pos.fnb.ui.kit.TwoPanes
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -38,7 +41,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import org.koin.compose.koinInject
 
 /** K07：每台都试印过才能登记；已有别台在印，要先说清楚那台会停 */
@@ -48,7 +50,7 @@ internal fun HostSetup(c: HostSetupController) {
     val ui by c.ui.collectAsState(); val wifi by d.phone.wifi.collectAsState()
     val start = rememberStart(c)
     // 从系统设定回来重看一次
-    LifecycleResumeEffect(c) { c.load(); onPauseOrDispose { } }
+    ReloadOnResume(c) { c.load() }
     val failed = ui.failed
     when {
         failed != null -> PosNotice(failed.told(), tone = Tone.Bad, icon = "alert", actionText = W.reload, onAction = { c.load() })
@@ -86,7 +88,7 @@ private fun KitchenPrinters(ui: SetupUi, c: HostSetupController) {
         ui.printers.forEachIndexed { i, p ->
             PosListItem(
                 p.name, subtitle = p.address?.takeIf { it != p.name }, icon = "print", onClick = { c.editor.open(i, fixed = ui.host != null && !ui.canAdd) },
-                divider = i < ui.printers.lastIndex || ui.canAdd, trailing = { TagsChevron(listOf(setupTag(p))) },
+                divider = i < ui.printers.lastIndex || ui.canAdd, trailing = { TagChevron(listOf(setupTag(p))) },
             )
         }
         if (ui.canAdd) PosListItem(W.add, icon = "plus", onClick = { c.editor.open(-1) }, divider = false)
@@ -104,7 +106,7 @@ private fun setupTag(p: HostPrinter) = when {
 @Composable
 private fun ThisDevice(phone: HostPhone) {
     var battery by remember { mutableStateOf(true) }; var auto by remember { mutableStateOf(true) }
-    LifecycleResumeEffect(phone) { battery = phone.batteryFree(); auto = phone.autoStarted(); onPauseOrDispose { } }
+    ReloadOnResume(phone) { battery = phone.batteryFree(); auto = phone.autoStarted() }
     PosCard(padding = CardPadding.List) {
         DeviceRow("clock", W.battery, W.batterySub, battery, true, phone::openBattery)
         DeviceRow("refresh", W.auto, W.autoSub, auto, false, phone::openAutoStart)

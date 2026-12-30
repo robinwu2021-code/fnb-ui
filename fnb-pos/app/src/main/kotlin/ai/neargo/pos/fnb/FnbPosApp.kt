@@ -6,8 +6,8 @@ import ai.neargo.pos.core.designsystem.PosStrings
 import ai.neargo.pos.fnb.device.deviceWiring
 import ai.neargo.pos.fnb.device.followStoreName
 import ai.neargo.pos.fnb.device.printWiring
-import ai.neargo.pos.fnb.ui.print.PadActions
 import ai.neargo.pos.fnb.ui.dine.dineUiModule
+import ai.neargo.pos.fnb.ui.print.PadActions
 import ai.neargo.pos.fnb.ui.sale.checkoutModule
 import ai.neargo.pos.fnb.ui.shift.shiftClosingModule
 import ai.neargo.pos.fnb.ui.session.sessionFlowModule

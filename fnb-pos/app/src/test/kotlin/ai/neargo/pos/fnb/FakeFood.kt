@@ -26,6 +26,8 @@ class FakeFood {
     enum class Mode { Ok, Lost, Dropped }
     @Volatile var mode = Mode.Ok
     @Volatile var slowMs = 0L
+    /** 单子已经过了今天、昨天，清单里没有 */
+    @Volatile var gone = false
 
     @Synchronized fun reply(path: String, r: RecordedRequest): MockResponse? {
         if (!on) return null
@@ -35,9 +37,9 @@ class FakeFood {
         fun str(k: String) = b?.get(k)?.jsonPrimitive?.contentOrNull
         val mine = r.getHeader("X-Store-No") == "S1"
         return when (path.removePrefix("/biz/x/food/")) {
-            "batch/list" -> page(if (mine && str("status") == "ACCEPTED") listOf(BATCH) else emptyList())
+            "batch/list" -> page(if (mine && !gone && str("status") == "ACCEPTED") listOf(BATCH) else emptyList())
             "batch/get" -> ok(BATCH)
-            "check/list" -> page(if (mine && str("status") == "CLOSED") listOf("""{"checkNo":"C1","status":"CLOSED"}""") else emptyList())
+            "check/list" -> page(if (mine && !gone && str("status") == "CLOSED") listOf("""{"checkNo":"C1","status":"CLOSED"}""") else emptyList())
             "check/line/list" -> ok("""{"lines":[{"foodLineNo":"L1","batchNo":"B1","name":"滷肉飯","qty":3},{"foodLineNo":"L2","batchNo":"B1","name":"燙青菜","qty":1}]}""")
             "return/list" -> page(if (mine && str("status") == null) returns.map(::view) else emptyList())
             "return/create" -> create(r.getHeader("Idempotency-Key")!!, b!!.getValue("lines").jsonArray.associate { l -> l.jsonObject.let { it["foodLineNo"]!!.jsonPrimitive.content to it["qty"]!!.jsonPrimitive.content.toInt() } }, str("reason").orEmpty())

@@ -16,7 +16,6 @@ import ai.neargo.pos.core.designsystem.components.TextAction
 import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingActions
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.designsystem.theme.PosSize
 import ai.neargo.pos.core.model.Money
 import ai.neargo.pos.core.text.R as PosR
@@ -31,7 +30,8 @@ import ai.neargo.pos.feature.sale.R as SaleR
 import ai.neargo.pos.feature.sale.SyncConflictController
 import ai.neargo.pos.feature.sale.SyncController
 import ai.neargo.pos.feature.sale.note
-import ai.neargo.pos.fnb.ui.print.rememberNotify
+import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.staff.LocalGate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -91,16 +91,14 @@ internal fun LegacyRows(st: LegacyState, c: SyncController, onAsk: (SyncAsk) -> 
     if (!shown) return PosNotice(word(SaleR.string.sl_old_notice, pending.size), tone = Tone.Warn, icon = "shield", actionText = stringResource(PosR.string.olist_view),
         onAction = { gate.guard(AdminActions.ManageDevice, label = "查看舊現金單") { shown = true } })
     GroupTitle(word(SaleR.string.sl_old_title))
-    PosCard(padding = CardPadding.List) {
-        pending.forEachIndexed { i, x ->
-            val ask = voidAsk(x, c); val claim = word(SaleR.string.sl_old_claim); val drop = stringResource(PosR.string.pos_void)
-            PosListItem("#${x.record.localNo.takeLast(4)} · ${Money(x.record.total).format()}", subtitle = x.note(), icon = "cash", divider = i < pending.lastIndex, trailing = {
-                TrailingActions(buildList {
-                    if (!x.unreadable && !x.interrupted) add(TextAction(claim) { gate.guard(AdminActions.ManageDevice, x.what(), label = "認領舊現金單") { c.claim(x.key, notify) } })
-                    if (!x.unreadable) add(TextAction(drop, danger = true) { onAsk(ask) })
-                })
+    ListCard(pending) { x, divider ->
+        val ask = voidAsk(x, c); val claim = word(SaleR.string.sl_old_claim); val drop = stringResource(PosR.string.pos_void)
+        PosListItem("#${x.record.localNo.takeLast(4)} · ${Money(x.record.total).format()}", subtitle = x.note(), icon = "cash", divider = divider, trailing = {
+            TrailingActions(buildList {
+                if (!x.unreadable && !x.interrupted) add(TextAction(claim) { gate.guard(AdminActions.ManageDevice, x.what(), label = "認領舊現金單") { c.claim(x.key, notify) } })
+                if (!x.unreadable) add(TextAction(drop, danger = true) { onAsk(ask) })
             })
-        }
+        })
     }
 }
 

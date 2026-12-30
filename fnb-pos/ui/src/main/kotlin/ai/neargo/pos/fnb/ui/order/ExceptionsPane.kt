@@ -1,5 +1,7 @@
 package ai.neargo.pos.fnb.ui.order
 
+import ai.neargo.pos.core.ui.rememberOnline
+import ai.neargo.pos.core.ui.ReloadOnResume
 import ai.neargo.pos.core.access.allows
 import ai.neargo.pos.core.catalog.CatalogActions
 import ai.neargo.pos.core.common.NetworkStatus
@@ -19,7 +21,6 @@ import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingTags
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.designsystem.theme.PosSize
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.DocumentNumberRow
@@ -33,18 +34,18 @@ import ai.neargo.pos.feature.dine.LeftWork
 import ai.neargo.pos.feature.dine.OrderException
 import ai.neargo.pos.feature.dine.OrderExceptionsController
 import ai.neargo.pos.feature.dine.R as DineR
-import ai.neargo.pos.feature.dine.ready
+import ai.neargo.pos.core.common.value
 import ai.neargo.pos.feature.orders.actions
 import ai.neargo.pos.feature.printer.agent.dishes
 import ai.neargo.pos.feature.printer.icon
 import ai.neargo.pos.feature.sale.note
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.DineStep
-import ai.neargo.pos.fnb.ui.dine.ReloadOnResume
 import ai.neargo.pos.fnb.ui.dine.canReview
-import ai.neargo.pos.fnb.ui.dine.rememberOnline
-import ai.neargo.pos.fnb.ui.print.rememberNotify
-import ai.neargo.pos.fnb.ui.shift.SidePane
+import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.MoreButton
+import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -67,20 +68,18 @@ internal fun ExceptionsPane(nav: OrderNav, toDine: ToDine) {
     val c = rememberController { OrderExceptionsController(get(), it, notify, { net.online.value }) { can } }
     ReloadOnResume { c.reload() }
     val load by c.load.collectAsState(); val ui by c.ui.collectAsState(); val busy by c.busy.collectAsState(); val paging by c.paging.collectAsState(); val waiting by c.open.collectAsState()
-    val s = load.ready; val e = ui.sheet
+    val s = load.value; val e = ui.sheet
     OrderFrame(nav, load, { c.reload() }, e?.let { x -> { ExceptionSide(c, x, busy, can, toDine) } }, R.string.fnb_dine_ord_exc_pick, head = {
         SegmentedControl(listOf(stringResource(R.string.fnb_dine_ord_todo) + (waiting?.let { " $it" } ?: ""), stringResource(R.string.fnb_dine_ord_handled)), ui.tab, c::tab)
     }) {
         if (s == null) return@OrderFrame
         if (!can && ui.tab == 0) PosNotice(stringResource(DineR.string.dine_exc_view_only), icon = "lock")
         if (s.items.isEmpty()) return@OrderFrame EmptyState(stringResource(if (ui.tab == 0) R.string.fnb_dine_ord_exc_none else R.string.fnb_dine_ord_exc_none_done), icon = "check")
-        PosCard(padding = CardPadding.List) {
-            s.items.forEachIndexed { i, x ->
-                PosListItem(x.title, subtitle = listOf(x.at, x.dishes()).filter { it.isNotBlank() }.joinToString(" · "), divider = i < s.items.lastIndex, leading = { IconAvatar(x.kind.icon) }, onClick = { c.open(x) },
-                    trailing = { TrailingTags(listOf(if (x.handled) TagSpec(x.result ?: stringResource(R.string.fnb_dine_ord_handled), Tone.Neutral) else TagSpec(x.kind.word(), Tone.Warn))) })
-            }
+        ListCard(s.items) { x, divider ->
+            PosListItem(x.title, subtitle = listOf(x.at, x.dishes()).filter { it.isNotBlank() }.joinToString(" · "), divider = divider, leading = { IconAvatar(x.kind.icon) }, onClick = { c.open(x) },
+                trailing = { TrailingTags(listOf(if (x.handled) TagSpec(x.result ?: stringResource(R.string.fnb_dine_ord_handled), Tone.Neutral) else TagSpec(x.kind.word(), Tone.Warn))) })
         }
-        if (s.more) PosButton(stringResource(DineR.string.dine_record_more), c::more, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary, loading = paging)
+        if (s.more) MoreButton(paging, c::more)
     }
     if (e != null) ExceptionAsk(c, ui, e, busy)
 }
@@ -136,12 +135,10 @@ private fun ExceptionButtons(c: OrderExceptionsController, e: OrderException, bu
 private fun LeftWorks(c: OrderExceptionsController, left: List<LeftWork>, busy: Boolean) {
     if (left.isEmpty()) return
     val access = rememberAccess(); val on = rememberOnline() && !busy; val loss = access.allows(CatalogActions.MoveStock); val stop = canReview()
-    PosCard(padding = CardPadding.List) {
-        left.forEachIndexed { i, w ->
-            val can = if (w.started) loss else stop
-            PosListItem("${w.name.orEmpty()} ×${w.qtyText}", subtitle = stringResource(if (w.started) PosR.string.dine_left_started else PosR.string.dine_left_waiting), divider = i < left.lastIndex,
-                trailing = if (can) ({ PosButton(stringResource(if (w.started) PosR.string.dine_left_loss else PosR.string.dine_left_stop), { c.askStop(w) }, size = PosSize.S, kind = ButtonKind.Danger, enabled = on) }) else null)
-        }
+    ListCard(left) { w, divider ->
+        val can = if (w.started) loss else stop
+        PosListItem("${w.name.orEmpty()} ×${w.qtyText}", subtitle = stringResource(if (w.started) PosR.string.dine_left_started else PosR.string.dine_left_waiting), divider = divider,
+            trailing = if (can) ({ PosButton(stringResource(if (w.started) PosR.string.dine_left_loss else PosR.string.dine_left_stop), { c.askStop(w) }, size = PosSize.S, kind = ButtonKind.Danger, enabled = on) }) else null)
     }
     if (!loss && left.any { it.started }) PosNotice(stringResource(PosR.string.dine_left_loss_denied), icon = "lock")
 }

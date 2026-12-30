@@ -1,5 +1,7 @@
 package ai.neargo.pos.fnb.ui.books
 
+import ai.neargo.pos.core.ui.rememberOnline
+import ai.neargo.pos.core.ui.ReloadOnResume
 import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.designsystem.components.GroupTitle
 import ai.neargo.pos.core.designsystem.components.KeyValue
@@ -16,18 +18,16 @@ import ai.neargo.pos.feature.dine.DAY_CLOSE_REACH
 import ai.neargo.pos.feature.dine.DayCloseRepository
 import ai.neargo.pos.feature.dine.DayReport
 import ai.neargo.pos.feature.dine.DineReportController
-import ai.neargo.pos.feature.dine.Load
+import ai.neargo.pos.core.common.Load
 import ai.neargo.pos.feature.dine.R as DineR
 import ai.neargo.pos.feature.dine.ReportPage
 import ai.neargo.pos.feature.dine.ReportRules
-import ai.neargo.pos.feature.dine.ready
+import ai.neargo.pos.core.common.value
 import ai.neargo.pos.feature.shift.net
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.dine.DayNav
-import ai.neargo.pos.fnb.ui.dine.DinePage
-import ai.neargo.pos.fnb.ui.dine.ReloadOnResume
-import ai.neargo.pos.fnb.ui.dine.denied
-import ai.neargo.pos.fnb.ui.dine.rememberOnline
+import ai.neargo.pos.fnb.ui.kit.DayNav
+import ai.neargo.pos.fnb.ui.kit.SidePage
+import ai.neargo.pos.fnb.ui.kit.denied
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
@@ -46,7 +46,7 @@ fun DineReportScreen(onBack: () -> Unit, onClose: (Int) -> Unit, onGifts: ((Loca
     val c = rememberController { DineReportController(repo, it) }
     if (online) ReloadOnResume { c.reload() }
     val load by c.load.collectAsState(); val day by c.day.collectAsState(); val cal by c.calendar.collectAsState(); val cur by c.currency.collectAsState()
-    val p = load.ready; val r = p?.let { it.reports.getOrNull(cur) ?: it.reports.first() }; val money = { v: Long -> repo.money(v, r?.currency ?: repo.currency) }
+    val p = load.value; val r = p?.let { it.reports.getOrNull(cur) ?: it.reports.first() }; val money = { v: Long -> repo.money(v, r?.currency ?: repo.currency) }
     val empty = p != null && r != null && ReportRules.signed(r) != true && p.reports.all(ReportRules::empty)
     BooksPage(stringResource(DineR.string.dine_report_title), onBack, load, { c.reload() }, BooksWords(DineR.string.dine_report_offline, DineR.string.dine_report_denied), day, cal?.today, c::day,
         side = { if (p != null && r != null && !empty) ReportMoney(p, r, money) }) {
@@ -62,9 +62,9 @@ internal class BooksWords(val offline: Int, val denied: Int)
 @Composable
 internal fun BooksPage(title: String, onBack: () -> Unit, load: Load<*>, retry: () -> Unit, words: BooksWords, day: LocalDate?, today: LocalDate?, onDay: (LocalDate) -> Unit, side: @Composable ColumnScope.() -> Unit, main: @Composable ColumnScope.() -> Unit) {
     val online = rememberOnline(); val denied = load.denied(); val shown = online && !denied
-    DinePage(title, onBack, if (shown) load else Load.Ready(Unit), retry, side = { if (shown) side() }, buttons = {}) {
-        if (!online) return@DinePage EmptyState(stringResource(words.offline), icon = "wifix")
-        if (denied) return@DinePage PosNotice(stringResource(words.denied), icon = "lock")
+    SidePage(title, onBack, if (shown) load else Load.Ready(Unit), retry, side = { if (shown) side() }, buttons = {}) {
+        if (!online) return@SidePage EmptyState(stringResource(words.offline), icon = "wifix")
+        if (denied) return@SidePage PosNotice(stringResource(words.denied), icon = "lock")
         if (day != null && today != null) DayNav(day, today, onDay)
         main()
     }

@@ -19,7 +19,6 @@ import ai.neargo.pos.feature.sale.UnsureState
 import ai.neargo.pos.feature.sale.UnsureTie
 import ai.neargo.pos.feature.sale.UnsureView
 import ai.neargo.pos.feature.sale.word
-import ai.neargo.pos.fnb.ui.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState

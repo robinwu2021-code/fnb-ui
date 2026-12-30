@@ -7,7 +7,6 @@ import ai.neargo.pos.core.designsystem.components.PosText
 import ai.neargo.pos.core.designsystem.components.PosTextField
 import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.TrailingSwitch
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.printing.PrintSettingsStore
 import ai.neargo.pos.core.printing.Printing
 import ai.neargo.pos.core.printing.ReceiptLayout
@@ -18,6 +17,9 @@ import ai.neargo.pos.core.ui.word
 import ai.neargo.pos.feature.printer.LayoutToggle
 import ai.neargo.pos.feature.printer.ReceiptLayoutEditor
 import ai.neargo.pos.feature.printer.ReceiptSampleSource
+import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.TwoPanes
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -59,15 +61,13 @@ private fun LayoutForm(l: ReceiptLayout, editor: ReceiptLayoutEditor) {
         PosTextField(l.header, editor::setHeader, Modifier.fillMaxWidth(), label = stringResource(PosR.string.prt_header), hint = stringResource(PosR.string.prt_store))
         PosTextField(l.footer, editor::setFooter, Modifier.fillMaxWidth(), label = stringResource(PosR.string.prt_footer), hint = stringResource(PosR.string.prt_footer_hint))
     }
-    PosCard(padding = CardPadding.List) {
-        TOGGLES.forEachIndexed { i, t ->
-            val sub = when (t) {
-                LayoutToggle.TaxId -> l.taxId.takeIf { it.isNotBlank() }
-                LayoutToggle.Barcode -> stringResource(PosR.string.prt_barcode_use)
-                else -> null
-            }
-            // 统编还没有来源（装发票那批才有），没有号码就不给开
-            PosListItem(t.label, subtitle = sub, onClick = { editor.toggle(t) }, enabled = t != LayoutToggle.TaxId || sub != null, trailing = { TrailingSwitch(t.get(l) && (t != LayoutToggle.TaxId || sub != null)) }, divider = i < TOGGLES.lastIndex)
+    ListCard(TOGGLES) { t, divider ->
+        val sub = when (t) {
+            LayoutToggle.TaxId -> l.taxId.takeIf { it.isNotBlank() }
+            LayoutToggle.Barcode -> stringResource(PosR.string.prt_barcode_use)
+            else -> null
         }
+        // 统编还没有来源（装发票那批才有），没有号码就不给开
+        PosListItem(t.label, subtitle = sub, onClick = { editor.toggle(t) }, enabled = t != LayoutToggle.TaxId || sub != null, trailing = { TrailingSwitch(t.get(l) && (t != LayoutToggle.TaxId || sub != null)) }, divider = divider)
     }
 }

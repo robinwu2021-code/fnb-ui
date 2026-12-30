@@ -4,7 +4,6 @@ import ai.neargo.pos.core.designsystem.components.ButtonKind
 import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.ui.LabelPaper
 import ai.neargo.pos.core.designsystem.components.PosButton
-import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosListItem
 import ai.neargo.pos.core.designsystem.components.PosSheet
 import ai.neargo.pos.core.designsystem.components.PosText
@@ -16,7 +15,6 @@ import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingActions
 import ai.neargo.pos.core.designsystem.components.TrailingTags
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.printing.JobStatus
 import ai.neargo.pos.core.printing.LabelDoc
 import ai.neargo.pos.core.printing.QueueJob
@@ -30,7 +28,9 @@ import ai.neargo.pos.core.ui.printWord
 import ai.neargo.pos.core.ui.word
 import ai.neargo.pos.feature.printer.PrinterController
 import ai.neargo.pos.feature.printer.icon
-import ai.neargo.pos.fnb.ui.shift.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,7 +67,7 @@ internal fun QueuePane(c: PrinterController) {
             retrying = true; scope.launch { try { notify(c.retryAll()) } finally { retrying = false } }
         }, Modifier.fillMaxWidth(), icon = "refresh", loading = retrying)
         if (ui.jobs.isEmpty()) EmptyState(stringResource(PosR.string.prt_q_empty), icon = "print")
-        else PosCard(padding = CardPadding.List) { ui.jobs.forEachIndexed { i, j -> JobRow(j, i < ui.jobs.lastIndex, acts) } }
+        else ListCard(ui.jobs) { j, divider -> JobRow(j, divider, acts) }
         // 脚手架那句「保留 7 天」要等队列落库（05 的 D1）才成立
         PosText(stringResource(R.string.fnb_queue_memory), TextRole.Caption, Modifier.fillMaxWidth(), align = TextAlign.Center)
     }

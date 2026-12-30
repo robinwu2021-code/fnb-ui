@@ -1,5 +1,7 @@
 package ai.neargo.pos.fnb.ui.order
 
+import ai.neargo.pos.core.ui.rememberOnline
+import ai.neargo.pos.core.ui.ReloadOnResume
 import ai.neargo.pos.core.common.NetworkStatus
 import ai.neargo.pos.core.designsystem.components.ButtonKind
 import ai.neargo.pos.core.designsystem.components.EmptyState
@@ -29,24 +31,24 @@ import ai.neargo.pos.feature.dine.UnpaidChecksController
 import ai.neargo.pos.feature.dine.UnpaidRelease
 import ai.neargo.pos.feature.dine.UnpaidUi
 import ai.neargo.pos.feature.dine.b
-import ai.neargo.pos.feature.dine.ready
+import ai.neargo.pos.core.common.value
 import ai.neargo.pos.feature.printer.agent.dishes
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.dine.DealCard
-import ai.neargo.pos.fnb.ui.dine.DealRows
-import ai.neargo.pos.fnb.ui.dine.DealSheets
-import ai.neargo.pos.fnb.ui.dine.ReloadOnResume
 import ai.neargo.pos.fnb.ui.dine.canCollect
 import ai.neargo.pos.fnb.ui.dine.canReview
-import ai.neargo.pos.fnb.ui.dine.canSeeRecords
 import ai.neargo.pos.fnb.ui.dine.canStartCheckout
+import ai.neargo.pos.fnb.ui.dine.check.DealCard
+import ai.neargo.pos.fnb.ui.dine.check.DealRows
+import ai.neargo.pos.fnb.ui.dine.check.DealSheets
+import ai.neargo.pos.fnb.ui.dine.check.rememberDeals
+import ai.neargo.pos.fnb.ui.dine.records.canSeeRecords
 import ai.neargo.pos.fnb.ui.dine.rememberApprove
-import ai.neargo.pos.fnb.ui.dine.rememberDeals
 import ai.neargo.pos.fnb.ui.dine.rememberDinePay
-import ai.neargo.pos.fnb.ui.dine.rememberOnline
-import ai.neargo.pos.fnb.ui.dine.rememberSay
-import ai.neargo.pos.fnb.ui.print.rememberNotify
-import ai.neargo.pos.fnb.ui.shift.SidePane
+import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.MoreButton
+import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
+import ai.neargo.pos.fnb.ui.kit.rememberSay
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -72,17 +74,15 @@ internal fun UnpaidPane(nav: OrderNav, toDine: ToDine, toPay: () -> Unit) {
     val c = rememberController { UnpaidChecksController(get(), it, notify, { net.online.value }, { can }, say, checkout, { pay }, deal) }
     ReloadOnResume { c.reload() }
     val load by c.load.collectAsState(); val ui by c.ui.collectAsState(); val paging by c.paging.collectAsState(); val paid by checkout.unpaidPaid.collectAsState()
-    val s = load.ready; val x = ui.sheet; val till = rememberDinePay(toPay)
+    val s = load.value; val x = ui.sheet; val till = rememberDinePay(toPay)
     OrderFrame(nav, load, { c.reload() }, x?.let { b -> { UnpaidSide(UnpaidScene(c, ui, b, can, collectOk, b.no in paid, till::collect), toDine) } }, R.string.fnb_dine_ord_unpaid_pick) {
         if (s == null) return@OrderFrame
         if (s.items.isEmpty()) return@OrderFrame EmptyState(stringResource(R.string.fnb_dine_ord_unpaid_none), icon = "check")
-        PosCard(padding = CardPadding.List) {
-            s.items.forEachIndexed { i, b ->
-                PosListItem(b.heading(), subtitle = listOfNotNull(b.release?.at ?: b.date, stringResource(R.string.fnb_dine_people_n, b.people), b.release?.owes()).filter { it.isNotBlank() }.joinToString(" · "),
-                    divider = i < s.items.lastIndex, leading = { IconAvatar("receipt") }, onClick = { c.open(b) }, trailing = { TrailingTags(listOf(b.state(b.no in paid))) })
-            }
+        ListCard(s.items) { b, divider ->
+            PosListItem(b.heading(), subtitle = listOfNotNull(b.release?.at ?: b.date, stringResource(R.string.fnb_dine_people_n, b.people), b.release?.owes()).filter { it.isNotBlank() }.joinToString(" · "),
+                divider = divider, leading = { IconAvatar("receipt") }, onClick = { c.open(b) }, trailing = { TrailingTags(listOf(b.state(b.no in paid))) })
         }
-        if (s.more) PosButton(stringResource(DineR.string.dine_record_more), c::more, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary, loading = paging)
+        if (s.more) MoreButton(paging, c::more)
     }
     if (x != null) UnpaidAsk(c, ui)
 }

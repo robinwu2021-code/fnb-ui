@@ -1,5 +1,7 @@
 package ai.neargo.pos.fnb.ui.books
 
+import ai.neargo.pos.core.ui.rememberOnline
+import ai.neargo.pos.core.ui.ReloadOnResume
 import ai.neargo.pos.core.access.allows
 import ai.neargo.pos.core.common.NetworkStatus
 import ai.neargo.pos.core.designsystem.components.KeyValue
@@ -26,14 +28,12 @@ import ai.neargo.pos.feature.dine.DaySheet
 import ai.neargo.pos.feature.dine.DineActions
 import ai.neargo.pos.feature.dine.DineCaps
 import ai.neargo.pos.feature.dine.R as DineR
-import ai.neargo.pos.feature.dine.ready
+import ai.neargo.pos.core.common.value
 import ai.neargo.pos.feature.orders.due
 import ai.neargo.pos.feature.shift.net
-import ai.neargo.pos.fnb.ui.dine.DinePage
-import ai.neargo.pos.fnb.ui.dine.ReloadOnResume
-import ai.neargo.pos.fnb.ui.dine.rememberOnline
-import ai.neargo.pos.fnb.ui.dine.rememberSay
-import ai.neargo.pos.fnb.ui.print.rememberNotify
+import ai.neargo.pos.fnb.ui.kit.SidePage
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
+import ai.neargo.pos.fnb.ui.kit.rememberSay
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -62,11 +62,11 @@ fun DineDayScreen(going: DayGoing, onBack: () -> Unit, ago: Int = 1) {
     val c = rememberController { DayCloseController(repo, it, notify, say, { net.online.value }, ago) { can } }
     ReloadOnResume { c.reload() }
     val load by c.load.collectAsState(); val ui by c.ui.collectAsState(); val busy by c.busy.collectAsState()
-    val p = load.ready; val r = if (p == null) null else c.report()
+    val p = load.value; val r = if (p == null) null else c.report()
     val s = if (p == null || r == null) null else DayScene(c, ui, p, r, { repo.money(it, r.currency) }, busy, allowed, repo.caps) { g, i ->
         if (g == DayGo.Recheck) c.reload() else scope.launch { going.go(g, i, if (g == DayGo.Table) repo.tableOf(i) else null) }
     }
-    DinePage(stringResource(DineR.string.dine_day_title), onBack, load, { c.reload() }, side = { if (s != null) DayFacts(s) }, buttons = { if (s != null) DayButtons(s) }) {
+    SidePage(stringResource(DineR.string.dine_day_title), onBack, load, { c.reload() }, side = { if (s != null) DayFacts(s) }, buttons = { if (s != null) DayButtons(s) }) {
         DayHead(c, ui, p, r)
         if (s != null) DayWork(s)
     }

@@ -1,16 +1,15 @@
 package ai.neargo.pos.fnb.ui.print
 
+import ai.neargo.pos.core.designsystem.components.TagChevron
 import ai.neargo.pos.core.access.PrintActions
 import ai.neargo.pos.core.access.AdminActions
 import ai.neargo.pos.core.access.PosAction
 import ai.neargo.pos.core.access.Slot
-import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosChipRow
 import ai.neargo.pos.core.designsystem.components.PosListItem
 import ai.neargo.pos.core.designsystem.components.PosNotice
 import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.Tone
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.designsystem.theme.Pos
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.rememberSlot
@@ -18,8 +17,10 @@ import ai.neargo.pos.core.ui.rememberVerdict
 import ai.neargo.pos.core.ui.word
 import ai.neargo.pos.feature.printer.PrinterController
 import ai.neargo.pos.feature.printer.agent.PrintWatch
-import ai.neargo.pos.fnb.ui.shift.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.Every
+import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.core.designsystem.wide.WideWorkbench
+import ai.neargo.pos.fnb.ui.kit.PaneColumn
 import ai.neargo.pos.starter.rememberController
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -86,14 +87,12 @@ private fun PageContent(page: PrintPage, c: PrinterController, go: (PrintPage) -
 private fun PageList(pages: List<PrintPage>, page: PrintPage, c: PrinterController, go: (PrintPage) -> Unit) {
     val ui by c.ui.collectAsState()
     val missed = if (PrintPage.Missed in pages) rememberMissed() else 0
-    PosCard(padding = CardPadding.List) {
-        pages.forEachIndexed { i, p ->
-            val n = when (p) { PrintPage.Queue -> ui.pending; PrintPage.Missed -> missed; else -> 0 }
-            PosListItem(
-                stringResource(p.title), if (p == page) Modifier.background(Pos.colors.fill) else Modifier, icon = p.icon, onClick = { go(p) },
-                divider = i < pages.lastIndex, trailing = if (n > 0) ({ TagsChevron(listOf(TagSpec("$n", Tone.Warn))) }) else null,
-            )
-        }
+    ListCard(pages) { p, divider ->
+        val n = when (p) { PrintPage.Queue -> ui.pending; PrintPage.Missed -> missed; else -> 0 }
+        PosListItem(
+            stringResource(p.title), if (p == page) Modifier.background(Pos.colors.fill) else Modifier, icon = p.icon, onClick = { go(p) },
+            divider = divider, trailing = if (n > 0) ({ TagChevron(listOf(TagSpec("$n", Tone.Warn))) }) else null,
+        )
     }
 }
 

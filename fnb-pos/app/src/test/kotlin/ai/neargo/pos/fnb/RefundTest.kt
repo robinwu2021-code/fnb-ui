@@ -96,6 +96,11 @@ class RefundTest {
         ui.press("回訂單"); ui.waitFor("NT$300"); ui.waitFor("退款"); assertFalse(ui.shows("查詢退款狀態"))
     }
 
+    @Test fun `再送有了结果 切去别页再回来看到的是那张订单`() {
+        ui.enterStore(); loseIt("滷肉飯便當", "200"); leave(); orders("退款單"); part("退款待確認"); ui.press("照原樣再送"); ui.waitFor("這筆上次就退好了")
+        ui.tap("桌台"); ui.waitForIdle(); ui.tap("訂單"); ui.waitFor("NT$300"); assertFalse(ui.shows("找不到這筆退款"))
+    }
+
     @Test fun `没收到结果当场再按一次 结果页不留着请再按的提示`() {
         ui.enterStore(); loseIt("滷肉飯便當", "200"); ui.waitFor("請再按一次確認"); send(); ui.waitFor("列印退款單"); ui.shot("rf-again-done")
         assertFalse(ui.shows("請再按一次確認")); assertEquals(1, back.done.size); assertEquals(1, back.keys.distinct().size)

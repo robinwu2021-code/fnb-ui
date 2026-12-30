@@ -27,7 +27,9 @@ import ai.neargo.pos.feature.printer.agent.W
 import ai.neargo.pos.feature.printer.agent.dishes
 import ai.neargo.pos.feature.printer.agent.sceneName
 import ai.neargo.pos.feature.printer.agent.where
-import ai.neargo.pos.fnb.ui.shift.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.Every
+import ai.neargo.pos.fnb.ui.kit.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
