@@ -14,8 +14,6 @@ import ai.neargo.pos.feature.printer.PrinterController
 import ai.neargo.pos.feature.printer.agent.PrintWatch
 import ai.neargo.pos.fnb.ui.kit.Every
 import ai.neargo.pos.fnb.ui.kit.page.MenuEntry
-import ai.neargo.pos.fnb.ui.kit.page.MenuMark
-import ai.neargo.pos.fnb.ui.kit.page.MenuNarrow
 import ai.neargo.pos.fnb.ui.kit.page.MenuPage
 import ai.neargo.pos.starter.rememberController
 import androidx.annotation.StringRes
@@ -55,7 +53,7 @@ fun PrintScreen() {
     LaunchedEffect(c, page) { c.refresh() }
     val go: (PrintPage) -> Unit = { picked = it }
     val menu = pages.map { p -> MenuEntry(stringResource(p.title), p.icon) { waiting(p, c) } }
-    MenuPage(menu, pages.indexOf(page), { go(pages[it]) }, MenuMark.Fill, MenuNarrow.Tabs, scroll = true) {
+    MenuPage(menu, pages.indexOf(page), { go(pages[it]) }) {
         if (rememberSlot(page.action) == Slot.Blocked) PosNotice(rememberVerdict(page.action).word.orEmpty(), tone = Tone.Warn, icon = "lock")
         else PageContent(page, c, go)
     }

@@ -56,7 +56,7 @@ private fun StaffMenu(flow: SessionFlow, canPay: Boolean, toBooks: (BooksAt) -> 
     val online by koinInject<NetworkStatus>().online.collectAsState()
     var asking by rememberSaveable { mutableStateOf(false) }
     val unlessPaying = rememberUnlessPaying(go)
-    MenuCard(scroll = true) {
+    MenuCard {
         me?.let { PosListItem(it.name, subtitle = "${localizedRoleName(it.shownRole, it.roleLabel)}  ${it.no}".trim(), icon = "user") }
         PosListItem(stringResource(R.string.fnb_switch_staff), icon = "logout", onClick = { unlessPaying { asking = true } })
         MoneyEntry(WorkActions.Collect, stringResource(R.string.fnb_sale_title), "card", canPay) { go(HomePage.Sale) }
