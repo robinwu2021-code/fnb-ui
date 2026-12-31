@@ -35,6 +35,7 @@ import ai.neargo.pos.fnb.ui.dine.returns.rememberClosedTables
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.SidePane
 import ai.neargo.pos.fnb.ui.kit.SmallChip
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,10 +57,14 @@ internal fun PaidReturnPane(nav: OrderNav, toDine: ToDine) {
     val tables = rememberClosedTables(bills)
     // 从餐饮订单带单号过来：清单读到后自动打开
     LaunchedEffect(bills != null, nav.picked) { val no = nav.picked; if (no != null && open?.id != no) bills?.firstOrNull { it.id == no }?.let(c::open) }
-    OrderFrame(nav, load, { c.refresh() }, open?.let { b -> { PaidReturnSide(c, ui, b, tables.name(b.checkNo) ?: dineWord(b.title), toDine) } }, R.string.fnb_dine_ord_return_pick) {
-        if (bills == null) return@OrderFrame
+    ListDetailPage(
+        null, load, { c.refresh() }, orderTabs(nav),
+        side = open?.let { b -> { PaidReturnSide(c, ui, b, tables.name(b.checkNo) ?: dineWord(b.title), toDine) } },
+        empty = { OrderHint(R.string.fnb_dine_ord_return_pick) },
+    ) {
+        if (bills == null) return@ListDetailPage
         PosNotice(stringResource(R.string.fnb_dine_ord_return_absent), icon = "info")
-        if (bills.isEmpty()) return@OrderFrame EmptyState(stringResource(R.string.fnb_dine_ord_return_none), icon = "refund")
+        if (bills.isEmpty()) return@ListDetailPage EmptyState(stringResource(R.string.fnb_dine_ord_return_none), icon = "refund")
         ListCard(bills) { b, divider ->
             PosListItem(tables.name(b.checkNo) ?: dineWord(b.title), subtitle = listOf(b.at, b.text).filter { it.isNotBlank() }.joinToString(" · "), divider = divider, onClick = { nav.picked = b.id; c.open(b) },
                 trailing = { TrailingAmount(b.amount?.format()?.let { stringResource(R.string.fnb_dine_ord_at_order, it) }.orEmpty(), tags = billTags(b)) })

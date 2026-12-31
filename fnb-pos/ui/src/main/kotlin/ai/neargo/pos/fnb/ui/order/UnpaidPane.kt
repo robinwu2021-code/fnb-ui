@@ -47,6 +47,7 @@ import ai.neargo.pos.fnb.ui.dine.rememberDinePay
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.MoreButton
 import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.kit.rememberSay
 import ai.neargo.pos.starter.rememberController
@@ -75,9 +76,13 @@ internal fun UnpaidPane(nav: OrderNav, toDine: ToDine, toPay: () -> Unit) {
     ReloadOnResume { c.reload() }
     val load by c.load.collectAsState(); val ui by c.ui.collectAsState(); val paging by c.paging.collectAsState(); val paid by checkout.unpaidPaid.collectAsState()
     val s = load.value; val x = ui.sheet; val till = rememberDinePay(toPay)
-    OrderFrame(nav, load, { c.reload() }, x?.let { b -> { UnpaidSide(UnpaidScene(c, ui, b, can, collectOk, b.no in paid, till::collect), toDine) } }, R.string.fnb_dine_ord_unpaid_pick) {
-        if (s == null) return@OrderFrame
-        if (s.items.isEmpty()) return@OrderFrame EmptyState(stringResource(R.string.fnb_dine_ord_unpaid_none), icon = "check")
+    ListDetailPage(
+        null, load, { c.reload() }, orderTabs(nav),
+        side = x?.let { b -> { UnpaidSide(UnpaidScene(c, ui, b, can, collectOk, b.no in paid, till::collect), toDine) } },
+        empty = { OrderHint(R.string.fnb_dine_ord_unpaid_pick) },
+    ) {
+        if (s == null) return@ListDetailPage
+        if (s.items.isEmpty()) return@ListDetailPage EmptyState(stringResource(R.string.fnb_dine_ord_unpaid_none), icon = "check")
         ListCard(s.items) { b, divider ->
             PosListItem(b.heading(), subtitle = listOfNotNull(b.release?.at ?: b.date, stringResource(R.string.fnb_dine_people_n, b.people), b.release?.owes()).filter { it.isNotBlank() }.joinToString(" · "),
                 divider = divider, leading = { IconAvatar("receipt") }, onClick = { c.open(b) }, trailing = { TrailingTags(listOf(b.state(b.no in paid))) })

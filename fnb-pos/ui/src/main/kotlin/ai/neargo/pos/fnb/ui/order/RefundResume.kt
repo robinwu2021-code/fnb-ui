@@ -28,7 +28,6 @@ import ai.neargo.pos.feature.orders.RefundUi
 import ai.neargo.pos.feature.orders.refundHow
 import ai.neargo.pos.feature.orders.refundRefusal
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.kit.SidePage
 import ai.neargo.pos.starter.rememberController
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +45,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
+import ai.neargo.pos.fnb.ui.kit.page.PageHead
 
 /** [replayed] 服务端回的是上次那一笔：钱可能已经给过客人了；[refused] 确定没有退，可以重新来 */
 data class ResumeUi(
@@ -106,8 +107,11 @@ internal fun RefundResume(orderNo: String, nav: OrderNav) {
     val ui by c.ui.collectAsState(); val x = ui.unsure; val f = ui.failure
     BackHandler(onBack = nav::back)
     if (ui.form.step == RefundStep.Result) return RefundDone(c::refresh, ui.form, orderNo, nav, ui.replayed)
-    SidePage(stringResource(PosR.string.rf_page_title), nav::back, if (x != null) Load.Ready(x) else if (f != null) Load.Failed(f) else Load.Loading, { c.load() },
-        side = { if (x != null) ResumeFacts(x) }, buttons = { ResumeButtons(c, ui, nav) }) {
+    val load: Load<*> = if (x != null) Load.Ready(x) else if (f != null) Load.Failed(f) else Load.Loading
+    ListDetailPage(
+        PageHead(stringResource(PosR.string.rf_page_title), nav::back), load, { c.load() },
+        side = { if (x != null) ResumeFacts(x) }, buttons = { ResumeButtons(c, ui, nav) },
+    ) {
         val refused = ui.refused
         if (refused != null) PosNotice(stringResource(R.string.fnb_dine_ord_rf_none, refused), tone = Tone.Bad)
         else PosNotice(stringResource(R.string.fnb_dine_ord_rf_unsure), tone = Tone.Warn, icon = "alert")

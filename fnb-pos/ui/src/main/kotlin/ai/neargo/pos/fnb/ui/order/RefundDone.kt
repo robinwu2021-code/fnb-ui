@@ -13,7 +13,6 @@ import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.theme.Pos
 import ai.neargo.pos.core.designsystem.theme.PosDims
-import ai.neargo.pos.core.designsystem.wide.WideWorkbench
 import ai.neargo.pos.core.printing.PrintSettings
 import ai.neargo.pos.core.printing.Printing
 import ai.neargo.pos.core.printing.SlipDoc
@@ -33,13 +32,11 @@ import ai.neargo.pos.feature.orders.noteRes
 import ai.neargo.pos.feature.orders.ticketRef
 import ai.neargo.pos.feature.orders.titleRes
 import ai.neargo.pos.feature.orders.toRefundSlip
-import ai.neargo.pos.fnb.ui.kit.PaneColumn
-import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -60,25 +57,40 @@ internal fun RefundDone(refresh: () -> Unit, ui: RefundUi, orderNo: String, nav:
     val finished = done != null && (progress == null || progress == RefundProgress.Done)
     AutoRefundSlip(done, ui, finished)
     LaunchedEffect(done != null) { if (done != null) nav.settled(orderNo) }
-    WideWorkbench(side = { SidePane({ RefundDoneButtons(refresh, ui, done, finished, orderNo, nav) }) { if (done != null) RefundFacts(ui, done) } }, summary = { Column { RefundDoneButtons(refresh, ui, done, finished, orderNo, nav) } }) {
-        PaneColumn(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatusCircle(if (finished) Tone.Ok else if (progress == RefundProgress.Failed) Tone.Bad else Tone.Warn, icon = if (finished) "check" else if (progress == RefundProgress.Failed) "x" else "clock", size = 72.dp)
-                PosText(progress?.let { stringResource(it.titleRes) } ?: stringResource(if (done != null) PosR.string.rf_done else PosR.string.rf_unconfirmed), TextRole.TitleM)
-                if (done != null) BigAmount(-ui.refunded, size = AmountSize.L, color = Pos.colors.bad, rolling = false)
-                PosText(stringResource(when {
-                    done == null -> PosR.string.rf_unclear
-                    progress == RefundProgress.Done && done.legs.anyInPerson -> PosR.string.rf_done_in_person
-                    progress != null -> progress.noteRes
-                    done.order.pendingSync -> PosR.string.rf_saved_local
-                    else -> PosR.string.rf_done_note
-                }), TextRole.Caption)
-            }
-            ui.error?.let { PosNotice(it, tone = Tone.Bad) }
-            if (done != null && done.legs.isNotEmpty()) RefundLegs(done.legs, justSent = !replayed)
-            // 上次就退好了的现金可能已经给过，别叫店员再给一次
-            if (replayed && done?.legs.orEmpty().any { it.kind == RefundLegKind.Cash }) PosNotice(stringResource(R.string.fnb_dine_ord_rf_given), tone = Tone.Warn, icon = "cash")
-        }
+    ListDetailPage(
+        null, side = { if (done != null) RefundFacts(ui, done) },
+        buttons = { RefundDoneButtons(refresh, ui, done, finished, orderNo, nav) },
+    ) {
+        RefundDoneHero(ui, done, progress, finished)
+        ui.error?.let { PosNotice(it, tone = Tone.Bad) }
+        if (done != null && done.legs.isNotEmpty()) RefundLegs(done.legs, justSent = !replayed)
+        // 上次就退好了的现金可能已经给过，别叫店员再给一次
+        val cashGiven = replayed && done?.legs.orEmpty().any { it.kind == RefundLegKind.Cash }
+        if (cashGiven) PosNotice(stringResource(R.string.fnb_dine_ord_rf_given), tone = Tone.Warn, icon = "cash")
+    }
+}
+
+/** 中间的大圆、结果、退了多少、下面一句说明 */
+@Composable
+private fun RefundDoneHero(ui: RefundUi, done: RefundResult.Done?, progress: RefundProgress?, finished: Boolean) {
+    val failed = progress == RefundProgress.Failed
+    val title = progress?.titleRes ?: if (done != null) PosR.string.rf_done else PosR.string.rf_unconfirmed
+    val note = when {
+        done == null -> PosR.string.rf_unclear
+        progress == RefundProgress.Done && done.legs.anyInPerson -> PosR.string.rf_done_in_person
+        progress != null -> progress.noteRes
+        done.order.pendingSync -> PosR.string.rf_saved_local
+        else -> PosR.string.rf_done_note
+    }
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        val tone = if (finished) Tone.Ok else if (failed) Tone.Bad else Tone.Warn
+        StatusCircle(tone, icon = if (finished) "check" else if (failed) "x" else "clock", size = 72.dp)
+        PosText(stringResource(title), TextRole.TitleM)
+        if (done != null) BigAmount(-ui.refunded, size = AmountSize.L, color = Pos.colors.bad, rolling = false)
+        PosText(stringResource(note), TextRole.Caption)
     }
 }
 
