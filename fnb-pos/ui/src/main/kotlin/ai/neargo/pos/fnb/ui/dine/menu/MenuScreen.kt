@@ -22,11 +22,11 @@ import ai.neargo.pos.feature.dine.MenuPickController
 import ai.neargo.pos.core.common.value
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.DineNav
-import ai.neargo.pos.fnb.ui.dine.MissingNotice
 import ai.neargo.pos.fnb.ui.dine.canCollect
 import ai.neargo.pos.fnb.ui.dine.guarded
 import ai.neargo.pos.fnb.ui.kit.LoadPane
 import ai.neargo.pos.fnb.ui.kit.PageColumn
+import ai.neargo.pos.fnb.ui.kit.biz.MissingNotice
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
