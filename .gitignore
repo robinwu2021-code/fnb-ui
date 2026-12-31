@@ -1,3 +1,5 @@
+# 基准截图，由 fnb-pos/tools/screens.sh accept 生成；约 25MB，先不进仓库
+fnb-pos/screens/baseline/
 # 依赖与构建产物
 node_modules/
 build/
@@ -12,3 +14,5 @@ local.properties
 .idea/
 *.iml
 .DS_Store
+# python 的缓存
+__pycache__/

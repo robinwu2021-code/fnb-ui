@@ -4,13 +4,17 @@
 
 ## 第一次编译
 
+要有 JDK 21、Android SDK、python3，和本机的一份 Pocket 仓库（只读它的提交，不改它）。
+
 ```bash
 echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
-tools/fetch-scaffold.sh          # 从本机的 Pocket 仓库取固定版本；仓库在别处时把路径当参数传
+tools/fetch-scaffold.sh /路径/pocket    # 取固定版本的脚手架和检查脚本，放到 .scaffold/（不进 git）
 ./gradlew :app:assembleDebug
 ```
 
-- 脚手架版本写在 `scaffold.version`。换版本：改这个文件，再执行一次脚本。
+- Pocket 仓库放在本仓库旁边（和 `fnb-ui` 同一层、目录名 `pocket`）时不用传路径；也可以设环境变量 `POCKET_REPO`。找不到时脚本会列出它试过哪里。
+- 脚手架版本写在 `scaffold.version`。换版本：改这个文件，再执行一次脚本。检查脚本缺省跟同一个版本，另外固定的写在 `tools/pocket-tools.txt`。
+- 在 git worktree 里干活：`local.properties` 和 `.scaffold/` 都不进 git，每个 worktree 自己备一份——从主目录复制 `local.properties`，再执行一次 `tools/fetch-scaffold.sh`。不要用符号链接共用 `.scaffold/`，几处同时编译会互相踩。
 - 要连自己正在改的脚手架，在 `local.properties` 写 `scaffold.dir=/绝对路径/scaffold`。
 - 调试包缺省连测试环境；正式包必须带 `-PapiBaseUrl=https://…`，没带就显示「服務暫不可用」。
 
@@ -38,7 +42,7 @@ tools/fetch-scaffold.sh          # 从本机的 Pocket 仓库取固定版本；�
 | `ui/…/dine/` | 餐饮。根目录只放导航、接线和共用文字，页面分在 `floor` 桌台、`menu` 点菜、`check` 账单与优惠、`regroup` 并台拆单赠送、`takeout` 外带与先付、`kitchen` 厨房与沽清、`queue` 候位、`returns` 退菜、`notices` 提醒、`setup` 设定、`records` 纪录 |
 | `special/` | 只有平板用的：平面图、厨房屏、操作栏、客显、局域网。还没建，做到时再加 |
 
-临时的几处，脚手架补上后删掉：`app/…/device/`（设备号与绑定门店，A8）、`print_host_strings.xml`（把「手機」改成「平板」）、`ui/sale/` 里的 `PadPayments`、`ScanCollect`、`QrCollect`、`QrMemo`、`OwnBill`、`LeftCodes`，`ui/shift/` 里的 `ShiftClosing`、`LostReport`（交班没收到回应时补报表），`ui/order/CarriedRefunds.kt`（把旧版记着的不明退款搬进脚手架，所有平板都升级后可删），`ui/dine/DineWords`（把写死的繁体换成四种语言）、`ui/dine/returns/ClosedTables`（退菜清单补桌号）。2026-12-30 按 `8b85be65d` 逐个核对过，都还不能删，各缺什么见 05 清单第二节。`ui/print/ReceiptHeader.kt` 要留：每家店各记各的抬头、页脚、统编，换店时写进脚手架的打印设定。
+临时的几处，脚手架补上后删掉：`app/…/device/`（设备号与绑定门店，A8）、`print_host_strings.xml`（把「手機」改成「平板」）、`ui/sale/` 里的 `PadPayments`、`ScanCollect`、`QrCollect`、`QrMemo`、`OwnBill`、`LeftCodes`，`ui/shift/` 里的 `ShiftClosing`、`LostReport`（交班没收到回应时补报表），`ui/order/CarriedRefunds.kt`（把旧版记着的不明退款搬进脚手架，所有平板都升级后可删），`ui/dine/DineWords`（把写死的繁体换成四种语言）、`ui/dine/returns/ClosedTables`（退菜清单补桌号）。2026-12-30 按 `8b85be65d` 逐个核对过，都还不能删，各缺什么见 05 清单第二节。`ui/print/ReceiptHeader.kt`（每家店各记各的抬头、页脚、统编，换店时写进脚手架的打印设定）也是临时的，现在不能删：Pocket 的同一段 `ReceiptHeaderSync` 还在它自己的应用里，脚手架到 `55c2dabda` 都没收；收进去后删。
 
 `ui/session/SessionFlow` 决定现在是哪一页（启动、登录、选店、换人、店内），新的流转加在那里，不要在页面里自己跳。
 
@@ -47,9 +51,42 @@ tools/fetch-scaffold.sh          # 从本机的 Pocket 仓库取固定版本；�
 ## 检查
 
 ```bash
-./gradlew :app:testDebugUnitTest :ui:testDebugUnitTest    # 画面存在 app/build/screens
-python3 .scaffold/*/tools/size_check.py --strict app/src ui/src
+tools/check.py                                                           # 静态检查，几秒钟
+./gradlew :app:testDebugUnitTest :ui:testDebugUnitTest --max-workers=3   # 219 项；画面存在 app/build/screens
+tools/screens.sh check                                                   # 画面和基准截图比
 ```
+
+**静态检查** `tools/check.py` 一条命令跑六样，有新增的违规就退出码 1：
+
+| 检查 | 查什么 | 现有的怎么算 |
+|---|---|---|
+| 尺寸 | 类型不超过 200 行，方法不超过 40 行 | 没有基线，超标就失败 |
+| 行宽 | 一行不超过 140 个字符（`app/src`、`ui/src` 的 `.kt`，测试也算；`import`、`package` 行不算） | 基线 `tools/baseline/width.tsv` |
+| 代码规则 | Pocket 的 `check_rules.py`：自建长期协程范围、`runCatching`、页面自建控制器、自建 `Json` 等 | 基线 `rules.tsv` |
+| 页面组件 | Pocket 的 `check_page_components.py`：页面只能用清单里的组件，不写死颜色、字号 | 基线 `pages.tsv` |
+| 文案键 | Pocket 的 `check_string_keys.py`：取字的键、预设句子、参数个数和资源对得上 | 基线 `strings.tsv` |
+| 同名 | Pocket 的 `check_scaffold_duplicates.py`：不能和脚手架同包同名 | 没有基线，要求为零 |
+
+- 基线按「规则 + 文件」记数量，只挡新增：哪个文件比基线多就失败，比基线少只提醒。清掉一批后执行 `tools/check.py --write` 重记，基线只许变少。
+- 搬文件、拆文件时新文件会「比基线多」。先用 `tools/check.py --totals`（只比每条规则的总数）确认没有多，再 `--write` 重记，评审时看基线的改动。
+- `tools/check.py --list 结-12` 列出某条规则的每一处；不带规则名就全列。
+- 文案键基线里的 7 条是 `print_host_strings.xml` 有意盖掉脚手架的句子（「手機」改成「平板」），脚手架改好后跟那个文件一起删。
+- Pocket 的四个脚本只认它自己的目录，`tools/check_pocket.py` 在外面包了一层，脚本本身不改。套不上的只有一处：页面检查里的「`@PosPage` 编号要登记」，平板还没有登记表，等做页面总表时再接。
+
+**截图比对** 测试里的 `shot("名字")` 把画面存成图，`tools/screens.sh` 拿它和基准图比，用来证明「画面没变」：
+
+```bash
+# 改代码之前：存一份基准
+./gradlew :app:testDebugUnitTest --max-workers=3 && tools/screens.sh accept
+# 改完以后：比
+./gradlew :app:testDebugUnitTest --max-workers=3 && tools/screens.sh check
+```
+
+- 有差异时列出是哪几张、差多少像素、在哪个范围，差异图放在 `app/build/screen-diffs/`（三格并排：基准、新图、标红的差异）。确认是有意的改动后再 `accept`，并在评审里列出变了哪几张。
+- 基准图在 `screens/baseline/`，159 张约 25MB，现在不进 git，各人在改之前自己存。
+- 有些画面两遍测试之间本来就不一样：画面上有现在的时间、经过的分钟数、随机的追踪号和端口，少数几张截图时资料还没读完。这些地方记在 `screens/unstable.txt`（进 git），比对时那几行不看。画面的版面改了以后这些行会挪位置：`accept` 之后不改代码、隔几分钟再跑一遍测试，执行 `tools/screens.sh learn` 把新的位置记进去，旧的条目删掉。
+- 要比的是完整的一遍测试。只跑一部分、或有测试失败时会报「少了」。每次跑测试都会先清掉 `app/build/screens`。
+- 时间没法在测试里定住：脚手架约有 45 行、平板有 6 行直接取系统时间，没走 `TimeSource`。所以基准图过了当天就可能在日期上对不上，只适合「改之前存、改之后比」，不适合长期放着。
 
 要在模拟器上接自己电脑的假服务端：`-PapiBaseUrl=http://localhost:端口`，再执行 `adb reverse`。只有调试包、只有 localhost 能用明文。
 

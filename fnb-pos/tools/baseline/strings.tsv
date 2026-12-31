@@ -1,0 +1,8 @@
+# 规则	位置	数量。由 tools/check.py --write 生成，不要手改
+文案：句子不同	scaffold/biz/print/src/main/kotlin/ai/neargo/pos/feature/printer/agent/AgentWords.kt#pa_x_dead_ask	1
+文案：句子不同	scaffold/biz/print/src/main/kotlin/ai/neargo/pos/feature/printer/agent/AgentWords.kt#pa_x_here	1
+文案：句子不同	scaffold/biz/print/src/main/kotlin/ai/neargo/pos/feature/printer/agent/AgentWords.kt#pa_x_no_wifi	1
+文案：句子不同	scaffold/biz/print/src/main/kotlin/ai/neargo/pos/feature/printer/agent/AgentWords.kt#pa_x_now_other	1
+文案：句子不同	scaffold/biz/print/src/main/kotlin/ai/neargo/pos/feature/printer/agent/AgentWords.kt#pa_x_other_phone	1
+文案：句子不同	scaffold/biz/print/src/main/kotlin/ai/neargo/pos/feature/printer/agent/AgentWords.kt#pa_x_phone	1
+文案：句子不同	scaffold/biz/print/src/main/kotlin/ai/neargo/pos/feature/printer/agent/AgentWords.kt#pa_x_setup_note	1
