@@ -40,6 +40,7 @@ host-missed 1008-1055
 host-reprint 206-253
 host-status 248-290  假打印机的随机端口
 ord-refunds 311-352
+plan-open 156-199  「更多工作」的数量有时还没读完
 plan-open 640-685
 plan-table 156-199
 plan-table 263-306
