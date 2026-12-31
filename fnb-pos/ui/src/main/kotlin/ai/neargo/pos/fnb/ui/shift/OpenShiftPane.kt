@@ -18,19 +18,15 @@ import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.BigAmount
 import ai.neargo.pos.feature.shift.OpenShiftController
 import ai.neargo.pos.feature.shift.OpenShiftUi
-import ai.neargo.pos.core.designsystem.wide.WideWorkbench
-import ai.neargo.pos.fnb.ui.kit.PaneColumn
-import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.page.FlowWidth
+import ai.neargo.pos.fnb.ui.kit.page.StepColumn
+import ai.neargo.pos.fnb.ui.kit.page.StepPage
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -45,10 +41,8 @@ internal fun OpenShiftPane(c: OpenShiftController, seat: ShiftSeat, online: Bool
             loading = ui.opening, loadingText = stringResource(PosR.string.sh_opening),
         )
     }
-    WideWorkbench(side = { SidePane({ go() }) { OpenInfo(seat, ui, onDayEnd) } }, summary = { go() }) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            PaneColumn(Modifier.widthIn(max = 560.dp)) { FloatCard(ui, c::pick); PosKeypad(c::key) }
-        }
+    StepPage(side = { OpenInfo(seat, ui, onDayEnd) }, buttons = { go() }) {
+        StepColumn(FlowWidth.Step) { FloatCard(ui, c::pick); PosKeypad(c::key) }
     }
 }
 

@@ -14,7 +14,6 @@ import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingAmount
 import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.designsystem.theme.Pos
-import ai.neargo.pos.core.designsystem.theme.PosDims
 import ai.neargo.pos.core.hardware.CashDrawer
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.BigAmount
@@ -28,13 +27,9 @@ import ai.neargo.pos.feature.shift.CashMovement
 import ai.neargo.pos.core.access.ShiftActions
 import ai.neargo.pos.feature.shift.reasonText
 import ai.neargo.pos.feature.shift.signedText
+import ai.neargo.pos.fnb.ui.kit.page.StepColumns
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.LockNotice
-import ai.neargo.pos.fnb.ui.kit.PaneColumn
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -49,15 +44,12 @@ import org.koin.compose.getKoin
 @Composable
 internal fun CashIoPane(c: CashIoController, online: Boolean) {
     val ui by c.ui.collectAsState()
-    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(PosDims.gap)) {
-        PaneColumn(Modifier.weight(1f).fillMaxHeight()) { EntryForm(c, ui, online) }
-        PaneColumn(Modifier.weight(1f).fillMaxHeight()) {
-            GroupTitle(stringResource(PosR.string.sh_io_records))
-            if (ui.records.isEmpty()) PosNotice(stringResource(PosR.string.sh_none_word))
-            else ListCard(ui.records) { m, divider -> RecordRow(m, divider = divider) }
-            if (rememberDrawer() != null) PosCard(padding = CardPadding.List) {
-                PosListItem(stringResource(PosR.string.sh_io_open_drawer), icon = "cash", divider = false, onClick = c::openDrawer)
-            }
+    StepColumns(left = { EntryForm(c, ui, online) }) {
+        GroupTitle(stringResource(PosR.string.sh_io_records))
+        if (ui.records.isEmpty()) PosNotice(stringResource(PosR.string.sh_none_word))
+        else ListCard(ui.records) { m, divider -> RecordRow(m, divider = divider) }
+        if (rememberDrawer() != null) PosCard(padding = CardPadding.List) {
+            PosListItem(stringResource(PosR.string.sh_io_open_drawer), icon = "cash", divider = false, onClick = c::openDrawer)
         }
     }
 }

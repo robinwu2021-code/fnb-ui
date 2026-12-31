@@ -17,6 +17,8 @@ import ai.neargo.pos.feature.auth.account.Field
 import ai.neargo.pos.feature.auth.account.ForgotPasswordController
 import ai.neargo.pos.feature.auth.account.ForgotPasswordUi
 import ai.neargo.pos.feature.auth.account.localizeAuthText
+import ai.neargo.pos.fnb.ui.kit.page.FormAction
+import ai.neargo.pos.fnb.ui.kit.page.FormPage
 import ai.neargo.pos.fnb.ui.session.SessionFlow
 import ai.neargo.pos.starter.rememberController
 import androidx.activity.compose.BackHandler
@@ -46,8 +48,8 @@ fun ForgotPasswordScreen(flow: SessionFlow) {
 
 @Composable
 private fun ForgotForm(ui: ForgotPasswordUi, c: ForgotPasswordController, onBack: () -> Unit) {
-    val go = AuthAction(stringResource(PosR.string.fp_submit), ui.saving, stringResource(PosR.string.chg_saving), onClick = c::submit)
-    AuthPanel(stringResource(PosR.string.fp_heading), go, stringResource(PosR.string.fp_intro), onBack) {
+    val go = FormAction(stringResource(PosR.string.fp_submit), ui.saving, stringResource(PosR.string.chg_saving), onClick = c::submit)
+    FormPage(stringResource(PosR.string.fp_heading), go, stringResource(PosR.string.fp_intro), onBack) {
         PosTextField(
             ui.id, c::editId, label = stringResource(PosR.string.pos_phone_or_email), hint = stringResource(PosR.string.auth_phone_or_email_hint),
             keyboard = KeyboardType.Email, error = ui.errorAt(Field.Id),

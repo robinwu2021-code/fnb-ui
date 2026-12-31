@@ -4,8 +4,6 @@ import ai.neargo.pos.core.common.AuthLog
 import ai.neargo.pos.core.common.DocNumbers
 import ai.neargo.pos.core.common.NetworkStatus
 import ai.neargo.pos.core.designsystem.components.LocalToastState
-import ai.neargo.pos.core.designsystem.components.PosSkeleton
-import ai.neargo.pos.core.designsystem.components.SkeletonShape
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.localizedRoleName
 import ai.neargo.pos.feature.auth.staff.StaffSession
@@ -15,6 +13,7 @@ import ai.neargo.pos.feature.shift.ReviewNotes
 import ai.neargo.pos.feature.shift.ShiftCloser
 import ai.neargo.pos.feature.shift.ShiftStaff
 import ai.neargo.pos.feature.shift.UnavailableCardBatchApi
+import ai.neargo.pos.fnb.ui.kit.page.StepLoading
 import ai.neargo.pos.fnb.ui.staff.LocalGate
 import ai.neargo.pos.starter.rememberController
 import android.os.Build
@@ -44,7 +43,7 @@ fun ShiftScreen(draft: CountDraft, exits: ShiftExits) {
     LaunchedEffect(desk, online) { desk.load() }
     val ui by desk.ui.collectAsState()
     when (ui.step) {
-        ShiftStep.Loading -> PosSkeleton(SkeletonShape.Detail)
+        ShiftStep.Loading -> StepLoading()
         ShiftStep.Open -> OpenShiftPane(desk.open, seat, online, exits.dayEnd)
         ShiftStep.Working -> WorkingPane(desk, online)
         ShiftStep.Report -> { LaunchedEffect(desk) { desk.seen() }; ShiftReportPane(exits, desk::reread.takeIf { ui.lost }) }

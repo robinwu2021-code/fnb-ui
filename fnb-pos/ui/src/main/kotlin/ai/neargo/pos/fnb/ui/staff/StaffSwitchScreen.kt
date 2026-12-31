@@ -3,12 +3,8 @@ package ai.neargo.pos.fnb.ui.staff
 import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.designsystem.components.LocalToastState
 import ai.neargo.pos.core.designsystem.components.OptionCard
-import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosSkeleton
-import ai.neargo.pos.core.designsystem.components.PosTopBar
 import ai.neargo.pos.core.designsystem.components.SkeletonShape
-import ai.neargo.pos.core.designsystem.components.TopBarAction
-import ai.neargo.pos.core.designsystem.theme.Pos
 import ai.neargo.pos.core.designsystem.theme.PosDims
 import ai.neargo.pos.core.network.StoreScope
 import ai.neargo.pos.core.text.R as PosR
@@ -20,17 +16,11 @@ import ai.neargo.pos.feature.auth.staff.StaffMember
 import ai.neargo.pos.feature.auth.staff.roleLabel
 import ai.neargo.pos.feature.auth.staff.shownRole
 import ai.neargo.pos.fnb.ui.session.SessionFlow
+import ai.neargo.pos.fnb.ui.kit.page.FlowHead
+import ai.neargo.pos.fnb.ui.kit.page.StepPage
 import ai.neargo.pos.starter.rememberController
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -43,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -58,13 +47,8 @@ fun StaffSwitchScreen(flow: SessionFlow, status: @Composable () -> Unit) {
     val c = rememberController(storeNo) { scope -> StaffLoginController(get(), storeNo, scope) }
     LaunchedEffect(c) { c.load() }
     val ui by c.ui.collectAsState()
-    Column(Modifier.fillMaxSize().background(Pos.colors.bg).safeDrawingPadding()) {
-        PosTopBar(stringResource(PosR.string.pos_choose_your_account), actions = listOf(TopBarAction.content("") { status() }))
-        Row(Modifier.weight(1f).padding(PosDims.gap), horizontalArrangement = Arrangement.spacedBy(PosDims.gap)) {
-            Column(Modifier.weight(1f)) { StaffList(ui, picked, c::load) { picked = it } }
-            PosCard(Modifier.weight(1f).widthIn(max = 420.dp).fillMaxHeight()) { Keys(storeNo, picked, { picked = it }, flow::staffPassed) }
-        }
-    }
+    val head = FlowHead(stringResource(PosR.string.pos_choose_your_account), status = status)
+    StepPage(head, card = { Keys(storeNo, picked, { picked = it }, flow::staffPassed) }) { StaffList(ui, picked, c::load) { picked = it } }
 }
 
 @Composable

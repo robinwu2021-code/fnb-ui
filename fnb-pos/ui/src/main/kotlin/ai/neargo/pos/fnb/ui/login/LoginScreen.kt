@@ -17,6 +17,8 @@ import ai.neargo.pos.feature.auth.account.Field
 import ai.neargo.pos.feature.auth.account.LoginSegment
 import ai.neargo.pos.feature.auth.account.localizeAuthText
 import ai.neargo.pos.feature.auth.account.storeCodeDisplay
+import ai.neargo.pos.fnb.ui.kit.page.FormAction
+import ai.neargo.pos.fnb.ui.kit.page.FormPage
 import ai.neargo.pos.fnb.ui.session.PadPage
 import ai.neargo.pos.fnb.ui.session.SessionFlow
 import ai.neargo.pos.starter.rememberController
@@ -51,8 +53,8 @@ fun LoginScreen(page: PadPage.Login, flow: SessionFlow) {
 @Composable
 private fun LoginForm(page: PadPage.Login, ui: AccountLoginUi, c: AccountLoginController, onForgot: () -> Unit) {
     val staff = ui.segment == LoginSegment.Employee
-    val go = AuthAction(stringResource(PosR.string.pos_sign_in), ui.loggingIn, stringResource(PosR.string.pos_signing_in), onClick = c::login)
-    AuthPanel(stringResource(if (staff) PosR.string.login_title_staff else PosR.string.login_title_password), go) {
+    val go = FormAction(stringResource(PosR.string.pos_sign_in), ui.loggingIn, stringResource(PosR.string.pos_signing_in), onClick = c::login)
+    FormPage(stringResource(if (staff) PosR.string.login_title_staff else PosR.string.login_title_password), go) {
         page.notice?.let { PosNotice(it, tone = Tone.Warn) }
         if (page.expired) {
             PosNotice(stringResource(PosR.string.pos_session_expired), tone = Tone.Warn, icon = "shield")
