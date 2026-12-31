@@ -13,10 +13,8 @@ import ai.neargo.pos.core.designsystem.components.IconAvatar
 import ai.neargo.pos.core.designsystem.components.PosButton
 import ai.neargo.pos.core.designsystem.components.PosListItem
 import ai.neargo.pos.core.designsystem.components.PosNotice
-import ai.neargo.pos.core.designsystem.components.SegmentedControl
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.theme.PosSize
-import ai.neargo.pos.core.designsystem.wide.WideWorkbench
 import ai.neargo.pos.core.ui.rememberAccess
 import ai.neargo.pos.feature.dine.DineCheckout
 import ai.neargo.pos.feature.dine.DineNotice
@@ -34,13 +32,13 @@ import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.DineNav
 import ai.neargo.pos.fnb.ui.dine.DineStep
 import ai.neargo.pos.fnb.ui.kit.ListCard
-import ai.neargo.pos.fnb.ui.kit.PageColumn
-import ai.neargo.pos.fnb.ui.kit.PaneColumn
 import ai.neargo.pos.fnb.ui.kit.SideHint
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
+import ai.neargo.pos.fnb.ui.kit.page.PageHead
+import ai.neargo.pos.fnb.ui.kit.page.PageTabs
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.kit.rememberStaffName
 import ai.neargo.pos.starter.rememberController
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -50,7 +48,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -70,15 +67,20 @@ internal fun NoticeScreen(nav: DineNav, toErrors: (() -> Unit)?) {
     val saved by notices.day.collectAsState(); val failure by live.failure.collectAsState(); val busy by c.busy.collectAsState(); val online = rememberOnline()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val day = saved?.takeIf { it.storeNo == live.store() }; val rows = remember(day) { NoticeRules.rows(day?.items.orEmpty()) }
-    WideWorkbench(side = { SideHint(R.string.fnb_dine_nt_hint, "bell") }, summary = { }) {
-        PageColumn(stringResource(R.string.fnb_dine_notices), nav::floor) {
-            SegmentedControl(listOf(stringResource(R.string.fnb_dine_nt_open, rows.size), stringResource(R.string.fnb_dine_handled)), tab, { tab = it })
-            if (!online) PosNotice(stringResource(R.string.fnb_dine_nt_offline), tone = Tone.Warn, icon = "wifix")
-            else if (failure != null) PosNotice(stringResource(if (failure?.kind == FailureKind.Forbidden) R.string.fnb_dine_nt_denied else R.string.fnb_dine_nt_failed), tone = Tone.Warn)
-            val s = day?.let { NoticeScene(c, nav, it, online, busy, toErrors) }
-            PaneColumn(Modifier.fillMaxSize()) { if (tab == 1) DoneNotices(day) else OpenNotices(s, rows) }
-        }
-    }
+    val s = day?.let { NoticeScene(c, nav, it, online, busy, toErrors) }
+    val tabs = listOf(stringResource(R.string.fnb_dine_nt_open, rows.size), stringResource(R.string.fnb_dine_handled))
+    ListDetailPage(
+        PageHead(stringResource(R.string.fnb_dine_notices), nav::floor), tabs = PageTabs(tabs, tab) { tab = it },
+        bar = { NoticeTrouble(online, failure?.kind) }, empty = { SideHint(R.string.fnb_dine_nt_hint, "bell") },
+    ) { if (tab == 1) DoneNotices(day) else OpenNotices(s, rows) }
+}
+
+/** 没网、提醒读不到：清单上面说一句，已有的照样看得到 */
+@Composable
+private fun NoticeTrouble(online: Boolean, failed: FailureKind?) {
+    if (!online) PosNotice(stringResource(R.string.fnb_dine_nt_offline), tone = Tone.Warn, icon = "wifix")
+    else if (failed == FailureKind.Forbidden) PosNotice(stringResource(R.string.fnb_dine_nt_denied), tone = Tone.Warn)
+    else if (failed != null) PosNotice(stringResource(R.string.fnb_dine_nt_failed), tone = Tone.Warn)
 }
 
 @Composable

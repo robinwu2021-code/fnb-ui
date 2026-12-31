@@ -38,7 +38,8 @@ import ai.neargo.pos.fnb.ui.dine.MissingNotice
 import ai.neargo.pos.fnb.ui.dine.canReview
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.SideHint
-import ai.neargo.pos.fnb.ui.kit.SidePage
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
+import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.kit.rememberSay
 import ai.neargo.pos.starter.rememberController
@@ -64,9 +65,11 @@ internal fun ReturnsScreen(nav: DineNav) {
     val ui by c.ui.collectAsState(); val load by c.load.collectAsState(); val busy by c.busy.collectAsState()
     val tables = rememberClosedTables(load.value?.returns?.map { it.no })
     val s = load.value?.let { ReturnScene(c, it, ui, review, busy, tables) }; val open = s?.let { c.opened(it.b, ui) }
-    SidePage(stringResource(R.string.fnb_dine_returns), nav::floor, load, { c.refresh() }, side = {
-        if (s != null && open != null) ReturnDetail(s, open) else SideHint(R.string.fnb_dine_returns_hint)
-    }, buttons = { if (s != null && open != null) ReturnButtons(s, open) }) { if (s != null) ReturnList(s) }
+    ListDetailPage(
+        PageHead(stringResource(R.string.fnb_dine_returns), nav::floor), load, { c.refresh() },
+        side = { if (s != null && open != null) ReturnDetail(s, open) else SideHint(R.string.fnb_dine_returns_hint) },
+        buttons = { if (s != null && open != null) ReturnButtons(s, open) },
+    ) { if (s != null) ReturnList(s) }
 }
 
 @Composable

@@ -48,8 +48,9 @@ import ai.neargo.pos.feature.orders.terminalCard
 import ai.neargo.pos.feature.orders.voidOnly
 import ai.neargo.pos.feature.printer.icon
 import ai.neargo.pos.fnb.ui.kit.ListCard
-import ai.neargo.pos.fnb.ui.kit.SidePage
 import ai.neargo.pos.fnb.ui.kit.SmallChip
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
+import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.fnb.ui.staff.LocalGate
 import ai.neargo.pos.starter.rememberController
 import androidx.activity.compose.BackHandler
@@ -94,7 +95,8 @@ private fun RefundForm(orderNo: String, nav: OrderNav) {
     if (ui.step == RefundStep.Result) return RefundDone(c::refreshProgress, ui, orderNo, nav)
     val o = ui.order
     val load: Load<*> = if (o != null) Load.Ready(o) else if (ui.error != null) Load.Failed(AppFailure(FailureKind.Unknown, "order")) else Load.Loading
-    SidePage(stringResource(PosR.string.rf_title) + (o?.let { " · #${it.short}" } ?: ""), back, load, { c.load() },
+    ListDetailPage(
+        PageHead(stringResource(PosR.string.rf_title) + (o?.let { " · #${it.short}" } ?: ""), back), load, { c.load() },
         side = { if (o != null) if (ui.step == RefundStep.Pick) RefundAmount(c, ui, o) else RefundConfirm(c, ui, o) },
         buttons = { if (o != null) RefundButtons(c, ui, o) },
     ) { if (o != null) RefundItems(c, ui, o) }

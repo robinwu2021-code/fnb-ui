@@ -21,6 +21,8 @@ import ai.neargo.pos.core.common.value
 import ai.neargo.pos.feature.printer.agent.where
 import ai.neargo.pos.fnb.ui.dine.regroup.GiftDetail
 import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
+import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
@@ -39,13 +41,26 @@ fun GiftLogScreen(first: LocalDate?, onBack: () -> Unit) {
     val c = rememberController { GiftLogController(repo, it, first) }
     if (rememberOnline()) ReloadOnResume { c.reload() }
     val load by c.load.collectAsState(); val day by c.day.collectAsState(); val cal by c.calendar.collectAsState(); val open by c.open.collectAsState(); val s = load.value
-    BooksPage(stringResource(DineR.string.dine_gift_log), onBack, load, { c.reload() }, BooksWords(DineR.string.dine_gift_offline, DineR.string.dine_gift_denied), day, cal?.today, c::day, side = {
-        if (s != null && s.items.isNotEmpty()) GiftTotals(s, repo::money)
-        val g = open; if (s != null && g != null) PosCard { PosText(g.heading(), TextRole.RowTitle); GiftDetail(g, s.calendar.zone, repo::money) }
-    }) {
-        if (s == null) return@BooksPage
-        if (s.items.isEmpty()) return@BooksPage EmptyState(stringResource(DineR.string.dine_gift_empty), icon = "heart")
+    val stop = booksStop(load, DineR.string.dine_gift_offline, DineR.string.dine_gift_denied)
+    ListDetailPage(
+        PageHead(stringResource(DineR.string.dine_gift_log), onBack), load, { c.reload() }, stop = stop,
+        side = { if (stop == null && s != null) GiftSide(s, open, repo::money) }, buttons = {},
+    ) {
+        BooksDay(day, cal?.today, c::day)
+        if (s == null) return@ListDetailPage
+        if (s.items.isEmpty()) return@ListDetailPage EmptyState(stringResource(DineR.string.dine_gift_empty), icon = "heart")
         ListCard(s.items) { g, divider -> GiftRow(g, s.calendar.zone, repo::money, divider) { c.open(g) } }
+    }
+}
+
+/** 右边：这一天的合计，点开了哪一笔就接着写那一笔 */
+@Composable
+private fun GiftSide(s: GiftDay, open: GiftRecord?, money: (Long, String) -> String) {
+    if (s.items.isNotEmpty()) GiftTotals(s, money)
+    if (open == null) return
+    PosCard {
+        PosText(open.heading(), TextRole.RowTitle)
+        GiftDetail(open, s.calendar.zone, money)
     }
 }
 

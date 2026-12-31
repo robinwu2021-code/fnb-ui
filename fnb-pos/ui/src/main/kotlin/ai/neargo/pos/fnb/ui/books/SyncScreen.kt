@@ -38,7 +38,8 @@ import ai.neargo.pos.feature.sale.SyncUi
 import ai.neargo.pos.feature.sale.WRITEBACK_ABANDON
 import ai.neargo.pos.feature.sale.writebackWord
 import ai.neargo.pos.fnb.ui.kit.ListCard
-import ai.neargo.pos.fnb.ui.kit.SidePage
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
+import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.staff.LocalGate
 import androidx.compose.foundation.layout.Arrangement
@@ -70,9 +71,10 @@ fun SyncScreen(onBack: () -> Unit) {
     val c = remember { SyncController(koin.getOrNull(), koin.getOrNull(), net, trigger, koin.getOrNull<SyncScopeFilter>() ?: SyncScopeFilter.All, koin.getOrNull(), scope, koin.getOrNull<TradeWritebackIssues>()) }
     val fix = remember { SyncConflictController(koin.getOrNull(), net, trigger, scope) }
     val ui by c.ui.collectAsState(); val cards by fix.cards.collectAsState(); var ask by remember { mutableStateOf<SyncAsk?>(null) }
-    SidePage(word(SaleR.string.sl_sync_title), onBack, if (ui.loaded) Load.Ready(ui) else Load.Loading, {}, side = { SyncFacts(ui) }, buttons = {
-        PosButton(word(SaleR.string.sl_sync_now), { notify(c.syncNow()) }, Modifier.fillMaxWidth(), enabled = ui.pending > 0, icon = "upload")
-    }) {
+    ListDetailPage(
+        PageHead(word(SaleR.string.sl_sync_title), onBack), if (ui.loaded) Load.Ready(ui) else Load.Loading,
+        side = { SyncFacts(ui) }, buttons = { SyncNow(ui.pending > 0) { notify(c.syncNow()) } },
+    ) {
         if (ui.engineMissing) PosNotice(word(SaleR.string.sl_sync_off), tone = Tone.Warn, icon = "shield")
         if (cards.isNotEmpty()) { GroupTitle(word(SaleR.string.sl_cf_title)); cards.forEach { ConflictRow(it, fix) { a -> ask = a } } }
         SyncFailures(ui, c) { ask = it }
@@ -83,6 +85,11 @@ fun SyncScreen(onBack: () -> Unit) {
     }
     ask?.let { SyncAskDialog(it) { ask = null } }
 }
+
+/** 右栏最下面那一颗：有没传上去的才能按 */
+@Composable
+private fun SyncNow(enabled: Boolean, onSync: () -> Unit) =
+    PosButton(word(SaleR.string.sl_sync_now), onSync, Modifier.fillMaxWidth(), enabled = enabled, icon = "upload")
 
 /** 同步的字在收款那一包里 */
 @Composable

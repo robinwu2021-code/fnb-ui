@@ -41,6 +41,7 @@ import ai.neargo.pos.fnb.ui.dine.dineWord
 import ai.neargo.pos.fnb.ui.dine.words
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
@@ -61,9 +62,9 @@ internal fun FoodOrdersPane(nav: OrderNav, toDine: ToDine) {
     ReloadOnResume { c.reload() }
     val load by c.load.collectAsState(); val ui by c.ui.collectAsState(); val o = load.value
     val open = o?.let { all -> (all.open + all.done).firstOrNull { it.no == nav.picked } }
-    OrderFrame(
-        nav, load, { c.reload() }, open?.let { x -> { FoodSide(x, nav, toDine) } }, R.string.fnb_dine_ord_pick,
-        head = { FoodHead(c, ui, o) },
+    ListDetailPage(
+        null, load, { c.reload() }, orderTabs(nav), bar = { FoodHead(c, ui, o) },
+        side = open?.let { x -> { FoodSide(x, nav, toDine) } }, empty = { OrderHint(R.string.fnb_dine_ord_pick) },
     ) { if (o != null) FoodList(c.shown(o, ui), ui, o, c) { nav.picked = it.no } }
 }
 

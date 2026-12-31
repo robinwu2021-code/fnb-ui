@@ -1,5 +1,6 @@
 package ai.neargo.pos.fnb.ui.dine.records
 
+import ai.neargo.pos.core.common.Load
 import ai.neargo.pos.core.ui.rememberOnline
 import ai.neargo.pos.core.ui.ReloadOnResume
 import ai.neargo.pos.core.designsystem.components.EmptyState
@@ -15,7 +16,6 @@ import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingTags
 import ai.neargo.pos.core.designsystem.theme.CardPadding
-import ai.neargo.pos.core.designsystem.wide.WideWorkbench
 import ai.neargo.pos.feature.dine.R as DineR
 import ai.neargo.pos.feature.dine.RecordOf
 import ai.neargo.pos.feature.dine.TableUsage
@@ -30,22 +30,20 @@ import ai.neargo.pos.core.common.value
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.kit.DayNav
 import ai.neargo.pos.fnb.ui.kit.ListCard
-import ai.neargo.pos.fnb.ui.kit.LoadPane
 import ai.neargo.pos.fnb.ui.kit.MoreButton
-import ai.neargo.pos.fnb.ui.kit.PageColumn
-import ai.neargo.pos.fnb.ui.kit.PaneColumn
 import ai.neargo.pos.fnb.ui.kit.SideHint
 import ai.neargo.pos.fnb.ui.kit.SidePane
 import ai.neargo.pos.fnb.ui.kit.dayLabel
 import ai.neargo.pos.fnb.ui.kit.denied
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
+import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.starter.rememberController
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import java.time.Instant
 import java.time.LocalDate
@@ -61,15 +59,22 @@ internal fun UsageScreen(only: String?, onBack: () -> Unit, onLog: (RecordKey) -
     if (online) ReloadOnResume(only) { c.reload() }
     val load by c.load.collectAsState(); val ui by c.ui.collectAsState(); val busy by c.busy.collectAsState()
     val s = load.value; val open = ui.open
-    val side = @Composable { if (open != null && s != null) SidePane({ }) { UsageDetail(open, s.calendar.zone, onLog) } else SideHint(R.string.fnb_dine_usage_hint, "clock") }
-    WideWorkbench(side = side, summary = { if (open != null) side() }) {
-        PageColumn(if (only != null) stringResource(DineR.string.dine_usage_title_table, only) else stringResource(DineR.string.dine_usage_title), onBack) {
-            if (!online) return@PageColumn EmptyState(stringResource(DineR.string.dine_usage_offline), icon = "wifix")
-            if (load.denied()) return@PageColumn PosNotice(stringResource(DineR.string.dine_usage_denied), icon = "lock")
-            if (only == null) UsageFilter(c, ui)
-            LoadPane(load, { c.reload() }) { if (s != null) PaneColumn(Modifier.fillMaxSize()) { UsageList(c, s, ui, only, busy) } }
-        }
-    }
+    val hint = @Composable { SideHint(R.string.fnb_dine_usage_hint, "clock") }
+    val side = @Composable { if (open != null && s != null) SidePane({ }) { UsageDetail(open, s.calendar.zone, onLog) } else hint() }
+    val all = stringResource(DineR.string.dine_usage_title)
+    val title = if (only != null) stringResource(DineR.string.dine_usage_title_table, only) else all
+    ListDetailPage(
+        PageHead(title, onBack), load, { c.reload() }, bar = { if (only == null) UsageFilter(c, ui) }, stop = usageStop(online, load),
+        side = side.takeIf { open != null }, empty = hint,
+    ) { if (s != null) UsageList(c, s, ui, only, busy) }
+}
+
+/** 没网、不能看的时候整页只写这一句；看得了回 null */
+@Composable
+private fun usageStop(online: Boolean, load: Load<*>): (@Composable ColumnScope.() -> Unit)? = when {
+    !online -> ({ EmptyState(stringResource(DineR.string.dine_usage_offline), icon = "wifix") })
+    load.denied() -> ({ PosNotice(stringResource(DineR.string.dine_usage_denied), icon = "lock") })
+    else -> null
 }
 
 @Composable

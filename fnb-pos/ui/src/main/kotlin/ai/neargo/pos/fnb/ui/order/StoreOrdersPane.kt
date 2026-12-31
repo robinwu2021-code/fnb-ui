@@ -3,6 +3,7 @@ package ai.neargo.pos.fnb.ui.order
 import ai.neargo.pos.core.ui.rememberOnline
 import ai.neargo.pos.core.ui.ReloadOnResume
 import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
 import androidx.compose.runtime.key
 import ai.neargo.pos.core.access.CommonActions
 import ai.neargo.pos.core.access.allows
@@ -55,15 +56,24 @@ internal fun StoreOrdersPane(nav: OrderNav) {
     ReloadOnResume { c.load() }
     LaunchedEffect(nav.quick) { c.quick(nav.quick) }
     val ui by c.ui.collectAsState(); val picked = nav.picked
-    OrderFrame(
-        nav, ui.load.asLoad(), { c.load() }, picked?.let { no -> { key(no) { StoreOrderSide(no, nav) { c.load() } } } }, R.string.fnb_dine_ord_pick,
-        head = {
-            SegmentedControl(listOf(stringResource(PosR.string.olist_tab_store), stringResource(PosR.string.olist_tab_quick)), if (nav.quick) 1 else 0, { nav.quick(it == 1) })
-            PosTextField(ui.filter.text, c::text, Modifier.fillMaxWidth(), hint = stringResource(PosR.string.olist_search_hint), leadingIcon = "search")
-            if (pay) { val chips = ui.chips().filter { it.first != PayEntryGroup.Card }
-                PosChipRow(chips.map { (g, _) -> stringResource(g?.res ?: PosR.string.word_all) }, chips.indexOfFirst { it.first == ui.entry }.coerceAtLeast(0), { c.entry(chips[it].first) }) }
-        },
+    ListDetailPage(
+        null, ui.load.asLoad(), { c.load() }, orderTabs(nav), bar = { StoreOrderBar(nav, ui, c, pay) },
+        side = picked?.let { no -> { key(no) { StoreOrderSide(no, nav) { c.load() } } } },
+        empty = { OrderHint(R.string.fnb_dine_ord_pick) },
     ) { StoreOrderList(ui, c, picked) { nav.picked = it } }
+}
+
+/** 收款单还是快捷支付、搜寻、按付款方式筛 */
+@Composable
+private fun StoreOrderBar(nav: OrderNav, ui: OrdersUi, c: OrdersController, pay: Boolean) {
+    val kinds = listOf(stringResource(PosR.string.olist_tab_store), stringResource(PosR.string.olist_tab_quick))
+    SegmentedControl(kinds, if (nav.quick) 1 else 0, { nav.quick(it == 1) })
+    val find = stringResource(PosR.string.olist_search_hint)
+    PosTextField(ui.filter.text, c::text, Modifier.fillMaxWidth(), hint = find, leadingIcon = "search")
+    if (!pay) return
+    val chips = ui.chips().filter { it.first != PayEntryGroup.Card }
+    val words = chips.map { (g, _) -> stringResource(g?.res ?: PosR.string.word_all) }
+    PosChipRow(words, chips.indexOfFirst { it.first == ui.entry }.coerceAtLeast(0), { c.entry(chips[it].first) })
 }
 
 private fun OrdersLoad.asLoad(): Load<List<Order>> = when (this) {

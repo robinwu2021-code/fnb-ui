@@ -1,28 +1,19 @@
 package ai.neargo.pos.fnb.ui.order
 
-import ai.neargo.pos.fnb.ui.kit.LoadPane
-import ai.neargo.pos.fnb.ui.kit.PaneColumn
 import ai.neargo.pos.fnb.ui.kit.SideHint
+import ai.neargo.pos.fnb.ui.kit.page.PageTabs
+import androidx.annotation.StringRes
 import androidx.compose.runtime.key
 import ai.neargo.pos.core.access.WorkActions
 import ai.neargo.pos.core.access.offers
-import ai.neargo.pos.core.designsystem.components.SegmentedControl
-import ai.neargo.pos.core.designsystem.theme.PosDims
-import ai.neargo.pos.core.designsystem.wide.WideWorkbench
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.rememberAccess
 import ai.neargo.pos.core.ui.word
 import ai.neargo.pos.feature.dine.DineRepository
-import ai.neargo.pos.core.common.Load
 import ai.neargo.pos.fnb.ui.R
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.flow.first
 import org.koin.compose.koinInject
@@ -70,15 +61,13 @@ private fun OrderPage.word() = stringResource(when (this) {
     OrderPage.Unpaid -> R.string.fnb_dine_ord_unpaid
 })
 
-/** 上面一排切换，左边清单，右边点开的那一张；[head] 是搜寻和筛选，不跟着清单捲 */
+/** 订单几页最上面那一排切换 */
 @Composable
-internal fun OrderFrame(nav: OrderNav, load: Load<*>, retry: () -> Unit, side: (@Composable () -> Unit)?, hint: Int, head: @Composable ColumnScope.() -> Unit = {}, list: @Composable ColumnScope.() -> Unit) {
+internal fun orderTabs(nav: OrderNav): PageTabs {
     val pages = orderPages()
-    WideWorkbench(side = { if (side != null) side() else SideHint(hint, "receipt") }, summary = { side?.invoke() }) {
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(PosDims.gap)) {
-            SegmentedControl(pages.map { it.word() }, pages.indexOf(nav.page).coerceAtLeast(0), { nav.go(pages[it]) })
-            head()
-            LoadPane(load, retry) { PaneColumn(Modifier.fillMaxSize(), list) }
-        }
-    }
+    return PageTabs(pages.map { it.word() }, pages.indexOf(nav.page).coerceAtLeast(0)) { nav.go(pages[it]) }
 }
+
+/** 右栏还没点开订单时的一句话 */
+@Composable
+internal fun OrderHint(@StringRes text: Int) = SideHint(text, "receipt")

@@ -45,6 +45,7 @@ import ai.neargo.pos.fnb.ui.dine.canReview
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.MoreButton
 import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
@@ -69,12 +70,16 @@ internal fun ExceptionsPane(nav: OrderNav, toDine: ToDine) {
     ReloadOnResume { c.reload() }
     val load by c.load.collectAsState(); val ui by c.ui.collectAsState(); val busy by c.busy.collectAsState(); val paging by c.paging.collectAsState(); val waiting by c.open.collectAsState()
     val s = load.value; val e = ui.sheet
-    OrderFrame(nav, load, { c.reload() }, e?.let { x -> { ExceptionSide(c, x, busy, can, toDine) } }, R.string.fnb_dine_ord_exc_pick, head = {
-        SegmentedControl(listOf(stringResource(R.string.fnb_dine_ord_todo) + (waiting?.let { " $it" } ?: ""), stringResource(R.string.fnb_dine_ord_handled)), ui.tab, c::tab)
-    }) {
-        if (s == null) return@OrderFrame
+    val todo = stringResource(R.string.fnb_dine_ord_todo) + (waiting?.let { " $it" } ?: "")
+    ListDetailPage(
+        null, load, { c.reload() }, orderTabs(nav),
+        bar = { SegmentedControl(listOf(todo, stringResource(R.string.fnb_dine_ord_handled)), ui.tab, c::tab) },
+        side = e?.let { x -> { ExceptionSide(c, x, busy, can, toDine) } }, empty = { OrderHint(R.string.fnb_dine_ord_exc_pick) },
+    ) {
+        if (s == null) return@ListDetailPage
         if (!can && ui.tab == 0) PosNotice(stringResource(DineR.string.dine_exc_view_only), icon = "lock")
-        if (s.items.isEmpty()) return@OrderFrame EmptyState(stringResource(if (ui.tab == 0) R.string.fnb_dine_ord_exc_none else R.string.fnb_dine_ord_exc_none_done), icon = "check")
+        val none = if (ui.tab == 0) R.string.fnb_dine_ord_exc_none else R.string.fnb_dine_ord_exc_none_done
+        if (s.items.isEmpty()) return@ListDetailPage EmptyState(stringResource(none), icon = "check")
         ListCard(s.items) { x, divider ->
             PosListItem(x.title, subtitle = listOf(x.at, x.dishes()).filter { it.isNotBlank() }.joinToString(" · "), divider = divider, leading = { IconAvatar(x.kind.icon) }, onClick = { c.open(x) },
                 trailing = { TrailingTags(listOf(if (x.handled) TagSpec(x.result ?: stringResource(R.string.fnb_dine_ord_handled), Tone.Neutral) else TagSpec(x.kind.word(), Tone.Warn))) })

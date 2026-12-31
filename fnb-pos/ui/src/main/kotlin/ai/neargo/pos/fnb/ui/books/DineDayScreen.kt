@@ -31,7 +31,8 @@ import ai.neargo.pos.feature.dine.R as DineR
 import ai.neargo.pos.core.common.value
 import ai.neargo.pos.feature.orders.due
 import ai.neargo.pos.feature.shift.net
-import ai.neargo.pos.fnb.ui.kit.SidePage
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
+import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.kit.rememberSay
 import ai.neargo.pos.starter.rememberController
@@ -66,7 +67,10 @@ fun DineDayScreen(going: DayGoing, onBack: () -> Unit, ago: Int = 1) {
     val s = if (p == null || r == null) null else DayScene(c, ui, p, r, { repo.money(it, r.currency) }, busy, allowed, repo.caps) { g, i ->
         if (g == DayGo.Recheck) c.reload() else scope.launch { going.go(g, i, if (g == DayGo.Table) repo.tableOf(i) else null) }
     }
-    SidePage(stringResource(DineR.string.dine_day_title), onBack, load, { c.reload() }, side = { if (s != null) DayFacts(s) }, buttons = { if (s != null) DayButtons(s) }) {
+    ListDetailPage(
+        PageHead(stringResource(DineR.string.dine_day_title), onBack), load, { c.reload() },
+        side = { if (s != null) DayFacts(s) }, buttons = { if (s != null) DayButtons(s) },
+    ) {
         DayHead(c, ui, p, r)
         if (s != null) DayWork(s)
     }

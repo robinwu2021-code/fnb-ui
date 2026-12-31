@@ -48,6 +48,7 @@ import ai.neargo.pos.feature.printer.icon
 import ai.neargo.pos.feature.printer.tone
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -74,11 +75,21 @@ internal fun RefundListPane(nav: OrderNav) {
     val load: Load<*> = if (list != null) Load.Ready(list) else if (f != null) Load.Failed(f) else Load.Loading
     var dates by remember { mutableStateOf(false) }
     val picked = nav.picked?.split("|")
-    OrderFrame(nav, load, { c.load() }, picked?.let { p -> { key(nav.picked) { RefundSide(p[0], p.getOrNull(1)?.takeIf { it.isNotEmpty() }, nav) } } }, R.string.fnb_dine_ord_pick, head = {
-        PosChipRow(RefundFilter.entries.map { stringResource(it.res) }, ui.filter.ordinal, { c.filter(RefundFilter.entries[it]) })
-        GroupTitle(stringResource(if (ui.byRefundDay) PosR.string.rf_list_range_refund else PosR.string.rf_list_range, ui.from.short(), ui.to.short()), actionText = stringResource(PosR.string.rf_list_change), onAction = { dates = true })
-    }) { RefundRows(c, ui) { t -> nav.open(t) } }
+    ListDetailPage(
+        null, load, { c.load() }, orderTabs(nav), bar = { RefundBar(c, ui) { dates = true } },
+        side = picked?.let { p -> { key(nav.picked) { RefundSide(p[0], p.getOrNull(1)?.takeIf { it.isNotEmpty() }, nav) } } },
+        empty = { OrderHint(R.string.fnb_dine_ord_pick) },
+    ) { RefundRows(c, ui) { t -> nav.open(t) } }
     if (dates) RefundDates(ui, c) { dates = false }
+}
+
+/** 看哪一种、哪一段日期 */
+@Composable
+private fun RefundBar(c: RefundsController, ui: RefundsUi, onDates: () -> Unit) {
+    PosChipRow(RefundFilter.entries.map { stringResource(it.res) }, ui.filter.ordinal, { c.filter(RefundFilter.entries[it]) })
+    val range = if (ui.byRefundDay) PosR.string.rf_list_range_refund else PosR.string.rf_list_range
+    val change = stringResource(PosR.string.rf_list_change)
+    GroupTitle(stringResource(range, ui.from.short(), ui.to.short()), actionText = change, onAction = onDates)
 }
 
 private fun LocalDate.short() = toString().drop(5)
