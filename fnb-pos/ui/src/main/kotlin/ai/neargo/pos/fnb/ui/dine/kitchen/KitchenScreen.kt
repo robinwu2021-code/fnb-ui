@@ -1,17 +1,14 @@
 package ai.neargo.pos.fnb.ui.dine.kitchen
 
 import ai.neargo.pos.core.ui.ReloadOnResume
-import ai.neargo.pos.core.designsystem.theme.Pos
 import ai.neargo.pos.fnb.ui.dine.MissingNotice
 import ai.neargo.pos.fnb.ui.dine.canReview
-import ai.neargo.pos.fnb.ui.kit.LoadPane
+import ai.neargo.pos.fnb.ui.kit.page.BoardGrid
+import ai.neargo.pos.fnb.ui.kit.page.BoardPage
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
-import androidx.compose.foundation.background
 import ai.neargo.pos.core.access.allows
 import ai.neargo.pos.core.catalog.CatalogActions
-import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.designsystem.components.SegmentedControl
-import ai.neargo.pos.core.designsystem.theme.PosDims
 import ai.neargo.pos.core.ui.rememberAccess
 import ai.neargo.pos.feature.dine.DineActions
 import ai.neargo.pos.feature.dine.DineBoard
@@ -35,20 +32,10 @@ import ai.neargo.pos.core.common.value
 import ai.neargo.pos.feature.dine.tableId
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.starter.rememberController
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
-import androidx.compose.foundation.lazy.staggeredgrid.items
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -104,18 +91,17 @@ private fun KitchenPane(top: @Composable () -> Unit) {
     val marks = alert?.marks(ui.station).orEmpty(); val grid = rememberLazyStaggeredGridState()
     KitchenSeen(alerts, ui, list, marks, grid)
     val s = board?.let { KitchenScene(c, it, ui, busy, marks, it.caps.returnReview && canReview(), canRemake(), rememberAck(alerts, ui.station)) }
-    Column(Modifier.fillMaxSize().background(Pos.colors.bg).padding(PosDims.gap), verticalArrangement = Arrangement.spacedBy(PosDims.gap)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PosDims.gap), verticalAlignment = Alignment.CenterVertically) {
+    BoardPage(
+        if (load.value != null && board == null) Load.Loading else load, { c.reload() },
+        bar = {
             top()
-            if (board != null && board.stations.isNotEmpty()) Stations(c, alerts, board, ui, Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
+            if (board != null && board.stations.isNotEmpty()) Stations(c, alerts, board, ui, Modifier.weight(1f))
+            else Spacer(Modifier.weight(1f))
             SoundButton(alerts)
-        }
-        SoundNotice(alerts)
-        Box(Modifier.weight(1f)) {
-            LoadPane(if (load.value != null && board == null) Load.Loading else load, { c.reload() }) { if (s != null) KitchenGrid(s, list, grid) }
-            NewStrip(list, marks, grid, Modifier.align(Alignment.BottomCenter))
-        }
-    }
+        },
+        notice = { SoundNotice(alerts) },
+        over = { NewStrip(list, marks, grid, Modifier.align(Alignment.BottomCenter)) },
+    ) { if (s != null) KitchenGrid(s, list, grid) }
     if (s != null) KitchenSheets(s)
 }
 
@@ -187,9 +173,6 @@ private fun Stations(c: KitchenController, alerts: KitchenAlerts, b: DineBoard, 
 private fun KitchenGrid(s: KitchenScene, list: List<KitchenTicket>, grid: LazyStaggeredGridState) {
     val broken = s.b.missing.any { it == DinePart.Stations || it == DinePart.Menu }
     if (broken) return Column { MissingNotice(s.b, DinePart.Stations); MissingNotice(s.b, DinePart.Menu) }
-    if (list.isEmpty()) return EmptyState(stringResource(R.string.fnb_dine_kds_none), icon = "list")
-    LazyVerticalStaggeredGrid(
-        StaggeredGridCells.Adaptive(250.dp), Modifier.fillMaxSize(), grid, contentPadding = PaddingValues(bottom = 72.dp),
-        horizontalArrangement = Arrangement.spacedBy(PosDims.gap), verticalItemSpacing = PosDims.gap,
-    ) { items(list, key = { it.key }) { KitchenCard(s, it) } }
+    val none = stringResource(R.string.fnb_dine_kds_none)
+    BoardGrid(list, { it.key }, 250.dp, none, "list", grid, bottomSpace = 72.dp) { KitchenCard(s, it) }
 }
