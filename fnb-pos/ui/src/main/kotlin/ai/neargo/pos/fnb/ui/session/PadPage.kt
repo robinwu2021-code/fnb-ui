@@ -1,6 +1,6 @@
 package ai.neargo.pos.fnb.ui.session
 
-/** 进店前后现在该在哪一页。进店之后的页面从第 2 批起挂在 [Home] 下面 */
+/** 进店前后现在该在哪一页。进店之后的页面挂在 [Home] 下面 */
 sealed interface PadPage {
     /** 正在读本机的登入与门店 */
     data object Starting : PadPage

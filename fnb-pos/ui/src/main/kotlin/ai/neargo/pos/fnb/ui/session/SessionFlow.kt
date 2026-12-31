@@ -6,6 +6,7 @@ import ai.neargo.pos.core.auth.PermissionSource
 import ai.neargo.pos.core.auth.SessionContextSource
 import ai.neargo.pos.core.auth.SessionNavigator
 import ai.neargo.pos.core.common.NetworkStatus
+import ai.neargo.pos.core.common.appCatching
 import ai.neargo.pos.core.network.StoreScope
 import ai.neargo.pos.feature.auth.StaffRosterBinding
 import ai.neargo.pos.feature.auth.account.AccountSession
@@ -79,7 +80,7 @@ class SessionFlow(
         if (!state.compareAndSet(from, PadPage.Home)) return@go staff.signOut()
         store.title.chose(chosen.storeNo, chosen.shortName)
         // 绑定不挡进店：没绑成只是员工编号登入和离线 PIN 用不了，下次进店再绑
-        scope.launch { runCatching { store.binding.ensureBound(chosen.storeNo) } }
+        scope.launch { appCatching { store.binding.ensureBound(chosen.storeNo) } }
     }
 
     fun switchWay(): SwitchWay = SwitchWay.of(who.network.online.value, who.perms.current.value?.pinEnabled == true)

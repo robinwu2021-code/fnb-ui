@@ -29,15 +29,19 @@ class CarriedRefunds(
     override suspend fun read(): String? { carry(); return store.read() }
 
     private suspend fun carry() {
-        val rows = old()?.let { runCatching { Json.parseToJsonElement(it).jsonArray }.getOrNull() }.orEmpty()
+        val rows = old()?.let { readable { Json.parseToJsonElement(it).jsonArray } }.orEmpty()
         val to = PendingRefunds(store); var left: List<JsonElement> = rows
         rows.forEach { row ->
-            val p = runCatching { row.refund() }.getOrNull() ?: return@forEach
+            val p = readable { row.refund() } ?: return@forEach
             to.add(p)
             left = left - row
             keep(JsonArray(left).toString())
         }
     }
+
+    /** 旧资料看不懂就当没有：不是这个格式、缺栏位、数字读不出来。里面不挂起，接不到取消 */
+    private inline fun <T> readable(read: () -> T): T? = try { read() } catch (e: IllegalArgumentException) { null }
+        catch (e: NullPointerException) { null } catch (e: IndexOutOfBoundsException) { null }
 
     /** 旧的格式：how 有值＝单独退一笔收款，不走门店订单 */
     private fun JsonElement.refund(): PendingRefund {

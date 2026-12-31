@@ -42,6 +42,7 @@ import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
 import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.staff.LocalGate
+import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,7 +52,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,10 +66,13 @@ internal class SyncAsk(val title: String, val body: String, val ok: String, val 
 /** 離線與待同步：左边是没传上去的，右边是笔数和「立即同步」；冲突也在左边直接处理 */
 @Composable
 fun SyncScreen(onBack: () -> Unit) {
-    val koin = getKoin(); val net = koinInject<NetworkStatus>(); val notify = rememberNotify(); val scope = rememberCoroutineScope()
+    val koin = getKoin(); val net = koinInject<NetworkStatus>(); val notify = rememberNotify()
     val trigger = remember { koin.getOrNull<SyncTrigger>() ?: SyncTrigger.None }
-    val c = remember { SyncController(koin.getOrNull(), koin.getOrNull(), net, trigger, koin.getOrNull<SyncScopeFilter>() ?: SyncScopeFilter.All, koin.getOrNull(), scope, koin.getOrNull<TradeWritebackIssues>()) }
-    val fix = remember { SyncConflictController(koin.getOrNull(), net, trigger, scope) }
+    val c = rememberController {
+        val only = getOrNull<SyncScopeFilter>() ?: SyncScopeFilter.All
+        SyncController(getOrNull(), getOrNull(), net, trigger, only, getOrNull(), it, getOrNull<TradeWritebackIssues>())
+    }
+    val fix = rememberController { SyncConflictController(getOrNull(), net, trigger, it) }
     val ui by c.ui.collectAsState(); val cards by fix.cards.collectAsState(); var ask by remember { mutableStateOf<SyncAsk?>(null) }
     ListDetailPage(
         PageHead(word(SaleR.string.sl_sync_title), onBack), if (ui.loaded) Load.Ready(ui) else Load.Loading,

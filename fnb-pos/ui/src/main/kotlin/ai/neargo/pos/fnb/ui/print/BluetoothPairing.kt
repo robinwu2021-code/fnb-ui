@@ -22,6 +22,7 @@ import ai.neargo.pos.fnb.ui.kit.ButtonPair
 import ai.neargo.pos.starter.rememberController
 import android.bluetooth.BluetoothAdapter
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -86,9 +87,13 @@ private fun NoPermission(bt: BtPairController, real: Boolean) {
     val context = LocalContext.current
     PosNotice(stringResource(PosR.string.prw_e_perm), icon = "shield")
     PosButton(stringResource(PosR.string.prt_allow), bt::requestPermission, Modifier.fillMaxWidth())
-    if (real) PosButton(stringResource(PosR.string.prt_bt_system), {
-        runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) }
-    }, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary)
+    if (real) PosButton(stringResource(PosR.string.prt_bt_system), { context.openAppSettings() }, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary)
+}
+
+/** 系统设定里这个应用的那一页；这台机器没有那一页就不动 */
+private fun Context.openAppSettings() {
+    val page = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+    try { startActivity(page) } catch (e: ActivityNotFoundException) { /* 没有这一页 */ }
 }
 
 @Composable

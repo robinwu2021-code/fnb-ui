@@ -1,12 +1,12 @@
 package ai.neargo.pos.fnb.ui.shift
 
 import ai.neargo.pos.core.auth.SessionCleanup
+import ai.neargo.pos.core.common.appScope
 import ai.neargo.pos.core.storage.SettingsRepository
 import ai.neargo.pos.core.network.StoreScope
 import ai.neargo.pos.feature.shift.Shift
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,7 +46,10 @@ class ShiftClosing(private val read: suspend (String) -> String?, private val wr
     fun release() { turn = null; state.value = false }
 
     /** 上次开始交、还没让这个人看到结果的那一班 */
-    suspend fun open(staffId: String): Shift? = key(staffId)?.let { read(it) }?.ifEmpty { null }?.let { runCatching { JSON.decodeFromString(Shift.serializer(), it) }.getOrNull() }
+    suspend fun open(staffId: String): Shift? = key(staffId)?.let { read(it) }?.ifEmpty { null }?.let(::decode)
+
+    /** 记的那一笔读不出来就当没有（解码的错都是 IllegalArgumentException） */
+    private fun decode(saved: String): Shift? = try { JSON.decodeFromString(Shift.serializer(), saved) } catch (e: IllegalArgumentException) { null }
 
     /** 结果看到了 */
     suspend fun seen(staffId: String) { key(staffId)?.let { if (!read(it).isNullOrEmpty()) write(it, "") } }
@@ -59,7 +62,7 @@ class ShiftClosing(private val read: suspend (String) -> String?, private val wr
 val shiftClosingModule = module {
     single {
         val settings = get<SettingsRepository>(); val stores = get<StoreScope>()
-        ShiftClosing({ settings.getString(it) }, { k, v -> settings.putString(k, v) }, { stores.storeNo }, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+        ShiftClosing({ settings.getString(it) }, { k, v -> settings.putString(k, v) }, { stores.storeNo }, appScope("pad-shift-closing", Dispatchers.Main.immediate))
     }
     single<SessionCleanup>(named("pad.shift")) { val closing = get<ShiftClosing>(); SessionCleanup { closing.release() } }
 }

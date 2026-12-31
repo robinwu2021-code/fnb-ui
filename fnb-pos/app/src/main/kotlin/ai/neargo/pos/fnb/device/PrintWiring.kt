@@ -1,5 +1,6 @@
 package ai.neargo.pos.fnb.device
 
+import ai.neargo.pos.core.common.appScope
 import ai.neargo.pos.core.hardware.BatteryInfo
 import ai.neargo.pos.core.hardware.DeviceStats
 import ai.neargo.pos.feature.printer.agent.PrintServiceLook
@@ -11,9 +12,6 @@ import android.os.BatteryManager
 import android.os.StatFs
 import android.util.Log
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.koin.core.Koin
 import org.koin.dsl.module
@@ -27,7 +25,7 @@ val printWiring = module {
 
 /** 小票抬头跟着现在这间店 */
 internal fun followStoreName(koin: Koin) {
-    CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+    appScope("pad-receipt-header").launch {
         try { koin.get<ReceiptHeader>().follow() } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w("print", "receipt header not set: ${e.javaClass.simpleName}") }
     }
 }

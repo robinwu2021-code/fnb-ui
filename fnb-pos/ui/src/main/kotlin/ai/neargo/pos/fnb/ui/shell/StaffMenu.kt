@@ -81,7 +81,7 @@ internal fun rememberUnlessPaying(go: (HomePage) -> Unit): (() -> Unit) -> Unit 
     return { then -> if (desk.holding) { notify(paying); go(HomePage.Sale) } else if (shift.busy.value) { notify(closing); go(HomePage.Shift) } else then() }
 }
 
-/** 班次能力包现在只有示范模式装了（05 清单 A2），没装就没有入口 */
+/** 班次能力包没装就没有入口 */
 @Composable
 private fun rememberShiftInstalled(): Boolean { val koin = getKoin(); return remember(koin) { koin.getOrNull<ShiftLedger>() != null } }
 

@@ -1,10 +1,5 @@
 # 规则	位置	数量。由 tools/check.py --write 生成，不要手改
-工-03 runCatching	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/order/CarriedRefunds.kt	2
-工-03 runCatching	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/print/BluetoothPairing.kt	1
-工-03 runCatching	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/session/SessionFlow.kt	1
-工-03 runCatching	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/shift/ShiftClosing.kt	1
 工-10 自建 Json 或 OkHttp	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/shift/ShiftClosing.kt	1
-组-08 页面自建控制器	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/books/SyncScreen.kt	2
 组-09 页面没有控制器	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/setup/PolicyPane.kt	1
 组-09 页面没有控制器	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/order/RefundDone.kt	1
 组-09 页面没有控制器	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/order/StoreOrderSide.kt	2
@@ -13,8 +8,3 @@
 组-09 页面没有控制器	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/staff/StaffSwitchScreen.kt	1
 结-05 控制器和页面同文件	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/order/RefundResume.kt	1
 结-11 直接取全局容器	app/src/main/kotlin/ai/neargo/pos/fnb/MainActivity.kt	2
-结-12 自建长期协程范围	app/src/main/kotlin/ai/neargo/pos/fnb/device/PrintWiring.kt	1
-结-12 自建长期协程范围	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/DineModule.kt	1
-结-12 自建长期协程范围	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/sale/SaleModule.kt	1
-结-12 自建长期协程范围	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/session/SessionModule.kt	1
-结-12 自建长期协程范围	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/shift/ShiftClosing.kt	1

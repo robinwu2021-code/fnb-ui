@@ -40,6 +40,7 @@ host-missed 1008-1055
 host-reprint 206-253
 host-status 248-290  假打印机的随机端口
 ord-refunds 311-352
+plan-open 156-199  「更多工作」的数量有时还没读完
 plan-open 640-685
 plan-table 156-199
 plan-table 263-306
@@ -52,8 +53,10 @@ print-queue-failed 637-684
 print-queue-unknown 347-394
 real-day 175-223
 real-day 369-415
+real-day 1314-1431  提示条里交班报表为什么没印：那一刻印表机的状态不一定
 real-report 288-335
 real-report 1204-1331  「日結」按钮有时还没出来
+real-report 1320-1431  提示条里交班报表为什么没印：那一刻印表机的状态不一定
 return-list-old 407-454
 return-list-tag 407-454
 return-unsure 407-454
@@ -78,10 +81,12 @@ sale-recorded-strip 140-183
 sale-scan-paid 760-805
 shift-after-login 291-333
 shift-hold-done 291-333
+shift-hold-done 1314-1431  提示条里交班报表为什么没印：那一刻印表机的状态不一定
 shift-lost 1353-1459  提示条有时已经消失
 shift-offline *  离线提示有时还没出来，出来后右栏整个往下挪
 shift-recovered 291-333
 shift-recovered 1353-1459  提示条有时已经消失
 shift-report 288-335
 shift-report-800 288-335
+shift-report-800 2342-2391  提示条里交班报表送到哪一台：那一刻印表机的清单不一定
 shift-report-print 288-335
