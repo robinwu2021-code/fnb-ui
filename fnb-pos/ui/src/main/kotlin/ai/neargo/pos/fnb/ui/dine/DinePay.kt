@@ -17,8 +17,8 @@ internal fun interface DinePay { fun collect(c: DineCharge) }
 @Composable
 internal fun rememberDinePay(toPay: () -> Unit): DinePay {
     val till = koinInject<DineTill>(); val staff = koinInject<StaffSession>(); val notify = rememberNotify()
-    val noPrinter = stringResource(R.string.fnb_sale_printer_down)
-    return DinePay { c -> staff.current.value?.let { till.collect(c, it, notify, { notify(noPrinter) }, toPay) } }
+    val noPrinter = stringResource(R.string.fnb_sale_printer_down); val held = stringResource(R.string.fnb_sale_hold)
+    return DinePay { c -> staff.current.value?.let { till.collect(c, it, notify, { notify(noPrinter) }, { notify(held) }, toPay) } }
 }
 
 /** 收到钱写回餐饮的结果，在哪一页都要看得到 */

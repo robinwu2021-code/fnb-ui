@@ -8,6 +8,7 @@ import ai.neargo.pos.feature.sale.CartStore
 import ai.neargo.pos.feature.sale.OrderLog
 import ai.neargo.pos.fnb.ui.sale.Bill
 import ai.neargo.pos.fnb.ui.sale.CheckoutDesk
+import ai.neargo.pos.fnb.ui.sale.waitsFor
 import ai.neargo.pos.glue.dinePaid
 import ai.neargo.pos.glue.dropDineCharge
 import kotlinx.coroutines.CoroutineScope
@@ -30,9 +31,11 @@ class DineTill(private val desk: CheckoutDesk, private val checkout: DineCheckou
         scope.launch { checkout.dropped.collect { no -> desk.dropped(no); if (!desk.holding) dropDineCharge(cart, no) } }
     }
 
-    /** 去收 [c]：在线先请后端结帐，好了才进收款台。[blocked] 印表机不可用；[onReady] 可以翻到收款页了 */
-    fun collect(c: DineCharge, staff: StaffMember, notify: (String) -> Unit, blocked: () -> Unit, onReady: () -> Unit) {
+    /** 去收 [c]：在线先请后端结帐，好了才进收款台。[blocked] 印表机不可用；[held] 收款台还在等别的一笔；[onReady] 可以翻到收款页了 */
+    fun collect(c: DineCharge, staff: StaffMember, notify: (String) -> Unit, blocked: () -> Unit, held: () -> Unit, onReady: () -> Unit) {
         desk.enter(staff.id, staff.name)
+        // 收款台还在等一笔：就是这一笔就翻回去看结果，不是就先说，不然按了没有反应
+        if (desk.holding) return if (desk.ui.value.step.waitsFor(c)) onReady() else held()
         val from = store()
         scope.launch {
             // 备好时已经换店了就不接：那张帐还在原来那家店，换回去再收

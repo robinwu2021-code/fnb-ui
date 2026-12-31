@@ -38,6 +38,7 @@ import ai.neargo.pos.fnb.ui.dine.guarded
 import ai.neargo.pos.fnb.ui.dine.menu.PrepaidMenu
 import ai.neargo.pos.fnb.ui.dine.takeout.PrepaidPane
 import ai.neargo.pos.fnb.ui.dine.takeout.TakeoutPane
+import ai.neargo.pos.fnb.ui.dine.noTableWord
 import ai.neargo.pos.fnb.ui.kit.biz.word
 import ai.neargo.pos.fnb.ui.kit.LoadPane
 import ai.neargo.pos.fnb.ui.kit.LockNotice
@@ -123,7 +124,7 @@ private fun TablesPane(nav: DineNav, c: TablesController, b: DineBoard, prepaid:
     }
     StateFilters(c, b, ui, prepaid.shown || b.prepaid.isNotEmpty())
     val shown = c.shown(b, ui)
-    if (shown.isEmpty()) return EmptyState(stringResource(R.string.fnb_dine_no_table), icon = "grid")
+    if (shown.isEmpty()) return EmptyState(stringResource(noTableWord(b.tables.size)), icon = "grid")
     val checkout = koinInject<DineCheckout>(); val offline by checkout.offline.collectAsState()
     val reopened by koinInject<DineReopened>().tables.collectAsState()
     LazyVerticalGrid(GridCells.Adaptive(136.dp), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 8.dp)) {

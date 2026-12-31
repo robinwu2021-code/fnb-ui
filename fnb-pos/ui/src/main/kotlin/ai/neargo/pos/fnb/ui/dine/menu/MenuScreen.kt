@@ -24,6 +24,7 @@ import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.DineNav
 import ai.neargo.pos.fnb.ui.dine.canCollect
 import ai.neargo.pos.fnb.ui.dine.guarded
+import ai.neargo.pos.fnb.ui.dine.noDishWord
 import ai.neargo.pos.fnb.ui.kit.LoadPane
 import ai.neargo.pos.fnb.ui.kit.PageColumn
 import ai.neargo.pos.fnb.ui.kit.biz.MissingNotice
@@ -95,7 +96,7 @@ private fun MenuPane(s: PickScene) = Column(Modifier.fillMaxSize(), verticalArra
     MissingNotice(b, DinePart.Menu)
     if (DinePart.SoldOut in b.missing) PosNotice(stringResource(R.string.fnb_dine_soldout_missing), tone = Tone.Warn)
     val list = DineRules.menuList(b.menu, ui.category, ui.keyword)
-    if (list.isEmpty()) return@Column EmptyState(stringResource(R.string.fnb_dine_no_match), icon = "search")
+    if (list.isEmpty()) return@Column EmptyState(stringResource(noDishWord(ui.keyword)), icon = "search")
     val count = ui.picks.groupBy { it.dishId }.mapValues { (_, l) -> l.sumOf { it.qty } }
     LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
         items(list, key = Dish::id) { d -> DishCard(d, count[d.id] ?: 0) { c.pick(d) } }
