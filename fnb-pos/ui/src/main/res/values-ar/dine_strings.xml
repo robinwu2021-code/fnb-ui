@@ -243,9 +243,9 @@
     <string name="fnb_dine_manage">الإدارة</string>
     <string name="fnb_dine_in_use">%1$d/%2$d طاولات مشغولة · %3$d ضيوف</string>
     <string name="fnb_dine_table_gone">هذه الطاولة أُغلقت أو لم تُفتح</string>
-    <string name="fnb_dine_merge_hint">اختر الطاولة المراد دمجها من اليسار</string>
+    <string name="fnb_dine_merge_hint">اختر الطاولة المراد دمجها من القائمة</string>
     <string name="fnb_dine_returns">طلبات الإرجاع</string>
-    <string name="fnb_dine_returns_hint">اختر طلبًا من اليسار لمراجعته</string>
+    <string name="fnb_dine_returns_hint">اختر طلبًا من القائمة لمراجعته</string>
     <string name="fnb_dine_ret_wait">قيد المراجعة %1$d</string>
     <string name="fnb_dine_handled">تمت المعالجة</string>
     <string name="fnb_dine_log_failed">تعذّر تحميل السجل</string>

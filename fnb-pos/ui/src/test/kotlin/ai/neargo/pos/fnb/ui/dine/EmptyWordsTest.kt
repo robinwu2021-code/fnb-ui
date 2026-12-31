@@ -3,6 +3,7 @@ package ai.neargo.pos.fnb.ui.dine
 import ai.neargo.pos.fnb.ui.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -26,4 +27,6 @@ class EmptyWordsTest {
         val takeaway = listOf("外帶", "外带", "takeaway", "سفري")
         langs.forEach { d -> assertFalse(d, takeaway.any { it in word(d, "fnb_dine_counter_only") }) }
     }
+
+    @Test fun `阿拉伯文左右是反的，不叫人看左边`() = assertTrue(Regex("اليسار|اليمين").find(words("values-ar")) == null)
 }
