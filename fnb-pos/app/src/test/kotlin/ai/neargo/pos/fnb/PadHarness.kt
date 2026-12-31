@@ -10,6 +10,7 @@ import ai.neargo.pos.core.network.MerchantGatewayStatus
 import ai.neargo.pos.core.network.StoreScope
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -87,7 +88,8 @@ fun PadRule.toManage() {
     waitFor("我的權限")
 }
 
-fun PadRule.shot(name: String) {
+/** 把现在的画面存成图，给 tools/screens.sh 比对。不限哪个 Activity：组件页用的是调试包自己的那一个 */
+fun <A : ComponentActivity> AndroidComposeTestRule<ActivityScenarioRule<A>, A>.shot(name: String) {
     waitForIdle()
     runOnUiThread {
         val v = activity.window.decorView

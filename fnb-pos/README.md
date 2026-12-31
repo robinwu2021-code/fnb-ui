@@ -32,6 +32,14 @@ tools/fetch-scaffold.sh /路径/pocket    # 取固定版本的脚手架和检查
 - 打开就在店里。登出会换下一位：店长 → 收银员，用来看不同权限。班次只在内存里，重开应用就没了。
 - 只有调试包能开。假资料在 `app/src/debug/…/DemoMode.kt`，正式包对应的是空的。
 
+**组件页** 调试包里另有一页，把 `ui/kit` 的骨架、小件和 `ui/kit/biz` 的业务件每种样子摆出来，一种一格，带名字。应用里没有入口，用 adb 打开（示范包斜线前面的包名多一段 `.demo`）：
+
+```bash
+adb shell am start -n ai.neargo.pos.fnb/ai.neargo.pos.fnb.KitGalleryActivity
+```
+
+内容在 `ui/src/debug/…/kit/gallery/`，资料是写死的。加了新的样子就在那里补一格；`KitGalleryTest` 会把每一屏存成 `kit-*.png`。
+
 ## 目录
 
 | 目录 | 放什么 |
