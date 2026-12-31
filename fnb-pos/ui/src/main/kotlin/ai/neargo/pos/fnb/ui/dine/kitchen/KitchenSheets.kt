@@ -35,6 +35,7 @@ import ai.neargo.pos.feature.dine.b
 import ai.neargo.pos.feature.printer.line
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.word
+import ai.neargo.pos.fnb.ui.kit.biz.word
 import ai.neargo.pos.fnb.ui.kit.SheetScroll
 import ai.neargo.pos.fnb.ui.kit.SmallChip
 import androidx.compose.foundation.layout.Column

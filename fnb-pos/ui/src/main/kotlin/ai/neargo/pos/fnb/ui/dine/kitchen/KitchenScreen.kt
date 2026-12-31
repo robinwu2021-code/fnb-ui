@@ -3,6 +3,9 @@ package ai.neargo.pos.fnb.ui.dine.kitchen
 import ai.neargo.pos.core.ui.ReloadOnResume
 import ai.neargo.pos.fnb.ui.dine.MissingNotice
 import ai.neargo.pos.fnb.ui.dine.canReview
+import ai.neargo.pos.fnb.ui.kit.biz.KitchenActions
+import ai.neargo.pos.fnb.ui.kit.biz.KitchenCard
+import ai.neargo.pos.fnb.ui.kit.biz.KitchenLook
 import ai.neargo.pos.fnb.ui.kit.page.BoardGrid
 import ai.neargo.pos.fnb.ui.kit.page.BoardPage
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
@@ -15,9 +18,11 @@ import ai.neargo.pos.feature.dine.DineBoard
 import ai.neargo.pos.feature.dine.DineChime
 import ai.neargo.pos.feature.dine.DinePart
 import ai.neargo.pos.feature.dine.DineRealtime
+import ai.neargo.pos.feature.dine.DineRules
 import ai.neargo.pos.feature.dine.KitchenAlertRules
 import ai.neargo.pos.feature.dine.KitchenAlerts
 import ai.neargo.pos.feature.dine.KitchenController
+import ai.neargo.pos.feature.dine.KitchenMark
 import ai.neargo.pos.feature.dine.KitchenTicket
 import ai.neargo.pos.feature.dine.KitchenUi
 import ai.neargo.pos.feature.dine.LineMark
@@ -174,5 +179,12 @@ private fun KitchenGrid(s: KitchenScene, list: List<KitchenTicket>, grid: LazySt
     val broken = s.b.missing.any { it == DinePart.Stations || it == DinePart.Menu }
     if (broken) return Column { MissingNotice(s.b, DinePart.Stations); MissingNotice(s.b, DinePart.Menu) }
     val none = stringResource(R.string.fnb_dine_kds_none)
-    BoardGrid(list, { it.key }, 250.dp, none, "list", grid, bottomSpace = 72.dp) { KitchenCard(s, it) }
+    val on = KitchenActions(s.canRemake, s.canShort, s.c::start, s.c::done, { s.c.troubleSheet(it) }, { s.c.shortSheet(it) }, s.ack)
+    BoardGrid(list, { it.key }, 250.dp, none, "list", grid, bottomSpace = 72.dp) { KitchenCard(it, s.look(it), on) }
+}
+
+/** 厨房票接到这一页：票上看不出来的那几样从看板和提醒里取 */
+private fun KitchenScene.look(t: KitchenTicket): KitchenLook {
+    val mark = KitchenAlertRules.mark(t, marks); val added = if (mark == KitchenMark.Add) KitchenAlertRules.recent(t, marks) else emptySet()
+    return KitchenLook(b.menu, DineRules.minutesSince(t.at, b.nowMin), mark, added, ui.parts, ui.remaking, busy)
 }

@@ -56,12 +56,9 @@
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/floor/FloorSide.kt	1
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/floor/MoreSheet.kt	7
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/floor/ReleaseSheet.kt	10
-行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/floor/TableCard.kt	2
-行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/floor/TableLines.kt	6
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/floor/TableSheets.kt	12
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/floor/TableSide.kt	17
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/floor/WorkSheet.kt	3
-行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/kitchen/KitchenCard.kt	15
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/kitchen/KitchenScreen.kt	9
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/kitchen/KitchenSheets.kt	14
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/kitchen/KitchenSound.kt	6
@@ -98,7 +95,6 @@
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/kit/Hooks.kt	1
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/kit/Pages.kt	2
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/kit/Parts.kt	8
-行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/login/AuthFrame.kt	3
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/login/ForgotPasswordScreen.kt	6
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/login/LoginPanels.kt	3
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/login/LoginScreen.kt	9
@@ -169,9 +165,9 @@
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/shift/OpenShiftPane.kt	3
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/shift/ShiftClosing.kt	4
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/shift/ShiftDesk.kt	7
-行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/shift/ShiftReportPane.kt	13
+行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/shift/ShiftReportPane.kt	12
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/shift/ShiftScreen.kt	1
-行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/shift/WorkingPane.kt	8
+行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/shift/WorkingPane.kt	6
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/staff/GrantPanel.kt	1
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/staff/MyPinController.kt	3
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/staff/MyPinPane.kt	3

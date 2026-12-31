@@ -10,6 +10,7 @@ import ai.neargo.pos.feature.dine.RegroupKind
 import ai.neargo.pos.feature.dine.ReleaseRules
 import ai.neargo.pos.feature.dine.TableSheet
 import ai.neargo.pos.fnb.ui.R
+import ai.neargo.pos.fnb.ui.kit.biz.tableTitle
 import ai.neargo.pos.fnb.ui.dine.DineStep
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.SheetScroll
