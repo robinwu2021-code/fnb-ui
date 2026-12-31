@@ -41,15 +41,24 @@ internal fun FloorSheets(nav: DineNav, c: TablesController, b: DineBoard, taps: 
     val ui by c.ui.collectAsState(); val busy by c.busy.collectAsState()
     when (val s = ui.sheet) {
         is TablesSheet.Open -> OpenSheet(nav, c, b, s, busy)
-        is TablesSheet.Clean -> PosSheet(c::close, title = stringResource(R.string.fnb_dine_table_no, s.tableId)) {
-            b.cleaning[s.tableId]?.takeIf { it.isNotBlank() }?.let { KeyValue(stringResource(R.string.fnb_dine_paid_at), it, num = true) }
-            PosText(stringResource(if (s.leaving) R.string.fnb_dine_clean_leaving else R.string.fnb_dine_clean_note), TextRole.SecondarySub)
-            PosButton(stringResource(R.string.fnb_dine_cleaned), { c.clean() }, Modifier.fillMaxWidth(), loading = busy)
-        }
+        is TablesSheet.Clean -> CleanSheet(s.tableId, s.leaving, busy, c::close, b.cleaning[s.tableId]) { c.clean() }
         is TablesSheet.Reservation -> ReservedSheet(nav, c, b, s, busy, taps)
         is TablesSheet.Call -> b.takeouts.firstOrNull { it.no == s.no }?.let { TakeoutSheet(it, c::close) { c.reload() } }
         null -> Unit
     }
+}
+
+/**
+ * 清台确认，桌台页和桌单共用。[leaving] 客人刚走、钱已经收了；不是的话是点了「待清台」的桌。
+ * [paidAt] 什么时候收的款，知道才写一行。
+ */
+@Composable
+internal fun CleanSheet(
+    tableId: String, leaving: Boolean, busy: Boolean, onClose: () -> Unit, paidAt: String? = null, onClean: () -> Unit,
+) = PosSheet(onClose, title = stringResource(R.string.fnb_dine_table_no, tableId)) {
+    paidAt?.takeIf { it.isNotBlank() }?.let { KeyValue(stringResource(R.string.fnb_dine_paid_at), it, num = true) }
+    PosText(stringResource(if (leaving) R.string.fnb_dine_clean_leaving else R.string.fnb_dine_clean_note), TextRole.SecondarySub)
+    PosButton(stringResource(R.string.fnb_dine_cleaned), onClean, Modifier.fillMaxWidth(), loading = busy)
 }
 
 @Composable

@@ -3,9 +3,7 @@ package ai.neargo.pos.fnb.ui.order
 import ai.neargo.pos.feature.orders.RefundLegKind
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.core.designsystem.components.ButtonKind
-import ai.neargo.pos.core.designsystem.components.KeyValue
 import ai.neargo.pos.core.designsystem.components.PosButton
-import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosNotice
 import ai.neargo.pos.core.designsystem.components.PosText
 import ai.neargo.pos.core.designsystem.components.StatusCircle
@@ -19,7 +17,6 @@ import ai.neargo.pos.core.printing.SlipDoc
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.AmountSize
 import ai.neargo.pos.core.ui.BigAmount
-import ai.neargo.pos.core.ui.DocumentNumberRow
 import ai.neargo.pos.core.ui.word
 import ai.neargo.pos.feature.dine.of
 import ai.neargo.pos.feature.orders.RefundProgress
@@ -58,7 +55,7 @@ internal fun RefundDone(refresh: () -> Unit, ui: RefundUi, orderNo: String, nav:
     AutoRefundSlip(done, ui, finished)
     LaunchedEffect(done != null) { if (done != null) nav.settled(orderNo) }
     ListDetailPage(
-        null, side = { if (done != null) RefundFacts(ui, done) },
+        null, side = { if (done != null) RefundFacts(facts = doneFacts(ui, done)) },
         buttons = { RefundDoneButtons(refresh, ui, done, finished, orderNo, nav) },
     ) {
         RefundDoneHero(ui, done, progress, finished)
@@ -94,13 +91,14 @@ private fun RefundDoneHero(ui: RefundUi, done: RefundResult.Done?, progress: Ref
     }
 }
 
+/** 退完那一页左边写的：怎么退、原因、退款单号，还没传上去的多一行 */
 @Composable
-private fun RefundFacts(ui: RefundUi, done: RefundResult.Done) = PosCard {
-    KeyValue(stringResource(PosR.string.rf_how), refundHowWord(done.how))
-    KeyValue(stringResource(PosR.string.rf_reason), refundReason(ui.reason.orEmpty()))
-    DocumentNumberRow(stringResource(PosR.string.order_no_refund), done.documentNo)
-    if (done.order.pendingSync) KeyValue(stringResource(PosR.string.rf_sync), stringResource(PosR.string.olist_tag_sync))
-}
+private fun doneFacts(ui: RefundUi, done: RefundResult.Done) = listOf(
+    RefundFact(stringResource(PosR.string.rf_how), refundHowWord(done.how)),
+    RefundFact(stringResource(PosR.string.rf_reason), refundReason(ui.reason.orEmpty())),
+    RefundFact(stringResource(PosR.string.order_no_refund), done.documentNo, no = true),
+    if (done.order.pendingSync) RefundFact(stringResource(PosR.string.rf_sync), stringResource(PosR.string.olist_tag_sync)) else null,
+)
 
 private fun RefundResult.Done.slip(ui: RefundUi, s: PrintSettings): SlipDoc = toRefundSlip(order, ui.refunded, ui.reason.orEmpty(), ui.approverCode, ui.sel).doc(s).copy(ticket = ticketRef())
 

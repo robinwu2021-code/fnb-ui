@@ -40,10 +40,7 @@ internal fun TableSheets(s: TableScene) {
     val ui by s.c.ui.collectAsState(); val close = { s.c.sheet(null) }
     when (val sheet = ui.sheet) {
         TableSheet.More -> MoreSheet(s, close)
-        TableSheet.Clean -> PosSheet(close, title = stringResource(R.string.fnb_dine_table_no, s.c.tableId)) {
-            PosText(stringResource(R.string.fnb_dine_clean_leaving), TextRole.SecondarySub)
-            PosButton(stringResource(R.string.fnb_dine_cleaned), { s.c.clean {} }, Modifier.fillMaxWidth(), loading = s.busy)
-        }
+        TableSheet.Clean -> CleanSheet(s.c.tableId, leaving = true, s.busy, close) { s.c.clean {} }
         is TableSheet.People -> PeopleSheet(s, sheet, close)
         is TableSheet.Note -> NoteSheet(s, sheet, close)
         is TableSheet.Void -> VoidSheet(s, sheet, close)

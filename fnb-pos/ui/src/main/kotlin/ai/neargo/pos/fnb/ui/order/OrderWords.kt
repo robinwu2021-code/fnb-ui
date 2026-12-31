@@ -1,12 +1,19 @@
 package ai.neargo.pos.fnb.ui.order
 
 import ai.neargo.pos.core.designsystem.components.GroupTitle
+import ai.neargo.pos.core.designsystem.components.KeyValue
+import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosListItem
 import ai.neargo.pos.core.designsystem.components.PosNotice
 import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingAmount
+import ai.neargo.pos.core.designsystem.theme.Pos
+import ai.neargo.pos.core.model.Money
 import ai.neargo.pos.core.text.R as PosR
+import ai.neargo.pos.core.ui.AmountSize
+import ai.neargo.pos.core.ui.BigAmount
+import ai.neargo.pos.core.ui.DocumentNumberRow
 import ai.neargo.pos.feature.dine.l
 import ai.neargo.pos.feature.orders.RefundLegView
 import ai.neargo.pos.feature.orders.StoreRefundState
@@ -37,6 +44,19 @@ internal fun refundHowWord(how: String): String = refundHowRes(how)?.let { strin
 /** 退款原因：选项存繁体（送后端、印在退款单上） */
 @Composable
 internal fun refundReason(reason: String): String = refundReasonRes(reason)?.let { stringResource(it) } ?: reason
+
+/** 退款事实卡上的一行。[no] 是单号：缩写着写，点一下看全号；[num] 用数字的字体 */
+internal class RefundFact(val label: String, val text: String, val no: Boolean = false, val num: Boolean = false)
+
+/**
+ * 退款事实卡：退完、查进度、接着退，这三页左边都是这一张。[amount] 给了就先写退多少（红色的负数），
+ * 下面一行一件事，照 [facts] 的先后排，null 的不画。三页要写哪几件、谁先谁后本来就不一样，由各页自己列。
+ */
+@Composable
+internal fun RefundFacts(amount: Money? = null, facts: List<RefundFact?>) = PosCard {
+    amount?.let { BigAmount(-it, size = AmountSize.M, rolling = false, color = Pos.colors.bad) }
+    facts.filterNotNull().forEach { f -> if (f.no) DocumentNumberRow(f.label, f.text) else KeyValue(f.label, f.text, num = f.num) }
+}
 
 /** 各笔退款：每一笔现在到哪；要从钱箱拿钱的合计写在最下面 */
 @Composable

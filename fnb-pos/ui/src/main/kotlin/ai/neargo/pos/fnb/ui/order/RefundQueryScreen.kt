@@ -2,7 +2,6 @@ package ai.neargo.pos.fnb.ui.order
 
 import ai.neargo.pos.core.common.TaiwanTime
 import ai.neargo.pos.core.designsystem.components.ButtonKind
-import ai.neargo.pos.core.designsystem.components.KeyValue
 import ai.neargo.pos.core.designsystem.components.PosButton
 import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosNotice
@@ -12,12 +11,8 @@ import ai.neargo.pos.core.designsystem.components.SkeletonShape
 import ai.neargo.pos.core.designsystem.components.StatusCircle
 import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.Tone
-import ai.neargo.pos.core.designsystem.theme.Pos
 import ai.neargo.pos.core.designsystem.theme.PosDims
 import ai.neargo.pos.core.text.R as PosR
-import ai.neargo.pos.core.ui.AmountSize
-import ai.neargo.pos.core.ui.BigAmount
-import ai.neargo.pos.core.ui.DocumentNumberRow
 import ai.neargo.pos.core.ui.LocalStoreActions
 import ai.neargo.pos.core.ui.rememberAccess
 import ai.neargo.pos.feature.orders.ChannelRefund
@@ -52,7 +47,7 @@ internal fun RefundQueryScreen(orderNo: String, refundNo: String?, nav: OrderNav
     val mayRefund = ui.order?.let { it.canRefundWith(rememberAccess()) && it.refundOpen(LocalStoreActions.current) } == true
     ListDetailPage(
         PageHead(stringResource(PosR.string.rf_page_title), nav::back),
-        side = { RefundQueryFacts(ui, orderNo) }, buttons = { RefundQueryButtons(c, ui, mayRefund, orderNo, nav) },
+        side = { RefundFacts(ui.amount, queryFacts(ui, orderNo)) }, buttons = { RefundQueryButtons(c, ui, mayRefund, orderNo, nav) },
     ) {
         when (val p = ui.phase) {
             RefundQueryPhase.Querying -> { PosSkeleton(SkeletonShape.Detail); PosText(stringResource(PosR.string.rf_querying_note), TextRole.Caption) }
@@ -66,13 +61,13 @@ internal fun RefundQueryScreen(orderNo: String, refundNo: String?, nav: OrderNav
     }
 }
 
+/** 查进度那一页左边写的：退款单号（有才写）、原订单号、怎么退（知道才写） */
 @Composable
-private fun RefundQueryFacts(ui: RefundStatusUi, orderNo: String) = PosCard {
-    BigAmount(-ui.amount, size = AmountSize.M, rolling = false, color = Pos.colors.bad)
-    ui.refundNo?.takeIf { it.isNotBlank() }?.let { DocumentNumberRow(stringResource(PosR.string.order_no_refund), it) }
-    DocumentNumberRow(stringResource(PosR.string.rf_origin), orderNo)
-    if (ui.how.isNotEmpty()) KeyValue(stringResource(PosR.string.rf_how), refundHowWord(ui.how))
-}
+private fun queryFacts(ui: RefundStatusUi, orderNo: String) = listOf(
+    ui.refundNo?.takeIf { it.isNotBlank() }?.let { RefundFact(stringResource(PosR.string.order_no_refund), it, no = true) },
+    RefundFact(stringResource(PosR.string.rf_origin), orderNo, no = true),
+    if (ui.how.isNotEmpty()) RefundFact(stringResource(PosR.string.rf_how), refundHowWord(ui.how)) else null,
+)
 
 @Composable
 private fun RefundQueryResult(c: RefundStatusController, ui: RefundStatusUi, r: ChannelRefund) {

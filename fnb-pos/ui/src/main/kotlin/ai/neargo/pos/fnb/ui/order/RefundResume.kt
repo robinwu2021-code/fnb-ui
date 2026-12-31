@@ -4,17 +4,11 @@ import ai.neargo.pos.core.common.AppFailure
 import ai.neargo.pos.core.common.AppResult
 import ai.neargo.pos.core.common.TaiwanTime
 import ai.neargo.pos.core.designsystem.components.ButtonKind
-import ai.neargo.pos.core.designsystem.components.KeyValue
 import ai.neargo.pos.core.designsystem.components.PosButton
-import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosNotice
 import ai.neargo.pos.core.designsystem.components.Tone
-import ai.neargo.pos.core.designsystem.theme.Pos
 import ai.neargo.pos.core.designsystem.theme.PosDims
 import ai.neargo.pos.core.text.R as PosR
-import ai.neargo.pos.core.ui.AmountSize
-import ai.neargo.pos.core.ui.BigAmount
-import ai.neargo.pos.core.ui.DocumentNumberRow
 import ai.neargo.pos.core.ui.LocalStoreActions
 import ai.neargo.pos.core.ui.rememberAccess
 import ai.neargo.pos.feature.auth.staff.StaffSession
@@ -110,7 +104,7 @@ internal fun RefundResume(orderNo: String, nav: OrderNav) {
     val load: Load<*> = if (x != null) Load.Ready(x) else if (f != null) Load.Failed(f) else Load.Loading
     ListDetailPage(
         PageHead(stringResource(PosR.string.rf_page_title), nav::back), load, { c.load() },
-        side = { if (x != null) ResumeFacts(x) }, buttons = { ResumeButtons(c, ui, nav) },
+        side = { if (x != null) RefundFacts(x.request.amount, resumeFacts(x)) }, buttons = { ResumeButtons(c, ui, nav) },
     ) {
         val refused = ui.refused
         if (refused != null) PosNotice(stringResource(R.string.fnb_dine_ord_rf_none, refused), tone = Tone.Bad)
@@ -119,13 +113,13 @@ internal fun RefundResume(orderNo: String, nav: OrderNav) {
     }
 }
 
+/** 接着退那一页左边写的：原订单号、上次什么时候送的、原因 */
 @Composable
-private fun ResumeFacts(x: PendingRefund) = PosCard {
-    BigAmount(-x.request.amount, size = AmountSize.M, rolling = false, color = Pos.colors.bad)
-    DocumentNumberRow(stringResource(PosR.string.rf_origin), x.orderNo)
-    KeyValue(stringResource(R.string.fnb_dine_ord_rf_sent), TaiwanTime.dateTime(x.atMs).dropLast(3), num = true)
-    KeyValue(stringResource(PosR.string.rf_reason), refundReason(x.request.reason))
-}
+private fun resumeFacts(x: PendingRefund) = listOf(
+    RefundFact(stringResource(PosR.string.rf_origin), x.orderNo, no = true),
+    RefundFact(stringResource(R.string.fnb_dine_ord_rf_sent), TaiwanTime.dateTime(x.atMs).dropLast(3), num = true),
+    RefundFact(stringResource(PosR.string.rf_reason), refundReason(x.request.reason)),
+)
 
 @Composable
 private fun ResumeButtons(c: RefundResumeController, ui: ResumeUi, nav: OrderNav) {
