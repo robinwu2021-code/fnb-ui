@@ -1,16 +1,11 @@
 package ai.neargo.pos.fnb.ui.print
 
-import ai.neargo.pos.core.designsystem.components.TagChevron
 import ai.neargo.pos.core.access.PrintActions
 import ai.neargo.pos.core.access.AdminActions
 import ai.neargo.pos.core.access.PosAction
 import ai.neargo.pos.core.access.Slot
-import ai.neargo.pos.core.designsystem.components.PosChipRow
-import ai.neargo.pos.core.designsystem.components.PosListItem
 import ai.neargo.pos.core.designsystem.components.PosNotice
-import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.Tone
-import ai.neargo.pos.core.designsystem.theme.Pos
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.rememberSlot
 import ai.neargo.pos.core.ui.rememberVerdict
@@ -18,13 +13,12 @@ import ai.neargo.pos.core.ui.word
 import ai.neargo.pos.feature.printer.PrinterController
 import ai.neargo.pos.feature.printer.agent.PrintWatch
 import ai.neargo.pos.fnb.ui.kit.Every
-import ai.neargo.pos.fnb.ui.kit.ListCard
-import ai.neargo.pos.core.designsystem.wide.WideWorkbench
-import ai.neargo.pos.fnb.ui.kit.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.page.MenuEntry
+import ai.neargo.pos.fnb.ui.kit.page.MenuMark
+import ai.neargo.pos.fnb.ui.kit.page.MenuNarrow
+import ai.neargo.pos.fnb.ui.kit.page.MenuPage
 import ai.neargo.pos.starter.rememberController
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -34,7 +28,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import org.koin.compose.koinInject
 
@@ -61,10 +54,8 @@ fun PrintScreen() {
     // 每换一页重查一次状态，拔掉的马上看得到
     LaunchedEffect(c, page) { c.refresh() }
     val go: (PrintPage) -> Unit = { picked = it }
-    WideWorkbench(
-        side = { PaneColumn(Modifier.fillMaxSize()) { PageList(pages, page, c, go) } },
-        summary = { PosChipRow(pages.map { stringResource(it.title) }, pages.indexOf(page), { go(pages[it]) }) },
-    ) {
+    val menu = pages.map { p -> MenuEntry(stringResource(p.title), p.icon) { waiting(p, c) } }
+    MenuPage(menu, pages.indexOf(page), { go(pages[it]) }, MenuMark.Fill, MenuNarrow.Tabs, scroll = true) {
         if (rememberSlot(page.action) == Slot.Blocked) PosNotice(rememberVerdict(page.action).word.orEmpty(), tone = Tone.Warn, icon = "lock")
         else PageContent(page, c, go)
     }
@@ -83,17 +74,12 @@ private fun PageContent(page: PrintPage, c: PrinterController, go: (PrintPage) -
     PrintPage.Check -> DeviceCheckPane()
 }
 
+/** 这一页有几张等着处理：排队中的、厨房没印出来的；其他页没有数字 */
 @Composable
-private fun PageList(pages: List<PrintPage>, page: PrintPage, c: PrinterController, go: (PrintPage) -> Unit) {
-    val ui by c.ui.collectAsState()
-    val missed = if (PrintPage.Missed in pages) rememberMissed() else 0
-    ListCard(pages) { p, divider ->
-        val n = when (p) { PrintPage.Queue -> ui.pending; PrintPage.Missed -> missed; else -> 0 }
-        PosListItem(
-            stringResource(p.title), if (p == page) Modifier.background(Pos.colors.fill) else Modifier, icon = p.icon, onClick = { go(p) },
-            divider = divider, trailing = if (n > 0) ({ TagChevron(listOf(TagSpec("$n", Tone.Warn))) }) else null,
-        )
-    }
+private fun waiting(page: PrintPage, c: PrinterController): Int = when (page) {
+    PrintPage.Queue -> c.ui.collectAsState().value.pending
+    PrintPage.Missed -> rememberMissed()
+    else -> 0
 }
 
 /** 厨房没印出来的张数，半分钟问一次 */

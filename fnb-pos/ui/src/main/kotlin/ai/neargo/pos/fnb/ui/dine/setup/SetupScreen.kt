@@ -4,16 +4,15 @@ import ai.neargo.pos.core.access.AdminActions
 import ai.neargo.pos.core.access.allows
 import ai.neargo.pos.core.common.Feature
 import ai.neargo.pos.core.designsystem.components.EmptyState
-import ai.neargo.pos.core.designsystem.components.PosCard
-import ai.neargo.pos.core.designsystem.components.PosListItem
-import ai.neargo.pos.core.designsystem.components.TrailingCheck
-import ai.neargo.pos.core.designsystem.theme.CardPadding
-import ai.neargo.pos.core.designsystem.wide.WideWorkbench
 import ai.neargo.pos.core.ui.LocalStoreContext
 import ai.neargo.pos.core.ui.rememberAccess
 import ai.neargo.pos.feature.dine.DineActions
 import ai.neargo.pos.feature.dine.DineTableQrRepository
 import ai.neargo.pos.fnb.ui.R
+import ai.neargo.pos.fnb.ui.kit.page.MenuEntry
+import ai.neargo.pos.fnb.ui.kit.page.MenuMark
+import ai.neargo.pos.fnb.ui.kit.page.MenuNarrow
+import ai.neargo.pos.fnb.ui.kit.page.MenuPage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,10 +44,8 @@ internal fun hasScanOrder(): Boolean = LocalStoreContext.current.has(Feature.SCA
 fun DineSetupScreen() {
     val tabs = setupTabs(); var at by rememberSaveable { mutableIntStateOf(0) }
     val tab = tabs.getOrNull(at.coerceAtMost(tabs.lastIndex)) ?: return EmptyState(stringResource(R.string.fnb_dine_not_open), icon = "lock")
-    val menu = @Composable {
-        PosCard(padding = CardPadding.List) { tabs.forEachIndexed { i, t -> PosListItem(stringResource(t.title), divider = i < tabs.lastIndex, onClick = { at = i }, trailing = { TrailingCheck(t == tab) }) } }
-    }
-    WideWorkbench(side = menu, summary = menu) {
+    val menu = tabs.map { MenuEntry(stringResource(it.title)) }
+    MenuPage(menu, tabs.indexOf(tab), { at = it }, MenuMark.Check, MenuNarrow.Card, scroll = false) {
         when (tab) { SetupTab.Policy -> PolicyPane(); SetupTab.Notices -> NoticeRulesPane(); SetupTab.Qr -> TableQrPane() }
     }
 }
