@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""平板的静态检查，一条命令跑完：尺寸、行宽、代码规则、页面组件、文案键、和脚手架同名。
+"""平板的静态检查，一条命令跑完：尺寸、行宽、写死尺寸、代码规则、页面组件、文案键、和脚手架同名。
 
 用法（在哪个目录跑都可以）：
   tools/check.py                 和基线比：哪一处比基线多就失败，退出码 1
   tools/check.py --write         把现在的数量记成基线（清掉一批后用）
-  tools/check.py --list [规则]   列出每一处；规则名开头相同就算，例如 --list 行宽、--list 结-12
+  tools/check.py --list [规则]   列出每一处；规则名开头相同就算，例如 --list 行宽、--list 写死尺寸、--list 结-12
   tools/check.py --totals        只比每条规则的总数：哪条规则的总数比基线多才失败
 
 基线在 tools/baseline/，一个检查一份，三栏：规则、位置、数量。位置多半是文件。
@@ -14,13 +14,15 @@
 它放得过「这个文件多一处、那个文件少一处」，所以搬完以后用 --write 重记基线，评审时看基线的改动。
 尺寸（类型 200 行、方法 40 行）没有基线，超标就失败。
 
-行宽是平板自己的检查，见 check_width.py。其余四个用 Pocket 仓库的脚本，怎么套上平板见 check_pocket.py。
+行宽、写死尺寸是平板自己的检查，见 check_width.py、check_dp.py（哪些写法算、哪些不算写在那里）。
+其余四个用 Pocket 仓库的脚本，怎么套上平板见 check_pocket.py。
 """
 import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
 
+import check_dp
 import check_pocket
 import check_width
 
@@ -35,6 +37,7 @@ def checks():
     rules = check_pocket.rule_hits()
     return [
         ("行宽", "width.tsv", check_width.hits(ROOT)),
+        ("写死尺寸", "dp.tsv", check_dp.hits(ROOT)),
         ("代码规则", "rules.tsv", [h for h in rules if not h[0].startswith(PAGE)]),
         ("页面组件", "pages.tsv", [h for h in rules if h[0].startswith(PAGE)]),
         ("文案键", "strings.tsv", check_pocket.string_hits()),
