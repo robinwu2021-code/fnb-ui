@@ -3,15 +3,15 @@ package ai.neargo.pos.fnb.ui.shell
 import ai.neargo.pos.fnb.ui.books.BooksAt
 import ai.neargo.pos.fnb.ui.books.BooksMenu
 import ai.neargo.pos.fnb.ui.dine.setup.canDineSetup
+import ai.neargo.pos.fnb.ui.kit.page.MenuCard
+import ai.neargo.pos.fnb.ui.kit.page.MenuPage
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.print.PadActions
 import ai.neargo.pos.core.access.PosAction
 import ai.neargo.pos.core.access.Slot
 import ai.neargo.pos.core.common.NetworkStatus
-import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosDialog
 import ai.neargo.pos.core.designsystem.components.PosListItem
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.localizedRoleName
 import ai.neargo.pos.core.ui.rememberSlot
@@ -40,13 +40,23 @@ import androidx.compose.ui.res.stringResource
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 
+/**
+ * 管理首页：右栏是管理菜单，左边是 [content]（我的权限、我的 PIN）；窄屏只剩菜单。
+ * 各项各有去处、不是在几页之间选，所以菜单自己画，没有「现在这一页」的标记。
+ */
 @Composable
-internal fun StaffMenu(flow: SessionFlow, canPay: Boolean, toBooks: (BooksAt) -> Unit, go: (HomePage) -> Unit) {
+internal fun StaffMenuPage(
+    flow: SessionFlow, canPay: Boolean, toBooks: (BooksAt) -> Unit, go: (HomePage) -> Unit,
+    content: @Composable () -> Unit,
+) = MenuPage(menu = { StaffMenu(flow, canPay, toBooks, go) }, content = content)
+
+@Composable
+private fun StaffMenu(flow: SessionFlow, canPay: Boolean, toBooks: (BooksAt) -> Unit, go: (HomePage) -> Unit) {
     val me by koinInject<StaffSession>().current.collectAsState()
     val online by koinInject<NetworkStatus>().online.collectAsState()
     var asking by rememberSaveable { mutableStateOf(false) }
     val unlessPaying = rememberUnlessPaying(go)
-    PosCard(padding = CardPadding.List) {
+    MenuCard(scroll = true) {
         me?.let { PosListItem(it.name, subtitle = "${localizedRoleName(it.shownRole, it.roleLabel)}  ${it.no}".trim(), icon = "user") }
         PosListItem(stringResource(R.string.fnb_switch_staff), icon = "logout", onClick = { unlessPaying { asking = true } })
         MoneyEntry(WorkActions.Collect, stringResource(R.string.fnb_sale_title), "card", canPay) { go(HomePage.Sale) }

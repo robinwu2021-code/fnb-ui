@@ -2,18 +2,16 @@ package ai.neargo.pos.fnb.ui.dine.kitchen
 
 import ai.neargo.pos.core.ui.rememberOnline
 import ai.neargo.pos.core.ui.ReloadOnResume
-import ai.neargo.pos.core.designsystem.theme.Pos
 import ai.neargo.pos.fnb.ui.dine.floor.tableTitle
 import ai.neargo.pos.fnb.ui.kit.ListCard
-import ai.neargo.pos.fnb.ui.kit.LoadPane
 import ai.neargo.pos.fnb.ui.kit.LockNotice
 import ai.neargo.pos.fnb.ui.kit.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.page.BoardGrid
+import ai.neargo.pos.fnb.ui.kit.page.BoardPage
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
-import androidx.compose.foundation.background
 import ai.neargo.pos.core.access.CommonActions
 import ai.neargo.pos.core.access.allows
 import ai.neargo.pos.core.designsystem.components.ButtonKind
-import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.designsystem.components.PosButton
 import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosListItem
@@ -38,21 +36,13 @@ import ai.neargo.pos.feature.printer.line
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.staggeredgrid.items
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -67,16 +57,17 @@ internal fun PassPane(top: @Composable () -> Unit) {
     LiveBoard(c::show)
     val ui by c.ui.collectAsState(); val load by c.load.collectAsState(); val busy by c.busy.collectAsState()
     val b = load.value; val lock = rememberTaskLock(); val n = b?.let { c.picked(it, ui).size } ?: 0
-    Column(Modifier.fillMaxSize().background(Pos.colors.bg).padding(PosDims.gap), verticalArrangement = Arrangement.spacedBy(PosDims.gap)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PosDims.gap), verticalAlignment = Alignment.CenterVertically) {
+    val orders = listOf(stringResource(R.string.fnb_dine_pass_table), stringResource(R.string.fnb_dine_pass_time))
+    BoardPage(
+        load, { c.reload() },
+        bar = {
             top()
-            SegmentedControl(listOf(stringResource(R.string.fnb_dine_pass_table), stringResource(R.string.fnb_dine_pass_time)), if (ui.byTime) 1 else 0, { c.byTime(it == 1) }, Modifier.width(240.dp))
+            SegmentedControl(orders, if (ui.byTime) 1 else 0, { c.byTime(it == 1) }, Modifier.width(240.dp))
             Spacer(Modifier.weight(1f))
             PosButton(stringResource(R.string.fnb_dine_serve_n, n), c::serve, enabled = n > 0 && lock == null, loading = busy)
-        }
-        LockNotice(lock)
-        Box(Modifier.weight(1f)) { LoadPane(load, { c.reload() }) { if (b != null) PassBody(c, b, ui) } }
-    }
+        },
+        notice = { LockNotice(lock) },
+    ) { if (b != null) PassBody(c, b, ui) }
 }
 
 @Composable
@@ -86,13 +77,12 @@ private fun PassBody(c: PassController, b: DineBoard, ui: PassUi) = Column(verti
     if (b.prepaid.isNotEmpty()) PosNotice(stringResource(R.string.fnb_dine_pass_prepaid), icon = "info")
     val items = c.items(b); val left = items.count { it.line.id in ui.failed }
     if (left > 0) PosNotice(stringResource(R.string.fnb_dine_pass_left, left), tone = Tone.Bad)
-    if (items.isEmpty()) return@Column EmptyState(stringResource(R.string.fnb_dine_pass_none), icon = "check")
-    if (ui.byTime) return@Column PaneColumn(Modifier.fillMaxSize()) {
+    // 依時間是一张清单，不是看板；一道都没有时两种排法写的是同一句
+    if (ui.byTime && items.isNotEmpty()) return@Column PaneColumn(Modifier.fillMaxSize()) {
         ListCard(items) { x, divider -> PassRow(b, x, ui, divider, true) { c.toggle(x.line.id) } }
     }
-    LazyVerticalStaggeredGrid(StaggeredGridCells.Adaptive(300.dp), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(PosDims.gap), verticalItemSpacing = PosDims.gap) {
-        items(c.groups(b), key = { it.first }) { (id, list) -> PassTable(c, b, ui, id, list) }
-    }
+    val none = stringResource(R.string.fnb_dine_pass_none)
+    BoardGrid(c.groups(b), { it.first }, 300.dp, none, "check") { (id, list) -> PassTable(c, b, ui, id, list) }
 }
 
 @Composable
