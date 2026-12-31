@@ -26,9 +26,11 @@ import ai.neargo.pos.core.common.value
 import ai.neargo.pos.feature.shift.net
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.kit.DayNav
-import ai.neargo.pos.fnb.ui.kit.SidePage
 import ai.neargo.pos.fnb.ui.kit.denied
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
+import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.starter.rememberController
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -48,26 +50,30 @@ fun DineReportScreen(onBack: () -> Unit, onClose: (Int) -> Unit, onGifts: ((Loca
     val load by c.load.collectAsState(); val day by c.day.collectAsState(); val cal by c.calendar.collectAsState(); val cur by c.currency.collectAsState()
     val p = load.value; val r = p?.let { it.reports.getOrNull(cur) ?: it.reports.first() }; val money = { v: Long -> repo.money(v, r?.currency ?: repo.currency) }
     val empty = p != null && r != null && ReportRules.signed(r) != true && p.reports.all(ReportRules::empty)
-    BooksPage(stringResource(DineR.string.dine_report_title), onBack, load, { c.reload() }, BooksWords(DineR.string.dine_report_offline, DineR.string.dine_report_denied), day, cal?.today, c::day,
-        side = { if (p != null && r != null && !empty) ReportMoney(p, r, money) }) {
-        if (p == null || r == null) return@BooksPage
+    val stop = booksStop(load, DineR.string.dine_report_offline, DineR.string.dine_report_denied)
+    ListDetailPage(
+        PageHead(stringResource(DineR.string.dine_report_title), onBack), load, { c.reload() }, stop = stop,
+        side = { if (stop == null && p != null && r != null && !empty) ReportMoney(p, r, money) }, buttons = {},
+    ) {
+        BooksDay(day, cal?.today, c::day)
+        if (p == null || r == null) return@ListDetailPage
         if (p.reports.size > 1) SegmentedControl(p.reports.map { currencyWord(it.currency) }, p.reports.indexOf(r), c::pick)
         if (empty) EmptyState(stringResource(DineR.string.dine_report_empty), icon = "receipt") else ReportBody(p, r, money, repo.caps.dayClose, onClose, onGifts)
     }
 }
 
-/** 日报、赠菜纪录共用：换日期、没网、不能看 */
-internal class BooksWords(val offline: Int, val denied: Int)
-
+/** 日报、赠菜纪录共用：没网、不能看的时候整页只写这一句；看得了回 null */
 @Composable
-internal fun BooksPage(title: String, onBack: () -> Unit, load: Load<*>, retry: () -> Unit, words: BooksWords, day: LocalDate?, today: LocalDate?, onDay: (LocalDate) -> Unit, side: @Composable ColumnScope.() -> Unit, main: @Composable ColumnScope.() -> Unit) {
-    val online = rememberOnline(); val denied = load.denied(); val shown = online && !denied
-    SidePage(title, onBack, if (shown) load else Load.Ready(Unit), retry, side = { if (shown) side() }, buttons = {}) {
-        if (!online) return@SidePage EmptyState(stringResource(words.offline), icon = "wifix")
-        if (denied) return@SidePage PosNotice(stringResource(words.denied), icon = "lock")
-        if (day != null && today != null) DayNav(day, today, onDay)
-        main()
-    }
+internal fun booksStop(load: Load<*>, @StringRes offline: Int, @StringRes denied: Int): (@Composable ColumnScope.() -> Unit)? = when {
+    !rememberOnline() -> ({ EmptyState(stringResource(offline), icon = "wifix") })
+    load.denied() -> ({ PosNotice(stringResource(denied), icon = "lock") })
+    else -> null
+}
+
+/** 日报、赠菜纪录共用：清单最上面换日期；营业日还没读到就先不画 */
+@Composable
+internal fun BooksDay(day: LocalDate?, today: LocalDate?, onDay: (LocalDate) -> Unit) {
+    if (day != null && today != null) DayNav(day, today, onDay)
 }
 
 @Composable
