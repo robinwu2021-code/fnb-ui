@@ -116,6 +116,7 @@ private fun FloorTabs(nav: DineNav, b: DineBoard, prepaid: PrepaidFloorUi) {
 private fun TablesPane(nav: DineNav, c: TablesController, b: DineBoard, prepaid: PrepaidFloorUi, taps: PrepaidTaps) {
     val ui by c.ui.collectAsState()
     FloorNotices(c, b)
+    if (b.tables.isEmpty()) return EmptyState(stringResource(R.string.fnb_dine_tables_none), icon = "grid")
     Row(horizontalArrangement = Arrangement.spacedBy(PosDims.gap), verticalAlignment = Alignment.CenterVertically) {
         PosTextField(ui.keyword, c::keyword, Modifier.width(220.dp), hint = stringResource(R.string.fnb_dine_find_table), leadingIcon = "search")
         if (ui.keyword.isBlank() && b.areas.size > 1) SegmentedControl(b.areas, b.areas.indexOf(b.areaOr(ui.area)).coerceAtLeast(0), { c.area(b.areas[it]) }, Modifier.weight(1f))

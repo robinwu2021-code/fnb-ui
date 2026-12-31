@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,5 +47,10 @@ class DineDemoTest {
         ui.waitFor("收款方式"); ui.waitFor("炸醬麵 ×2"); ui.shot("dine-pay"); ui.pickCash(); ui.tap("剛好"); ui.tap("確認收現金 NT$418")
         ui.waitFor("完成"); ui.waitFor("炸醬麵 ×2"); ui.shot("dine-paid"); ui.tap("完成")
         ui.waitFor("桌台"); ui.waitUntil("2 號桌待清台", 6_000) { ui.onAllNodes(hasContentDescription("2 待清台")).fetchSemanticsNodes().isNotEmpty() }; ui.shot("dine-after-pay")
+    }
+
+    @Test fun `套餐只有外带不能点 才写外带`() {
+        ui.waitFor("外帶 6"); ui.tap("外帶 6"); ui.waitFor("外帶點餐"); ui.tap("外帶點餐"); ui.waitFor("套餐"); ui.tap("套餐")
+        ui.waitFor("外帶不能點這道"); assertFalse(ui.shows("暫時不能點"))
     }
 }

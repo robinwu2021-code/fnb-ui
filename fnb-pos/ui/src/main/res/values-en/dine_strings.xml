@@ -530,4 +530,15 @@
     <string name="fnb_dine_ord_rf_none">This refund did not go through: %1$s. Check the order before refunding again</string>
     <string name="fnb_dine_ord_rf_sent">Sent at</string>
     <string name="fnb_dine_ord_rf_given">This was already refunded last time. The cash may have been given to the customer, so check first</string>
+    <string name="fnb_dine_no_station">%1$s: no kitchen station yet, so nothing was sent. Assign one under Stations on the handheld, then send again</string>
+    <string name="fnb_dine_menu_empty">Nothing to order right now\nThe menu and opening hours are set on the handheld</string>
+    <string name="fnb_dine_cat_empty">No dishes in this category right now. Pick another one</string>
+    <string name="fnb_dine_tables_none">This store has no tables yet\nAdd tables on the handheld</string>
+    <string name="fnb_dine_barred">Not available right now</string>
+    <string name="fnb_dine_kept">Your unsent dishes from last time are still here</string>
+    <string name="fnb_dine_kept_clear">Clear</string>
+    <string name="fnb_dine_unsent_left">%1$d not sent to the kitchen yet. Tap Add dishes to continue</string>
+    <string name="fnb_dine_pick_barred">Not available now</string>
+    <string name="fnb_dine_pick_barred_n">%1$d not available now. Remove to send the rest</string>
+    <string name="fnb_dine_see_picks">View picks: %1$d</string>
 </resources>

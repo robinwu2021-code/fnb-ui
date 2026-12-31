@@ -38,6 +38,7 @@ import ai.neargo.pos.fnb.ui.dine.MissingNotice
 import ai.neargo.pos.fnb.ui.dine.canCollect
 import ai.neargo.pos.fnb.ui.dine.canReview
 import ai.neargo.pos.fnb.ui.dine.guarded
+import ai.neargo.pos.fnb.ui.dine.menu.MenuDrafts
 import ai.neargo.pos.fnb.ui.dine.regroup.GiftSheet
 import ai.neargo.pos.fnb.ui.dine.regroup.rememberGiftSheet
 import ai.neargo.pos.fnb.ui.dine.tone
@@ -119,6 +120,8 @@ private fun TableNotices(s: TableScene) {
         o.prepay -> PosNotice(stringResource(R.string.fnb_dine_prepay_note))
         else -> LockNotice(c.writeLock ?: planWriteLock(Feature.FNB_ORDERING))
     }
+    val unsent = koinInject<MenuDrafts>().unsent(c.tableId, s.b)
+    if (unsent > 0 && !o.paid) PosNotice(stringResource(R.string.fnb_dine_unsent_left, unsent), tone = Tone.Warn, icon = "note")
     if (o.unsettled && !o.paid) PosNotice(stringResource(R.string.fnb_dine_unsettled), tone = Tone.Warn, icon = "clock", actionText = reload, onAction = { c.reload() })
     if (o.linesMissing) PosNotice(stringResource(R.string.fnb_dine_lines_missing), tone = Tone.Warn, actionText = reload, onAction = { c.reload() })
     val returns = ReturnRules.of(s.b, c.tableId); val short = returns.count { it.shortage }

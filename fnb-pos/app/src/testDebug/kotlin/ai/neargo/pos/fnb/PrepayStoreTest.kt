@@ -31,4 +31,10 @@ class PrepayStoreTest {
         ui.tap("炸醬麵"); ui.waitFor("加入 NT$150"); ui.tap("加入 NT$150")
         ui.waitFor("下單 NT$150"); ui.tap("下單 NT$150"); ui.waitFor("收款 NT$150"); ui.shot("dine-prepay")
     }
+
+    @Test fun `先付点到一半退出来 菜还在 下单后就不留`() {
+        ui.tapTable(" 空桌"); ui.pickNoodle(); ui.waitFor("下單 NT$150"); ui.tap("返回"); ui.waitFor("更多工作")
+        ui.tapTable(" 空桌"); ui.waitFor("上次沒送出的菜還在"); ui.tapWhenOn("下單 NT$150"); ui.waitFor("收款 NT$150")
+        ui.sysBack(); ui.waitFor("更多工作"); ui.tap("桌台"); ui.tapTable(" 空桌"); ui.waitFor("點左邊的菜加進來")
+    }
 }

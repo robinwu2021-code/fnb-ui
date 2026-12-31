@@ -530,4 +530,15 @@
     <string name="fnb_dine_ord_rf_none">لم يتم هذا الاسترداد: %1$s. راجع الطلب قبل إعادة الاسترداد</string>
     <string name="fnb_dine_ord_rf_sent">وقت الإرسال</string>
     <string name="fnb_dine_ord_rf_given">تم هذا الاسترداد في المرة السابقة. ربما سُلِّم النقد للعميل، فتحقق أولًا</string>
+    <string name="fnb_dine_no_station">%1$s: لم تُحدَّد له محطة تحضير، ولم يُرسل شيء. حدّد المحطة من الجهاز المحمول ثم أعد الإرسال</string>
+    <string name="fnb_dine_menu_empty">لا توجد أطباق متاحة للطلب الآن\nتُضبط القائمة وساعات العمل من الجهاز المحمول</string>
+    <string name="fnb_dine_cat_empty">لا توجد أطباق في هذه الفئة الآن، اختر فئة أخرى</string>
+    <string name="fnb_dine_tables_none">لا توجد طاولات في هذا المتجر بعد\nأضف الطاولات من الجهاز المحمول</string>
+    <string name="fnb_dine_barred">غير متاح حاليًا</string>
+    <string name="fnb_dine_kept">الأطباق التي لم تُرسل في المرة السابقة ما زالت هنا</string>
+    <string name="fnb_dine_kept_clear">مسح</string>
+    <string name="fnb_dine_unsent_left">لم يُرسل %1$d إلى المطبخ بعد. اضغط «إضافة أطباق» للمتابعة</string>
+    <string name="fnb_dine_pick_barred">غير متاح الآن</string>
+    <string name="fnb_dine_pick_barred_n">%1$d غير متاح الآن. أزله لإرسال الباقي</string>
+    <string name="fnb_dine_see_picks">عرض المختار: %1$d</string>
 </resources>

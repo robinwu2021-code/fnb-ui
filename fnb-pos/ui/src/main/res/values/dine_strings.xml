@@ -530,4 +530,15 @@
     <string name="fnb_dine_ord_rf_none">這筆沒有退成：%1$s。請回訂單看清楚再重新退</string>
     <string name="fnb_dine_ord_rf_sent">送出時間</string>
     <string name="fnb_dine_ord_rf_given">這筆上次就退好了。現金可能已經給過客人，請先確認</string>
+    <string name="fnb_dine_no_station">%1$s 還沒分出品站，沒有送廚。請先在手持的「出品站」分好，再送一次</string>
+    <string name="fnb_dine_menu_empty">現在沒有可以點的菜\n菜單和營業時間在手持上設定</string>
+    <string name="fnb_dine_cat_empty">這個分類現在沒有菜，請選別的分類</string>
+    <string name="fnb_dine_tables_none">這家店還沒有桌台\n桌台在手持上新增</string>
+    <string name="fnb_dine_barred">暫時不能點</string>
+    <string name="fnb_dine_kept">上次沒送出的菜還在</string>
+    <string name="fnb_dine_kept_clear">清掉</string>
+    <string name="fnb_dine_unsent_left">還有 %1$d 道點了沒送廚，按「加菜」接著送</string>
+    <string name="fnb_dine_pick_barred">現在點不了</string>
+    <string name="fnb_dine_pick_barred_n">有 %1$d 道現在點不了，拿掉才能送</string>
+    <string name="fnb_dine_see_picks">看已選 %1$d</string>
 </resources>

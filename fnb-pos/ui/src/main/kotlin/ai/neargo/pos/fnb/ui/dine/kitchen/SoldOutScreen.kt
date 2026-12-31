@@ -64,7 +64,7 @@ private fun SoldOutPick(c: MenuAdminController, b: DineBoard, busy: Boolean) {
     var find by rememberSaveable { mutableStateOf("") }
     PosTextField(find, { find = it }, hint = stringResource(R.string.fnb_dine_find_dish), leadingIcon = "search")
     val list = c.available(b).filter { find.isBlank() || it.name.contains(find.trim(), ignoreCase = true) }
-    if (list.isEmpty()) return EmptyState(stringResource(R.string.fnb_dine_no_match), icon = "search")
+    if (list.isEmpty()) return EmptyState(stringResource(if (b.menu.isEmpty()) R.string.fnb_dine_menu_empty else R.string.fnb_dine_no_match), icon = if (b.menu.isEmpty()) "note" else "search")
     PosText(stringResource(R.string.fnb_dine_so_tap), TextRole.Caption)
     ChipFlow { list.forEach { d -> PosChip(d.name, false, { if (!busy) c.markSoldOut(d) }, enabled = !busy) } }
 }
