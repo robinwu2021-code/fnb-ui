@@ -20,6 +20,28 @@ class Bill(val lines: List<CartLine>, val total: Money, val staffName: String, v
     fun ownCart() = CartStore().also { if (dine != null) putDineCharge(it, dine) else it.addAmount(total, null) }
 }
 
+/** 收款台还在等的就是餐饮的 [c]：同一张门店订单，或同一张桌 */
+internal fun PayStep.waitsFor(c: DineCharge): Boolean {
+    val on = when (this) {
+        is PayStep.Choose -> bill
+        is PayStep.Scan -> from.bill
+        is PayStep.Show -> from.bill
+        is PayStep.Closing, is PayStep.Paid, PayStep.Amount -> null
+    }?.dine ?: return false
+    return on == c || c.shopOrder?.equals(on.shopOrder) == true || c.tableOf?.equals(on.tableOf) == true
+}
+
+private val DineCharge.shopOrder: String? get() = when (this) {
+    is DineCharge.Table -> storeOrderNo
+    is DineCharge.Split -> storeOrderNo
+    is DineCharge.Prepaid -> storeOrderNo
+    is DineCharge.Unpaid -> storeOrderNo
+    is DineCharge.Postpaid -> storeOrderNo
+    is DineCharge.TakeoutOrder -> null
+}
+
+private val DineCharge.tableOf: String? get() = when (this) { is DineCharge.Table -> tableId; is DineCharge.Split -> tableId; else -> null }
+
 /** 送给收款接口的一律是原来那几行：[Bill.ownCart] 里的行号从头编，会和别的单撞号 */
 class BillPayments(private val api: PaymentApi, private val bill: Bill) : PaymentApi by api {
     override suspend fun scanCode(lines: List<CartLine>, total: Money, code: String, idempotencyKey: String): AppResult<PaidOrder> = api.scanCode(bill.lines, total, code, idempotencyKey)

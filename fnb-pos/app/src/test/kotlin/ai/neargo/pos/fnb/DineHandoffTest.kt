@@ -92,6 +92,17 @@ class DineHandoffTest {
         ui.await("登出后记回") { "CK-1" in dine.unpaidPaid.value }
     }
 
+    @Test fun `码还在等时再按收款回到那张码，别桌的说清楚`() {
+        ui.enterStore(); val a1 = unpaid(1, 350); hand(a1); ui.runOnUiThread { desk.pick(PadMethod.Show); desk.go() }
+        ui.await("码出来了") { (desk.ui.value.step as? PayStep.Show)?.c?.stage?.value == QrStage.Waiting }
+        val me = koin.get<StaffSession>().current.value!!; val shown = desk.ui.value.step; var opened = 0; var held = 0
+        ui.runOnUiThread { desk.enter(me.id, me.name); koin.get<DineTill>().collect(a1, me, {}, {}, { held++ }) { opened++ } }
+        ui.waitForIdle()
+        assertEquals("同一笔翻回收款页", 1 to 0, opened to held); assertEquals("还是原来那张码", shown, desk.ui.value.step)
+        ui.runOnUiThread { koin.get<DineTill>().collect(unpaid(2, 200), me, {}, {}, { held++ }) { opened++ } }; ui.waitForIdle()
+        assertEquals("别桌先告诉店员上一笔没结束", 1 to 1, opened to held); assertEquals(shown, desk.ui.value.step)
+    }
+
     @Test fun `晚到的上一桌不记在下一桌头上`() {
         ui.enterStore(); till.slowMs = 1_500; hand(unpaid(1, 350)); payCash(350)
         ui.await("送出了") { till.records.size == 1 }
@@ -123,10 +134,10 @@ class DineHandoffTest {
         val scope = CoroutineScope(Dispatchers.Main.immediate)
         val handing = DineTill(desk, DineCheckout(slow, scope), cart, koin.get(), koin.get(), scope) { koin.get<StoreScope>().storeNo }
         val me = koin.get<StaffSession>().current.value!!
-        ui.runOnUiThread { handing.collect(a1, me, {}, {}) { opened = true } }
+        ui.runOnUiThread { handing.collect(a1, me, {}, {}, {}) { opened = true } }
         toStore("信義店"); ui.runOnUiThread { gate.complete(Unit) }; ui.waitForIdle()
         assertFalse("不翻到收款页", opened); assertEquals(PayStep.Amount, desk.ui.value.step); assertTrue(cart.state.value.lines.isEmpty())
-        toStore("西門店"); ui.runOnUiThread { handing.collect(a1, me, {}, {}) { opened = true } }
+        toStore("西門店"); ui.runOnUiThread { handing.collect(a1, me, {}, {}, {}) { opened = true } }
         ui.await("换回来照样能收") { opened }; assertNotNull(choose)
     }
 }
