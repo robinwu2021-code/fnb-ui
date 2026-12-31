@@ -156,7 +156,7 @@
     <string name="fnb_dine_no_match">لا توجد أطباق مطابقة</string>
     <string name="fnb_dine_menu_empty">لا توجد أطباق متاحة الآن. تأكد من نشر القائمة وأنها ضمن أوقات التقديم</string>
     <string name="fnb_dine_soldout">نفد</string>
-    <string name="fnb_dine_counter_only">غير متاح للسفري</string>
+    <string name="fnb_dine_counter_only">غير متاح حاليًا</string>
     <string name="fnb_dine_left_n">بقي %1$d</string>
     <string name="fnb_dine_has_options">له خيارات</string>
     <string name="fnb_dine_from">من %1$s</string>

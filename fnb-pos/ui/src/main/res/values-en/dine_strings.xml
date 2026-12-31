@@ -156,7 +156,7 @@
     <string name="fnb_dine_no_match">No matching dishes</string>
     <string name="fnb_dine_menu_empty">Nothing to order right now. Check that a menu is published and within its serving hours</string>
     <string name="fnb_dine_soldout">Sold out</string>
-    <string name="fnb_dine_counter_only">Not available for takeaway</string>
+    <string name="fnb_dine_counter_only">Not available right now</string>
     <string name="fnb_dine_left_n">%1$d left</string>
     <string name="fnb_dine_has_options">Has options</string>
     <string name="fnb_dine_from">from %1$s</string>

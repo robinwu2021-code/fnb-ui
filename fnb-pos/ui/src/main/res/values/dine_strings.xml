@@ -156,7 +156,7 @@
     <string name="fnb_dine_no_match">找不到這道菜</string>
     <string name="fnb_dine_menu_empty">現在沒有菜可以點。請確認菜單已經發布，而且在供應時間內</string>
     <string name="fnb_dine_soldout">已沽清</string>
-    <string name="fnb_dine_counter_only">外帶不能點這道</string>
+    <string name="fnb_dine_counter_only">暫時不能點</string>
     <string name="fnb_dine_left_n">剩 %1$d 份</string>
     <string name="fnb_dine_has_options">可選規格口味</string>
     <string name="fnb_dine_from">%1$s 起</string>
