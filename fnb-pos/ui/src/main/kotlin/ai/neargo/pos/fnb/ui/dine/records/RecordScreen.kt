@@ -6,7 +6,6 @@ import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.designsystem.components.PosListItem
 import ai.neargo.pos.core.designsystem.components.PosText
 import ai.neargo.pos.core.designsystem.components.TextRole
-import ai.neargo.pos.core.designsystem.wide.WideWorkbench
 import ai.neargo.pos.feature.dine.R as DineR
 import ai.neargo.pos.feature.dine.RecordActor
 import ai.neargo.pos.feature.dine.RecordOf
@@ -18,21 +17,18 @@ import ai.neargo.pos.feature.dine.of
 import ai.neargo.pos.core.common.value
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.kit.ListCard
-import ai.neargo.pos.fnb.ui.kit.LoadPane
 import ai.neargo.pos.fnb.ui.kit.MoreButton
-import ai.neargo.pos.fnb.ui.kit.PageColumn
-import ai.neargo.pos.fnb.ui.kit.PaneColumn
 import ai.neargo.pos.fnb.ui.kit.SideHint
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
+import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 
 /** 看哪一张单的操作纪录 */
@@ -46,12 +42,11 @@ internal fun RecordScreen(key: RecordKey, onBack: () -> Unit) {
     val online = rememberOnline()
     if (online) ReloadOnResume(key) { c.reload() }
     val load by c.load.collectAsState(); val busy by c.busy.collectAsState()
-    WideWorkbench(side = { SideHint(R.string.fnb_dine_log_hint, "list") }, summary = { }) {
-        PageColumn(key.title(), onBack) {
-            if (!online) return@PageColumn EmptyState(stringResource(DineR.string.dine_record_offline), icon = "wifix")
-            LoadPane(load, { c.reload() }) { load.value?.let { s -> PaneColumn(Modifier.fillMaxSize()) { RecordList(s, busy, c::more) } } }
-        }
-    }
+    ListDetailPage(
+        PageHead(key.title(), onBack), load, { c.reload() },
+        stop = if (online) null else ({ EmptyState(stringResource(DineR.string.dine_record_offline), icon = "wifix") }),
+        empty = { SideHint(R.string.fnb_dine_log_hint, "list") },
+    ) { load.value?.let { s -> RecordList(s, busy, c::more) } }
 }
 
 @Composable

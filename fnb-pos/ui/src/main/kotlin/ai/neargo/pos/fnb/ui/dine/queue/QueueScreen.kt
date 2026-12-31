@@ -40,8 +40,9 @@ import ai.neargo.pos.fnb.ui.dine.DineStep
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.LoadPane
 import ai.neargo.pos.fnb.ui.kit.SideHint
-import ai.neargo.pos.fnb.ui.kit.SidePage
 import ai.neargo.pos.fnb.ui.kit.SmallChip
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
+import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.kit.rememberStaffName
 import ai.neargo.pos.starter.rememberController
@@ -77,8 +78,11 @@ internal fun QueueScreen(nav: DineNav) {
     rememberPlanRevision()
     val blocked = if (online) c.blocked() else DineQueueController.OFFLINE
     val s = load.value?.let { QueueScene(c, it, ui, blocked, busy) { id -> nav.go(DineStep.Menu, id) } }
-    SidePage(stringResource(R.string.fnb_dine_queue), nav::floor, load, { c.reload() }, side = { if (s != null) QueueSide(s) }, buttons = { if (s != null) QueueButtons(s) }) {
-        if (s == null) return@SidePage
+    ListDetailPage(
+        PageHead(stringResource(R.string.fnb_dine_queue), nav::floor), load, { c.reload() },
+        side = { if (s != null) QueueSide(s) }, buttons = { if (s != null) QueueButtons(s) },
+    ) {
+        if (s == null) return@ListDetailPage
         if (blocked != null) PosNotice(blocked, tone = Tone.Warn, icon = if (online) "lock" else "wifix")
         else if (stale) PosNotice(stringResource(R.string.fnb_dine_q_stale), tone = Tone.Warn)
         QueueList(s)

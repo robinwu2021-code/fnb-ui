@@ -39,10 +39,11 @@ import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.DineNav
 import ai.neargo.pos.fnb.ui.dine.guarded
 import ai.neargo.pos.fnb.ui.dine.rememberApprove
-import ai.neargo.pos.fnb.ui.kit.SidePage
 import ai.neargo.pos.fnb.ui.kit.UnsureCheck
 import ai.neargo.pos.fnb.ui.kit.WhyField
 import ai.neargo.pos.fnb.ui.kit.WhyOther
+import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
+import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.kit.rememberSay
 import ai.neargo.pos.fnb.ui.kit.rememberStaffName
@@ -78,15 +79,23 @@ internal fun RegroupPage(nav: DineNav, table: String, kind: RegroupKind, text: R
     val s = if (b != null && o != null) RegroupScene(c, b, o, ui) else null
     val stop = if (s != null && kind == RegroupKind.Merge) RegroupRules.stop(s.b, table, s.o) else null
     val ready = s != null && !s.o.settling && !s.o.linesMissing && stop == null
-    SidePage(text.title, { nav.select(table) }, load, { c.reload() }, side = { if (s != null && ready) side(s) }, buttons = {
-        if (s != null && ready) PosButton(if (ui.unsure) stringResource(DineR.string.dine_regroup_recheck) else text.go(s), c::submit, Modifier.fillMaxWidth(), enabled = rememberOnline(), loading = busy)
-    }) {
+    ListDetailPage(
+        PageHead(text.title, { nav.select(table) }), load, { c.reload() },
+        side = { if (s != null && ready) side(s) }, buttons = { if (s != null && ready) RegroupGo(s, text, busy) },
+    ) {
         RegroupNotices(c, s)
         if (s == null) EmptyState(stringResource(R.string.fnb_dine_table_gone), icon = "grid") else if (ready || stop != null) main(s)
     }
     if (ui.unsureOpen) PosSheet(c::closeUnsure, title = text.title) {
         UnsureCheck(text.unsure, stringResource(DineR.string.dine_regroup_recheck), busy, onAgain = c::submit)
     }
+}
+
+/** 右栏最下面那一颗：送出；结果不明时改成再确认 */
+@Composable
+private fun RegroupGo(s: RegroupScene, text: RegroupText, busy: Boolean) {
+    val word = if (s.ui.unsure) stringResource(DineR.string.dine_regroup_recheck) else text.go(s)
+    PosButton(word, s.c::submit, Modifier.fillMaxWidth(), enabled = rememberOnline(), loading = busy)
 }
 
 @Composable
