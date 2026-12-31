@@ -26,7 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
-/** 我在这家店能做什么：直接问权限那一套，和按钮的判断一致。第 2 批起首页换成桌台，这里移到员工页 */
+/** 我在这家店能做什么：直接问权限那一套，和按钮的判断一致 */
 @Composable
 internal fun PermissionList() = LazyVerticalGrid(
     GridCells.Adaptive(300.dp), Modifier.fillMaxSize(),

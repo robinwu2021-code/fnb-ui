@@ -8,7 +8,7 @@ import okhttp3.mockwebserver.RecordedRequest
 import java.util.Base64
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** 只回第 1 批用到的接口；格式照脚手架的解码写。资料都是编的 */
+/** 格式照脚手架的解码写。资料都是编的 */
 class FakeServer : Dispatcher() {
     val web = MockWebServer().also { it.dispatcher = this }
     val seen = CopyOnWriteArrayList<RecordedRequest>()
