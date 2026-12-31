@@ -1,4 +1,4 @@
-package ai.neargo.pos.fnb.ui.dine
+package ai.neargo.pos.fnb.ui.kit.biz
 
 import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.fnb.ui.R

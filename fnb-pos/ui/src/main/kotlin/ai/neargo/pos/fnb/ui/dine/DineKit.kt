@@ -3,29 +3,24 @@ package ai.neargo.pos.fnb.ui.dine
 import ai.neargo.pos.core.access.WorkActions
 import ai.neargo.pos.core.access.allows
 import ai.neargo.pos.core.common.NetworkStatus
-import ai.neargo.pos.core.designsystem.components.PosNotice
-import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.ui.rememberAccess
 import ai.neargo.pos.feature.dine.BoardHolder
 import ai.neargo.pos.feature.dine.DineApprove
-import ai.neargo.pos.fnb.ui.staff.LocalGate
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.core.access.offers
 import ai.neargo.pos.feature.dine.DineActions
 import ai.neargo.pos.feature.dine.DineBoard
 import ai.neargo.pos.feature.dine.DineCheckout
 import ai.neargo.pos.feature.dine.DineDevice
 import ai.neargo.pos.feature.dine.DinePart
-import ai.neargo.pos.feature.dine.LineState
 import ai.neargo.pos.feature.dine.TableGuard
-import ai.neargo.pos.feature.dine.TableState
-import ai.neargo.pos.fnb.ui.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
+import ai.neargo.pos.fnb.ui.kit.biz.MissingNotice as bizMissingNotice
 
 /** 有一种收款权限就能收；服务员不能，结帐只能发起 */
 @Composable
@@ -43,38 +38,12 @@ internal fun <T : BoardHolder<*>> T.guarded(): T {
     return this
 }
 
-/** 看板有一部分没读到：说清楚是哪一部分，别当成没有 */
+/*
+ * 临时：提示条挪到 kit/biz 了。点菜页（dine/menu/MenuScreen.kt）还照旧名字引用，那个包这一轮归点餐改版的会话、这边不能改，
+ * 所以原来的名字先留一份转过去。MenuScreen 的 import 换成 ai.neargo.pos.fnb.ui.kit.biz.MissingNotice 之后，删掉这一个。
+ */
 @Composable
-internal fun MissingNotice(b: DineBoard, part: DinePart) {
-    if (part in b.missing) PosNotice(stringResource(R.string.fnb_dine_missing, part.label), tone = Tone.Warn, icon = "wifix")
-}
-
-@Composable
-internal fun TableState.word(): String = stringResource(when (this) {
-    TableState.Free -> R.string.fnb_dine_st_free
-    TableState.Dining -> R.string.fnb_dine_st_dining
-    TableState.Bill -> R.string.fnb_dine_st_bill
-    TableState.Settling -> R.string.fnb_dine_st_settling
-    TableState.Reserved -> R.string.fnb_dine_st_reserved
-    TableState.Cleaning -> R.string.fnb_dine_st_cleaning
-    TableState.Prepaid -> R.string.fnb_dine_st_prepaid
-})
-
-internal val TableState.tone: Tone get() = when (this) {
-    TableState.Free, TableState.Cleaning -> Tone.Neutral
-    TableState.Dining, TableState.Reserved, TableState.Prepaid -> Tone.Ok
-    TableState.Bill, TableState.Settling -> Tone.Warn
-}
-
-@Composable
-internal fun LineState.word(): String = stringResource(when (this) {
-    LineState.Held -> R.string.fnb_dine_ln_held
-    LineState.Wait -> R.string.fnb_dine_ln_wait
-    LineState.Cooking -> R.string.fnb_dine_ln_cooking
-    LineState.Ready -> R.string.fnb_dine_ln_ready
-    LineState.Served -> R.string.fnb_dine_ln_served
-    LineState.Void -> R.string.fnb_dine_ln_void
-})
+internal fun MissingNotice(b: DineBoard, part: DinePart) = bizMissingNotice(b, part)
 
 /** 打折、免服务费要店长当场授权 */
 @Composable

@@ -1,7 +1,7 @@
 package ai.neargo.pos.fnb.ui.dine.kitchen
 
 import ai.neargo.pos.core.ui.ReloadOnResume
-import ai.neargo.pos.fnb.ui.dine.MissingNotice
+import ai.neargo.pos.fnb.ui.kit.biz.MissingNotice
 import ai.neargo.pos.fnb.ui.dine.canReview
 import ai.neargo.pos.fnb.ui.kit.biz.KitchenActions
 import ai.neargo.pos.fnb.ui.kit.biz.KitchenCard

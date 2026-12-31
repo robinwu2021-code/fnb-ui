@@ -14,7 +14,7 @@ import ai.neargo.pos.fnb.ui.kit.biz.tableTitle
 import ai.neargo.pos.fnb.ui.dine.DineStep
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.SheetScroll
-import ai.neargo.pos.fnb.ui.staff.LocalGate
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue

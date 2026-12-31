@@ -34,10 +34,10 @@ import ai.neargo.pos.feature.dine.tableId
 import ai.neargo.pos.feature.printer.agent.where
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.DineNav
-import ai.neargo.pos.fnb.ui.dine.MissingNotice
 import ai.neargo.pos.fnb.ui.dine.canReview
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.SideHint
+import ai.neargo.pos.fnb.ui.kit.biz.MissingNotice
 import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
 import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.fnb.ui.kit.rememberNotify

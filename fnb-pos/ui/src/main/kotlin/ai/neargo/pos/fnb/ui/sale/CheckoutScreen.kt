@@ -6,7 +6,7 @@ import ai.neargo.pos.core.network.StoreScope
 import ai.neargo.pos.feature.auth.staff.StaffSession
 import ai.neargo.pos.feature.sale.UnsurePage
 import ai.neargo.pos.feature.shift.ShiftStore
-import ai.neargo.pos.fnb.ui.staff.LocalGate
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.glue.takesCashAt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider

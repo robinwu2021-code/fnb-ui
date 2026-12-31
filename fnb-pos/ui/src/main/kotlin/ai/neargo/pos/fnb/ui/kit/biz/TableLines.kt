@@ -17,7 +17,6 @@ import ai.neargo.pos.feature.dine.OrderLine
 import ai.neargo.pos.feature.dine.RoundGroup
 import ai.neargo.pos.feature.dine.TableOrder
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.dine.word
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource

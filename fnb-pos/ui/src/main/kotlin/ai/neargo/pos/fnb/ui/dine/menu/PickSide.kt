@@ -21,13 +21,13 @@ import ai.neargo.pos.feature.dine.DineFloorRules
 import ai.neargo.pos.feature.dine.DineRules
 import ai.neargo.pos.feature.dine.DishPick
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.dine.floor.lineSub
-import ai.neargo.pos.fnb.ui.dine.floor.tableTitle
-import ai.neargo.pos.fnb.ui.dine.floor.tag
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.LockNotice
 import ai.neargo.pos.fnb.ui.kit.SidePane
 import ai.neargo.pos.fnb.ui.kit.SmallChip
+import ai.neargo.pos.fnb.ui.kit.biz.lineSub
+import ai.neargo.pos.fnb.ui.kit.biz.tableTitle
+import ai.neargo.pos.fnb.ui.kit.biz.tag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -89,7 +89,7 @@ private fun SentLines(s: PickScene) {
     val o = s.order ?: return; val lines = o.lines.filter { it.live }
     if (lines.isEmpty()) return
     GroupTitle(stringResource(R.string.fnb_dine_sent_n, lines.sumOf { it.pick.qty }))
-    ListCard(lines) { l, divider -> LineRow(DineFloorRules.lineName(s.b.menu, l), qty = l.pick.qty, sub = lineSub(s.b, o, l), badge = l.tag(), divider = divider) }
+    ListCard(lines) { l, divider -> LineRow(DineFloorRules.lineName(s.b.menu, l), qty = l.pick.qty, sub = lineSub(s.b.menu, o, l), badge = l.tag(), divider = divider) }
 }
 
 @Composable

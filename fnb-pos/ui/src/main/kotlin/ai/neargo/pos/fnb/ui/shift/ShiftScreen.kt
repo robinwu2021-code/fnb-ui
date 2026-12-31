@@ -13,8 +13,8 @@ import ai.neargo.pos.feature.shift.ReviewNotes
 import ai.neargo.pos.feature.shift.ShiftCloser
 import ai.neargo.pos.feature.shift.ShiftStaff
 import ai.neargo.pos.feature.shift.UnavailableCardBatchApi
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.fnb.ui.kit.page.StepLoading
-import ai.neargo.pos.fnb.ui.staff.LocalGate
 import ai.neargo.pos.starter.rememberController
 import android.os.Build
 import androidx.compose.runtime.Composable

@@ -22,11 +22,11 @@ import ai.neargo.pos.feature.dine.OrderLine
 import ai.neargo.pos.feature.dine.TableSheet
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.DineStep
-import ai.neargo.pos.fnb.ui.dine.word
 import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.fnb.ui.kit.SheetScroll
 import ai.neargo.pos.fnb.ui.kit.SmallChip
-import ai.neargo.pos.fnb.ui.staff.LocalGate
+import ai.neargo.pos.fnb.ui.kit.biz.word
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState

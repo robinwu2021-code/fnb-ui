@@ -33,12 +33,12 @@ import ai.neargo.pos.fnb.ui.dine.DineLinks
 import ai.neargo.pos.fnb.ui.dine.DineNav
 import ai.neargo.pos.fnb.ui.dine.DineStep
 import ai.neargo.pos.fnb.ui.dine.FloorTab
-import ai.neargo.pos.fnb.ui.dine.MissingNotice
+import ai.neargo.pos.fnb.ui.kit.biz.MissingNotice
 import ai.neargo.pos.fnb.ui.dine.guarded
 import ai.neargo.pos.fnb.ui.dine.menu.PrepaidMenu
 import ai.neargo.pos.fnb.ui.dine.takeout.PrepaidPane
 import ai.neargo.pos.fnb.ui.dine.takeout.TakeoutPane
-import ai.neargo.pos.fnb.ui.dine.word
+import ai.neargo.pos.fnb.ui.kit.biz.word
 import ai.neargo.pos.fnb.ui.kit.LoadPane
 import ai.neargo.pos.fnb.ui.kit.LockNotice
 import ai.neargo.pos.fnb.ui.kit.SideHint

@@ -6,8 +6,8 @@ import ai.neargo.pos.core.access.PosAction
 import ai.neargo.pos.core.auth.PermissionSource
 import ai.neargo.pos.core.common.PermCodes
 import ai.neargo.pos.core.designsystem.theme.PosTheme
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.fnb.ui.staff.GrantPanelHost
-import ai.neargo.pos.fnb.ui.staff.LocalGate
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.test.junit4.createAndroidComposeRule

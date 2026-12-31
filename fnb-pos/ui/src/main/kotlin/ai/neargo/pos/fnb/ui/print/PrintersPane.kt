@@ -20,9 +20,9 @@ import ai.neargo.pos.feature.printer.icon
 import ai.neargo.pos.feature.printer.line
 import ai.neargo.pos.feature.printer.statusTag
 import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.fnb.ui.kit.TwoPanes
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
-import ai.neargo.pos.fnb.ui.staff.LocalGate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable

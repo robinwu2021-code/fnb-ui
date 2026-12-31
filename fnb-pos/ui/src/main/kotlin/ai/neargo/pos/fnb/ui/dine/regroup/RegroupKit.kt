@@ -39,6 +39,7 @@ import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.DineNav
 import ai.neargo.pos.fnb.ui.dine.guarded
 import ai.neargo.pos.fnb.ui.dine.rememberApprove
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.fnb.ui.kit.UnsureCheck
 import ai.neargo.pos.fnb.ui.kit.WhyField
 import ai.neargo.pos.fnb.ui.kit.WhyOther
@@ -47,7 +48,6 @@ import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.kit.rememberSay
 import ai.neargo.pos.fnb.ui.kit.rememberStaffName
-import ai.neargo.pos.fnb.ui.staff.LocalGate
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable

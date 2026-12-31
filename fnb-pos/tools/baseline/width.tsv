@@ -44,7 +44,6 @@
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/DinePay.kt	1
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/DineScreen.kt	3
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/DineTill.kt	2
-行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/DineWords.kt	8
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/check/BenefitsSheet.kt	12
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/check/CheckParts.kt	14
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/check/CheckScreen.kt	9
@@ -95,6 +94,7 @@
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/kit/Hooks.kt	1
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/kit/Pages.kt	2
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/kit/Parts.kt	8
+行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/kit/biz/DineWords.kt	8
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/login/ForgotPasswordScreen.kt	6
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/login/LoginPanels.kt	3
 行宽 超过 140 个字符	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/login/LoginScreen.kt	9
