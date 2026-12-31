@@ -115,7 +115,7 @@ private fun MenuByList() = MenuPage(entries, 1, {}) {
 }
 
 @Composable
-private fun MenuByHand() = MenuPage(menu = { MenuCard { Slots("menu：各项各有去处", 5) } }) {
+private fun MenuByHand() = MenuPage(menu = { MenuCard { Slots("menu：各项各有去处", 5) } }, inside = true) {
     Column(verticalArrangement = Arrangement.spacedBy(PosDims.gap)) { Slots("content", 3) }
 }
 
