@@ -1,0 +1,87 @@
+# 两遍测试之间本来就会变的地方，tools/screens.sh check 不看。
+# 一行一条：图名、范围、原因。范围是 y 的起止，那几行整行不看；* 是整张不比。
+# 没写原因的都是画面上跟着时钟走的字：现在的时间、经过的分钟数（抽看过十几张，其余按位置推断）。
+# 写了原因的是随机的号码，或截图那一刻画面还没停稳（提示条在不在、资料读完没有）。
+# 由 tools/screens.sh learn 追加，原因手写。版面改了以后行会挪位置：重新 learn，再把对不上的旧条目删掉。
+# 2026-12-31 按 d2039ea 连跑四遍测试得出。时序造成的那几条不保证列全，再遇到就 learn 进来。
+day-end 369-415
+day-end-done 175-223
+day-end-done 369-415
+dine-after-pay 542-587
+dine-floor 262-307
+dine-floor 542-587
+dine-kitchen 382-445
+dine-kitchen 692-755
+dine-menu-offline 751-799  随机的追踪号
+dine-notices 396-438
+dine-notices 522-564
+dine-notices 648-690
+dine-open 156-199  「更多工作」的数量有时还没读完
+dine-open 542-587
+dine-paid 760-805
+dine-pass 456-501
+dine-prepay 428-473
+dine-prepay 640-695  菜名有时还没读到，先显示缩写
+dine-prepay 1332-1459  「撤單」按钮有时还没出来
+dine-sent 156-199  「更多工作」的数量有时还没读完
+dine-sent 328-373
+dine-sent 542-587
+dine-settling 874-977  「取消結帳」有时还在载入
+dine-settling 1498-1552  收款按钮有时还在转圈
+dine-usage 509-556
+dine-usage 635-682
+dine-usage 761-808
+dine-usage 887-934
+dine-usage 1013-1060
+dine-usage 1139-1185
+host-missed 206-253
+host-missed 656-703
+host-missed 1008-1055
+host-reprint 206-253
+host-status 248-290  假打印机的随机端口
+ord-refunds 311-352
+plan-open 640-685
+plan-table 156-199
+plan-table 263-306
+plan-table 542-587
+print-check 347-394
+print-confirm 203-290  假打印机的随机端口
+print-printers 203-290  假打印机的随机端口
+print-queue-failed 475-522
+print-queue-failed 637-684
+print-queue-unknown 347-394
+real-day 175-223
+real-day 369-415
+real-report 288-335
+real-report 1204-1331  「日結」按钮有时还没出来
+return-list-old 407-454
+return-list-tag 407-454
+return-unsure 407-454
+rf-order-unsure 311-356
+rf-order-unsure 748-790
+rf-order-unsure 878-920
+rf-quick 311-356
+rf-quick 744-786
+rf-shift 1314-1459  上一步的提示条有时还在
+rf-single-done 311-353
+rf-unsure 312-355
+rf-upgraded 312-355
+sale-left-paid 137-185
+sale-left-qr 140-183
+sale-next-strip 140-183
+sale-paid 989-1034
+sale-qr-left-cash 140-183
+sale-qr-left-done 551-594
+sale-qr-paid 760-805
+sale-recorded 548-596
+sale-recorded-strip 140-183
+sale-scan-paid 760-805
+shift-after-login 291-333
+shift-hold-done 291-333
+shift-lost 1353-1459  提示条有时已经消失
+shift-offline *  离线提示有时还没出来，出来后右栏整个往下挪
+shift-recovered 291-333
+shift-recovered 1353-1459  提示条有时已经消失
+shift-report 288-335
+shift-report-800 288-335
+shift-report-print 288-335

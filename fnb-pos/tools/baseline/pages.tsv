@@ -1,0 +1,5 @@
+# 规则	位置	数量。由 tools/check.py --write 生成，不要手改
+页面：写死字号	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/kitchen/KitchenCard.kt	1
+页面：写死色值	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/kitchen/KitchenCard.kt	1
+页面：写死色值	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/staff/GrantPanel.kt	1
+页面：页面自配字体	ui/src/main/kotlin/ai/neargo/pos/fnb/ui/dine/kitchen/KitchenCard.kt	2

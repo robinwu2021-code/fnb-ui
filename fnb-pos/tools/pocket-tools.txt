@@ -1,0 +1,5 @@
+# Pocket 仓库里的检查脚本各取哪个提交。两栏：脚本名、提交，用空格分开。
+# 没写在这里的，和脚手架同一个提交（scaffold.version）。
+# 只有脚手架固定的版本里还没有的脚本才写在这里；脚手架升到带这个脚本的版本后，把那一行删掉。
+# 改完重跑 tools/fetch-scaffold.sh。
+check_string_keys.py 61f88e38cc85b0ec8cc6df5d024ab9820de0ac33

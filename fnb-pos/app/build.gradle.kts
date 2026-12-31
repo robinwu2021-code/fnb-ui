@@ -42,4 +42,11 @@ dependencies {
 tasks.withType<Test>().configureEach {
     jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
     maxParallelForks = 4   // 每个测试类一个进程，互不影响
+    // 测试存的画面（PadHarness 的 shot）给 tools/screens.sh 比对用：每次先清掉，留下的就是这一遍的；
+    // 算进任务的产出，结果从缓存取回时画面也跟着回来。只挂调试这一个任务，免得两个任务写同一个目录
+    if (name == "testDebugUnitTest") {
+        val screens = layout.buildDirectory.dir("screens")
+        outputs.dir(screens)
+        doFirst { screens.get().asFile.deleteRecursively() }
+    }
 }
