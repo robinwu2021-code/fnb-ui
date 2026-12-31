@@ -13,6 +13,7 @@
     <string name="fnb_dine_prepaid_n">先付單 %1$d</string>
     <string name="fnb_dine_find_table">搜尋桌號</string>
     <string name="fnb_dine_no_table">沒有符合的桌台</string>
+    <string name="fnb_dine_floor_empty">還沒有桌台。請先在手機版建立桌台</string>
     <string name="fnb_dine_pick_table">點左邊一張桌，這裡看桌單</string>
     <string name="fnb_dine_reopened">%1$s 桌的結帳已取消，可以再加菜</string>
     <string name="fnb_dine_st_free">空桌</string>
@@ -153,6 +154,7 @@
     <string name="fnb_dine_find_dish">菜名、拼音首字或編號</string>
     <string name="fnb_dine_soldout_missing">沽清資料讀不到，可能有菜已經賣完</string>
     <string name="fnb_dine_no_match">找不到這道菜</string>
+    <string name="fnb_dine_menu_empty">現在沒有菜可以點。請確認菜單已經發布，而且在供應時間內</string>
     <string name="fnb_dine_soldout">已沽清</string>
     <string name="fnb_dine_counter_only">外帶不能點這道</string>
     <string name="fnb_dine_left_n">剩 %1$d 份</string>
