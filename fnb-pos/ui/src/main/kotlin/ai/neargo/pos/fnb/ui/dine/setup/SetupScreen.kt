@@ -10,8 +10,6 @@ import ai.neargo.pos.feature.dine.DineActions
 import ai.neargo.pos.feature.dine.DineTableQrRepository
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.kit.page.MenuEntry
-import ai.neargo.pos.fnb.ui.kit.page.MenuMark
-import ai.neargo.pos.fnb.ui.kit.page.MenuNarrow
 import ai.neargo.pos.fnb.ui.kit.page.MenuPage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,7 +43,7 @@ fun DineSetupScreen() {
     val tabs = setupTabs(); var at by rememberSaveable { mutableIntStateOf(0) }
     val tab = tabs.getOrNull(at.coerceAtMost(tabs.lastIndex)) ?: return EmptyState(stringResource(R.string.fnb_dine_not_open), icon = "lock")
     val menu = tabs.map { MenuEntry(stringResource(it.title)) }
-    MenuPage(menu, tabs.indexOf(tab), { at = it }, MenuMark.Check, MenuNarrow.Card, scroll = false) {
+    MenuPage(menu, tabs.indexOf(tab), { at = it }) {
         when (tab) { SetupTab.Policy -> PolicyPane(); SetupTab.Notices -> NoticeRulesPane(); SetupTab.Qr -> TableQrPane() }
     }
 }

@@ -1,5 +1,6 @@
 package ai.neargo.pos.fnb
 
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
@@ -7,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,5 +52,12 @@ class DineWorkDemoTest {
     @Test fun `点餐设定三页`() {
         ui.toManage(); ui.tap("點餐設定"); ui.waitFor("內用付款"); ui.shot("dine-policy")
         ui.tap("提醒規則"); ui.waitFor("哪些事要提醒"); ui.shot("dine-rules"); ui.tap("桌碼"); ui.waitFor("更換後要馬上列印"); ui.shot("dine-qr")
+    }
+    @Test @Config(qualifiers = "zh-rTW-w800dp-h1280dp-port-xhdpi") fun `点餐设定窄屏选页在底部`() {
+        ui.toManage(); ui.tap("點餐設定"); ui.waitFor("內用付款")
+        val body = ui.onNodeWithText("內用付款").getUnclippedBoundsInRoot()
+        val tabs = ui.onNodeWithText("提醒規則").getUnclippedBoundsInRoot()
+        assertTrue("选页在内容下面：$body $tabs", tabs.top > body.bottom)
+        ui.tap("提醒規則"); ui.waitFor("哪些事要提醒"); ui.shot("dine-setup-800")
     }
 }
