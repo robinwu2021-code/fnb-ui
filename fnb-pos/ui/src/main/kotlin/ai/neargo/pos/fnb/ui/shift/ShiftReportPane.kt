@@ -7,14 +7,11 @@ import ai.neargo.pos.core.designsystem.components.LocalToastState
 import ai.neargo.pos.core.designsystem.components.PosButton
 import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosNotice
-import ai.neargo.pos.core.designsystem.components.PosSkeleton
 import ai.neargo.pos.core.designsystem.components.PosText
-import ai.neargo.pos.core.designsystem.components.SkeletonShape
 import ai.neargo.pos.core.designsystem.components.StatusCircle
 import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.theme.Pos
-import ai.neargo.pos.core.designsystem.theme.PosDims
 import ai.neargo.pos.core.model.Money
 import ai.neargo.pos.core.printing.Printing
 import ai.neargo.pos.core.text.R as PosR
@@ -28,15 +25,12 @@ import ai.neargo.pos.feature.shift.diffText
 import ai.neargo.pos.feature.shift.reasonText
 import ai.neargo.pos.feature.shift.signedText
 import ai.neargo.pos.core.designsystem.wide.LocalTwoPane
-import ai.neargo.pos.core.designsystem.wide.WideWorkbench
-import ai.neargo.pos.fnb.ui.kit.PaneColumn
-import ai.neargo.pos.fnb.ui.kit.SidePane
 import ai.neargo.pos.starter.rememberController
+import ai.neargo.pos.fnb.ui.kit.page.StepColumn
+import ai.neargo.pos.fnb.ui.kit.page.StepLoading
+import ai.neargo.pos.fnb.ui.kit.page.StepPage
 import ai.neargo.pos.fnb.ui.R
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,7 +51,7 @@ internal fun ShiftReportPane(exits: ShiftExits, onReread: (() -> Unit)? = null) 
     val c = rememberController { scope -> ShiftReportController(get(), getOrNull(), scope, { toast?.show(it) }, get()) }
     LaunchedEffect(c) { c.load() }
     val ui by c.ui.collectAsState()
-    if (!ui.loaded) return PosSkeleton(SkeletonShape.Detail)
+    if (!ui.loaded) return StepLoading()
     val r = ui.report.takeIf { onReread == null }
     val dayEnd = rememberDayEndReady()
     val buttons: @Composable ColumnScope.() -> Unit = {
@@ -65,12 +59,16 @@ internal fun ShiftReportPane(exits: ShiftExits, onReread: (() -> Unit)? = null) 
         if (canPrint && r != null) PosButton(stringResource(PosR.string.sh_report_print), c::print, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary, icon = "print", loading = ui.printing)
         PosButton(stringResource(PosR.string.sh_done_logout), exits.signOut, Modifier.fillMaxWidth())
     }
-    WideWorkbench(
-        side = { SidePane(buttons) { r?.let { Heading(it); CashCheck(it) } } },
-        summary = { Column(verticalArrangement = Arrangement.spacedBy(PosDims.gap), content = buttons) },
-    ) {
-        PaneColumn(Modifier.fillMaxSize()) {
-            if (r == null) PosNotice(stringResource(if (onReread != null) R.string.fnb_shift_lost else PosR.string.sh_report_none), tone = Tone.Warn, actionText = onReread?.let { stringResource(PosR.string.pos_retry) }, onAction = onReread ?: {}) else { if (!LocalTwoPane.current) { Heading(r); CashCheck(r) }; SalesCard(r); Methods(r); Pending(r) }
+    StepPage(side = { r?.let { Heading(it); CashCheck(it) } }, buttons = buttons) {
+        StepColumn {
+            if (r == null) PosNotice(
+                stringResource(if (onReread != null) R.string.fnb_shift_lost else PosR.string.sh_report_none), tone = Tone.Warn,
+                actionText = onReread?.let { stringResource(PosR.string.pos_retry) }, onAction = onReread ?: {},
+            ) else {
+                // 窄屏右栏收起：结帐的抬头和现金对帐改放在最上面
+                if (!LocalTwoPane.current) { Heading(r); CashCheck(r) }
+                SalesCard(r); Methods(r); Pending(r)
+            }
         }
     }
 }

@@ -11,15 +11,12 @@ import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosListItem
 import ai.neargo.pos.core.designsystem.components.PosNotice
 import ai.neargo.pos.core.designsystem.components.PosSheet
-import ai.neargo.pos.core.designsystem.components.PosSkeleton
-import ai.neargo.pos.core.designsystem.components.SkeletonShape
 import ai.neargo.pos.core.designsystem.components.Stat
 import ai.neargo.pos.core.designsystem.components.StatStrip
 import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.components.TrailingAmount
 import ai.neargo.pos.core.designsystem.theme.Pos
-import ai.neargo.pos.core.designsystem.theme.PosDims
 import ai.neargo.pos.core.model.Money
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.ReceiptPaper
@@ -35,16 +32,13 @@ import ai.neargo.pos.core.access.ShiftActions
 import ai.neargo.pos.feature.shift.ShiftLedger
 import ai.neargo.pos.feature.shift.diffText
 import ai.neargo.pos.feature.shift.readyToClose
+import ai.neargo.pos.fnb.ui.kit.page.StepColumn
+import ai.neargo.pos.fnb.ui.kit.page.StepLoading
+import ai.neargo.pos.fnb.ui.kit.page.StepPage
 import ai.neargo.pos.fnb.ui.kit.ListCard
-import ai.neargo.pos.fnb.ui.kit.PaneColumn
-import ai.neargo.pos.fnb.ui.kit.SidePane
 import ai.neargo.pos.fnb.ui.staff.LocalGate
-import ai.neargo.pos.core.designsystem.wide.WideWorkbench
 import ai.neargo.pos.starter.rememberController
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -80,7 +74,7 @@ fun DayEndScreen(onCloseShift: () -> Unit) {
     val ui by c.ui.collectAsState()
     var preview by remember { mutableStateOf(false) }
     val t = ui.totals
-    if (!ui.loaded || t == null) return PosSkeleton(SkeletonShape.Detail)
+    if (!ui.loaded || t == null) return StepLoading()
     val buttons: @Composable ColumnScope.() -> Unit = {
         PosButton(stringResource(PosR.string.sh_day_preview), { preview = true }, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary, icon = "receipt")
         if (ui.record == null) PosButton(
@@ -88,10 +82,9 @@ fun DayEndScreen(onCloseShift: () -> Unit) {
             loading = ui.saving || ui.syncing != null, loadingText = stringResource(PosR.string.sh_day_closing),
         )
     }
-    WideWorkbench(
-        side = { SidePane(buttons) { Blockers(ui, c, onCloseShift); Totals(t) } },
-        summary = { Column(verticalArrangement = Arrangement.spacedBy(PosDims.gap)) { Blockers(ui, c, onCloseShift); buttons() } },
-    ) { PaneColumn(Modifier.fillMaxSize()) { Sales(t); Shifts(t, ui); ByMethod(t) } }
+    StepPage(side = { Blockers(ui, c, onCloseShift); Totals(t) }, buttons = buttons, narrow = { Blockers(ui, c, onCloseShift) }) {
+        StepColumn { Sales(t); Shifts(t, ui); ByMethod(t) }
+    }
     if (preview) c.slip()?.let { doc ->
         PosSheet(onDismiss = { preview = false }, title = stringResource(PosR.string.sh_day_preview_title)) { ReceiptPaper(remember(doc) { doc.previewLines() }) }
     }

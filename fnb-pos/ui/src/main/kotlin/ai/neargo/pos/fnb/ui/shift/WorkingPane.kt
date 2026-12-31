@@ -6,26 +6,19 @@ import ai.neargo.pos.core.designsystem.components.PosButton
 import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosDialog
 import ai.neargo.pos.core.designsystem.components.PosNotice
-import ai.neargo.pos.core.designsystem.components.SegmentedControl
 import ai.neargo.pos.core.designsystem.components.Stat
 import ai.neargo.pos.core.designsystem.components.StatStrip
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.theme.Pos
-import ai.neargo.pos.core.designsystem.theme.PosDims
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.feature.shift.CashCountUi
 import ai.neargo.pos.feature.shift.CloseShiftUi
 import ai.neargo.pos.feature.shift.diffText
 import ai.neargo.pos.feature.shift.shiftNotes
 import ai.neargo.pos.feature.shift.signedText
+import ai.neargo.pos.fnb.ui.kit.page.PageTabs
+import ai.neargo.pos.fnb.ui.kit.page.StepPage
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.core.designsystem.wide.WideWorkbench
-import ai.neargo.pos.fnb.ui.kit.SidePane
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -45,16 +38,12 @@ internal fun WorkingPane(desk: ShiftDesk, online: Boolean) {
     val count by desk.count.ui.collectAsState()
     val ui by desk.ui.collectAsState()
     val counted = ui.counted
-    val buttons: @Composable ColumnScope.() -> Unit = { CloseButtons(desk, ui, count, counted && online) }
-    WideWorkbench(
-        side = { SidePane(buttons) { DrawerNotices(money, ui); DrawerCard(money, count, counted) } },
-        summary = { Column(verticalArrangement = Arrangement.spacedBy(PosDims.gap)) { DrawerNotices(money, ui); DrawerStrip(count, counted); buttons() } },
-    ) {
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(PosDims.gap)) {
-            SegmentedControl(listOf(stringResource(PosR.string.sh_count_title), stringResource(PosR.string.sh_io_title)), tab, { tab = it }, Modifier.fillMaxWidth())
-            Box(Modifier.weight(1f)) { if (tab == 0) CountPane(desk, count, counted) else CashIoPane(desk.io, online) }
-        }
-    }
+    StepPage(
+        side = { DrawerNotices(money, ui); DrawerCard(money, count, counted) },
+        buttons = { CloseButtons(desk, ui, count, counted && online) },
+        narrow = { DrawerNotices(money, ui); DrawerStrip(count, counted) },
+        tabs = PageTabs(listOf(stringResource(PosR.string.sh_count_title), stringResource(PosR.string.sh_io_title)), tab) { tab = it },
+    ) { if (tab == 0) CountPane(desk, count, counted) else CashIoPane(desk.io, online) }
 }
 
 @Composable

@@ -10,19 +10,15 @@ import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.posClickable
 import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.designsystem.theme.Pos
-import ai.neargo.pos.core.designsystem.theme.PosDims
 import ai.neargo.pos.core.designsystem.theme.PosShapes
 import ai.neargo.pos.core.model.Money
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.feature.shift.CashCount
 import ai.neargo.pos.feature.shift.CashCountUi
 import ai.neargo.pos.feature.shift.reasonText
-import ai.neargo.pos.fnb.ui.kit.PaneColumn
+import ai.neargo.pos.fnb.ui.kit.page.StepColumns
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -45,18 +41,15 @@ import androidx.compose.ui.unit.dp
 internal fun CountPane(desk: ShiftDesk, ui: CashCountUi, counted: Boolean) {
     var denom by rememberSaveable { mutableIntStateOf(CashCount.DENOMS.first()) }
     var fresh by rememberSaveable { mutableStateOf(true) }
-    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(PosDims.gap)) {
-        PaneColumn(Modifier.weight(1.1f).fillMaxHeight()) {
-            PosCard(padding = CardPadding.List) {
-                CashCount.DENOMS.forEach { d -> DenomRow(d, ui.pieces[d] ?: 0, d == denom) { denom = d; fresh = true } }
-            }
+    StepColumns(leftWeight = 1.1f, left = {
+        PosCard(padding = CardPadding.List) {
+            CashCount.DENOMS.forEach { d -> DenomRow(d, ui.pieces[d] ?: 0, d == denom) { denom = d; fresh = true } }
         }
-        PaneColumn(Modifier.weight(1f).fillMaxHeight()) {
-            PosKeypad({ k -> desk.setPieces(denom, ShiftDesk.typed(ui.pieces[denom] ?: 0, k, fresh)); fresh = false })
-            if (ui.needsReason && counted) {
-                GroupTitle(stringResource(PosR.string.sh_count_why))
-                ChoiceFlow { CashCount.REASONS.forEach { r -> PosChip(reasonText(r), ui.reason == r, { desk.why(r) }) } }
-            }
+    }) {
+        PosKeypad({ k -> desk.setPieces(denom, ShiftDesk.typed(ui.pieces[denom] ?: 0, k, fresh)); fresh = false })
+        if (ui.needsReason && counted) {
+            GroupTitle(stringResource(PosR.string.sh_count_why))
+            ChoiceFlow { CashCount.REASONS.forEach { r -> PosChip(reasonText(r), ui.reason == r, { desk.why(r) }) } }
         }
     }
 }
