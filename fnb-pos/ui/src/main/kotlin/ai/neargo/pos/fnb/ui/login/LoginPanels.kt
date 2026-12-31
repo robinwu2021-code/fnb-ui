@@ -19,6 +19,8 @@ import ai.neargo.pos.feature.auth.account.CaptchaRequest
 import ai.neargo.pos.feature.auth.account.ChangeInitialPasswordController
 import ai.neargo.pos.feature.auth.account.IdentitySelection
 import ai.neargo.pos.feature.auth.account.LoginIdentity
+import ai.neargo.pos.fnb.ui.kit.page.FormAction
+import ai.neargo.pos.fnb.ui.kit.page.FormPage
 import ai.neargo.pos.starter.rememberController
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
@@ -36,7 +38,7 @@ internal fun CaptchaPanel(request: CaptchaRequest, onPass: (String) -> Unit, onC
     LaunchedEffect(c) { c.load() }
     val ui by c.ui.collectAsState()
     val images = remember(ui.challenge) { ui.challenge?.let(::puzzleOf) }
-    AuthPanel(stringResource(PosR.string.cap_heading), primary = null, sub = stringResource(PosR.string.cap_title), onBack = onCancel) {
+    FormPage(stringResource(PosR.string.cap_heading), primary = null, sub = stringResource(PosR.string.cap_title), onBack = onCancel) {
         SlideCaptcha(images, ui.state, c::release)
         authWord(ui.error)?.let { PosNotice(it, tone = Tone.Warn, actionText = stringResource(PosR.string.pos_retry), onAction = { c.load() }) }
         PosLinkRow(listOf(stringResource(PosR.string.cap_another) to { c.load() }))
@@ -52,7 +54,7 @@ private fun puzzleOf(ch: CaptchaChallenge): PuzzleImages? {
 @Composable
 internal fun IdentityPanel(selection: IdentitySelection, busy: Boolean, onPick: (LoginIdentity) -> Unit, onCancel: () -> Unit) {
     BackHandler(enabled = !busy, onBack = onCancel)
-    AuthPanel(stringResource(PosR.string.pos_which_identity_will_you_use), primary = null, onBack = if (busy) null else onCancel) {
+    FormPage(stringResource(PosR.string.pos_which_identity_will_you_use), primary = null, onBack = if (busy) null else onCancel) {
         selection.identities.forEach { who ->
             val role = currentRoleNames(who.roleCodes, localizedRoleName(who.roleCode, who.role))
             OptionCard(
@@ -70,8 +72,8 @@ internal fun ChangePasswordPanel(c: ChangeInitialPasswordController) {
     val ui by c.ui.collectAsState()
     BackHandler(enabled = !ui.saving, onBack = c::cancel)
     val sub = c.employeeCode?.let { stringResource(PosR.string.chg_sub_emp, it) } ?: stringResource(PosR.string.chg_sub)
-    val go = AuthAction(stringResource(PosR.string.chg_submit), ui.saving, stringResource(PosR.string.chg_saving), onClick = c::submit)
-    AuthPanel(stringResource(PosR.string.chg_title), go, sub, onBack = if (ui.saving) null else c::cancel) {
+    val go = FormAction(stringResource(PosR.string.chg_submit), ui.saving, stringResource(PosR.string.chg_saving), onClick = c::submit)
+    FormPage(stringResource(PosR.string.chg_title), go, sub, onBack = if (ui.saving) null else c::cancel) {
         PosNotice(stringResource(PosR.string.chg_note), icon = "lock")
         PasswordField(ui.newPassword, c::editNew, label = stringResource(PosR.string.chg_new), hint = stringResource(PosR.string.chg_new_hint))
         PasswordField(ui.confirm, c::editConfirm, label = stringResource(PosR.string.chg_again), error = authWord(ui.error))

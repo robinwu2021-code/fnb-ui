@@ -6,11 +6,9 @@ import ai.neargo.pos.core.designsystem.components.OptionCard
 import ai.neargo.pos.core.designsystem.components.PosNotice
 import ai.neargo.pos.core.designsystem.components.PosSkeleton
 import ai.neargo.pos.core.designsystem.components.PosText
-import ai.neargo.pos.core.designsystem.components.PosTopBar
 import ai.neargo.pos.core.designsystem.components.SkeletonShape
 import ai.neargo.pos.core.designsystem.components.TextRole
 import ai.neargo.pos.core.designsystem.components.Tone
-import ai.neargo.pos.core.designsystem.theme.Pos
 import ai.neargo.pos.core.designsystem.theme.PosDims
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.currentRoleNames
@@ -18,16 +16,13 @@ import ai.neargo.pos.core.ui.loadError
 import ai.neargo.pos.core.ui.localizedRoleName
 import ai.neargo.pos.feature.auth.account.StoreSelectController
 import ai.neargo.pos.feature.auth.account.StoreSelectUi
+import ai.neargo.pos.fnb.ui.kit.page.FlowHead
+import ai.neargo.pos.fnb.ui.kit.page.FormPage
 import ai.neargo.pos.fnb.ui.session.PadPage
 import ai.neargo.pos.fnb.ui.session.SessionFlow
 import ai.neargo.pos.starter.rememberController
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -35,7 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
@@ -48,17 +42,15 @@ fun StoreSelectScreen(page: PadPage.Stores, flow: SessionFlow) {
     }
     LaunchedEffect(c) { c.load() }
     val ui by c.ui.collectAsState()
-    Column(Modifier.fillMaxSize().background(Pos.colors.bg).safeDrawingPadding()) {
-        PosTopBar(
-            stringResource(PosR.string.ss_title), onBack = if (page.canBack) flow::backHome else null,
-            actionText = if (page.canBack) null else stringResource(PosR.string.ss_switch_account), onAction = flow::signOut,
-        )
-        Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(PosDims.gap)) {
-            when (val u = ui) {
-                StoreSelectUi.Loading -> PosSkeleton(SkeletonShape.ListRows, rows = 3)
-                is StoreSelectUi.Failed -> ErrorState(u.failure.loadError(), u.failure.traceId ?: Ids.traceId(), c::load)
-                is StoreSelectUi.Ready -> Stores(u) { c.pick(it); c.enter() }
-            }
+    // 从店里回来选店的给返回；刚登入的没有返回，给「改用其他帳號」
+    val title = stringResource(PosR.string.ss_title)
+    val head = if (page.canBack) FlowHead(title, flow::backHome)
+        else FlowHead(title, action = stringResource(PosR.string.ss_switch_account), onAction = flow::signOut)
+    FormPage(head) {
+        when (val u = ui) {
+            StoreSelectUi.Loading -> PosSkeleton(SkeletonShape.ListRows, rows = 3)
+            is StoreSelectUi.Failed -> ErrorState(u.failure.loadError(), u.failure.traceId ?: Ids.traceId(), c::load)
+            is StoreSelectUi.Ready -> Stores(u) { c.pick(it); c.enter() }
         }
     }
 }
