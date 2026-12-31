@@ -28,6 +28,7 @@ import ai.neargo.pos.core.common.value
 import ai.neargo.pos.core.ui.planWriteLock
 import ai.neargo.pos.core.common.Feature
 import ai.neargo.pos.fnb.ui.R
+import ai.neargo.pos.fnb.ui.kit.biz.TableCard
 import ai.neargo.pos.fnb.ui.dine.DineLinks
 import ai.neargo.pos.fnb.ui.dine.DineNav
 import ai.neargo.pos.fnb.ui.dine.DineStep

@@ -2,7 +2,7 @@ package ai.neargo.pos.fnb.ui.dine.kitchen
 
 import ai.neargo.pos.core.ui.rememberOnline
 import ai.neargo.pos.core.ui.ReloadOnResume
-import ai.neargo.pos.fnb.ui.dine.floor.tableTitle
+import ai.neargo.pos.fnb.ui.kit.biz.tableTitle
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.LockNotice
 import ai.neargo.pos.fnb.ui.kit.PaneColumn

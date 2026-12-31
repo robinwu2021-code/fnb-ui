@@ -46,6 +46,9 @@ import ai.neargo.pos.fnb.ui.kit.LoadPane
 import ai.neargo.pos.fnb.ui.kit.LockNotice
 import ai.neargo.pos.fnb.ui.kit.SideHint
 import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.biz.TableLineActions
+import ai.neargo.pos.fnb.ui.kit.biz.TableLines
+import ai.neargo.pos.fnb.ui.kit.biz.tableTitle
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.kit.rememberSay
 import ai.neargo.pos.fnb.ui.kit.rememberStaffName
@@ -88,7 +91,7 @@ internal fun TableSide(nav: DineNav, tableId: String, links: DineLinks, onBoard:
         val b = load.value ?: return@LoadPane
         val o = b.seated(tableId) ?: return@LoadPane SideHint(R.string.fnb_dine_pick_table, "grid")
         val s = TableScene(nav, c, b, o, busy, pay, (o.tables + tableId).any(offline::paidTable), links, rememberRelease(c), rememberGiftSheet(c))
-        SidePane({ TableButtons(s) }) { TableHead(s); TableNotices(s); TableLines(s); TableAmount(s) }
+        SidePane({ TableButtons(s) }) { TableHead(s); TableNotices(s); SceneLines(s); TableAmount(s) }
         TableSheets(s)
         TableRelease(s)
         GiftSheet(s.gift, b, o.settling)
@@ -124,6 +127,14 @@ private fun TableNotices(s: TableScene) {
     val returns = ReturnRules.of(s.b, c.tableId); val short = returns.count { it.shortage }
     if (short > 0) PosNotice(stringResource(R.string.fnb_dine_short_n, short), tone = Tone.Bad, icon = "alert")
     if (returns.size > short) PosNotice(stringResource(R.string.fnb_dine_return_wait), tone = Tone.Warn, icon = "refund", actionText = stringResource(R.string.fnb_dine_see).takeIf { s.links.returns != null }, onAction = s.links.returns)
+}
+
+/** 桌单行接到这一页的控制器 */
+@Composable
+private fun SceneLines(s: TableScene) {
+    val ui by s.c.ui.collectAsState(); val c = s.c
+    val on = TableLineActions(c::startPick, c::pickAll, c::togglePick, c::fireRound, c::holdRound, c::openShort, s.gift::open)
+    TableLines(s.b.menu, s.o, ui.picking, s.busy, on)
 }
 
 @Composable
