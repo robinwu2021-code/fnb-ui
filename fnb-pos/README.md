@@ -60,7 +60,7 @@ adb shell am start -n ai.neargo.pos.fnb/ai.neargo.pos.fnb.KitGalleryActivity
 
 ```bash
 tools/check.py                                                           # 静态检查，几秒钟
-./gradlew :app:testDebugUnitTest :ui:testDebugUnitTest --max-workers=3   # 223 项；画面存在 app/build/screens
+./gradlew :app:testDebugUnitTest :ui:testDebugUnitTest --max-workers=3   # 224 项；画面存在 app/build/screens
 tools/screens.sh check                                                   # 画面和基准截图比
 ```
 
