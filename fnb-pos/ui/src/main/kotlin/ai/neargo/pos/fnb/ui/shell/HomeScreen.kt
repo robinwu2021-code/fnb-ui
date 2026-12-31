@@ -121,7 +121,8 @@ private fun HomeBar(store: String, tabs: List<HomePage>, page: HomePage, status:
 
 @Composable
 private fun PageBody(page: HomePage, flow: SessionFlow, canPay: Boolean, nav: DineNav, orders: OrderNav, books: BooksNav, go: (HomePage) -> Unit) {
-    val menu = @Composable { PaneColumn(Modifier.fillMaxSize()) { StaffMenu(flow, canPay, { books.open(it); go(HomePage.Books) }, go) } }
+    val menu: @Composable (@Composable () -> Unit) -> Unit =
+        { body -> StaffMenuPage(flow, canPay, { books.open(it); go(HomePage.Books) }, go, body) }
     val draft = rememberSaveable(koinInject<StaffSession>().current.value?.id, saver = CountDraft.Saver) { CountDraft() }
     val toDine = ToDine { move -> nav.move(); go(HomePage.Dine) }
     val toErrors = if (rememberAccess().allows(CommonActions.ViewOrders)) ({ orders.go(OrderPage.Exceptions); go(HomePage.Orders) }) else null
@@ -131,8 +132,8 @@ private fun PageBody(page: HomePage, flow: SessionFlow, canPay: Boolean, nav: Di
         HomePage.Orders -> if (allowPage(CommonActions.ViewOrders)) OrdersScreen(orders, toDine) { go(HomePage.Sale) }
         HomePage.DineSetup -> DineSetupScreen()
         HomePage.Books -> BooksScreen(books, DayGoing(orders, toDine) { go(HomePage.Orders) }) { go(HomePage.Main) }
-        HomePage.Main -> WideWorkbench(side = menu, summary = menu) { PermissionList() }
-        HomePage.Pin -> WideWorkbench(side = menu, summary = menu) { MyPinPane { go(HomePage.Main) } }
+        HomePage.Main -> menu { PermissionList() }
+        HomePage.Pin -> menu { MyPinPane { go(HomePage.Main) } }
         // 收到一半被收回权限，也要能看到结果
         HomePage.Sale -> if (canPay && (koinInject<CheckoutDesk>().holding || allowWork(WorkActions.Collect))) CheckoutScreen({ go(HomePage.Shift) }) { go(HomePage.Dine) }
         HomePage.Shift -> if (canPay && allowWork(ShiftActions.OwnShift)) ShiftScreen(draft, ShiftExits({ go(HomePage.DayEnd) }, flow::signOut))

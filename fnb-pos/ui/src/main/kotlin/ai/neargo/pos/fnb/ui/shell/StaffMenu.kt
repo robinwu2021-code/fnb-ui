@@ -10,10 +10,8 @@ import ai.neargo.pos.fnb.ui.print.PadActions
 import ai.neargo.pos.core.access.PosAction
 import ai.neargo.pos.core.access.Slot
 import ai.neargo.pos.core.common.NetworkStatus
-import ai.neargo.pos.core.designsystem.components.PosCard
 import ai.neargo.pos.core.designsystem.components.PosDialog
 import ai.neargo.pos.core.designsystem.components.PosListItem
-import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.text.R as PosR
 import ai.neargo.pos.core.ui.localizedRoleName
 import ai.neargo.pos.core.ui.rememberSlot
@@ -30,7 +28,6 @@ import ai.neargo.pos.fnb.ui.session.SessionFlow
 import ai.neargo.pos.fnb.ui.session.SwitchWay
 import ai.neargo.pos.fnb.ui.sale.CheckoutDesk
 import ai.neargo.pos.fnb.ui.shift.ShiftClosing
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -51,24 +48,15 @@ import org.koin.compose.koinInject
 internal fun StaffMenuPage(
     flow: SessionFlow, canPay: Boolean, toBooks: (BooksAt) -> Unit, go: (HomePage) -> Unit,
     content: @Composable () -> Unit,
-) = MenuPage(menu = { StaffMenuBody(flow, canPay, toBooks, go) { rows -> MenuCard(scroll = true, rows) } }, content = content)
+) = MenuPage(menu = { StaffMenu(flow, canPay, toBooks, go) }, content = content)
 
-/** HomeScreen 现在还自己拼右栏和捲动，只要里面那张卡；它换成 [StaffMenuPage] 之后这个就删掉 */
 @Composable
-internal fun StaffMenu(flow: SessionFlow, canPay: Boolean, toBooks: (BooksAt) -> Unit, go: (HomePage) -> Unit) =
-    StaffMenuBody(flow, canPay, toBooks, go) { rows -> PosCard(padding = CardPadding.List, content = rows) }
-
-/** 菜单的各行和换人的对话框；[card] 把各行装进卡里 */
-@Composable
-private fun StaffMenuBody(
-    flow: SessionFlow, canPay: Boolean, toBooks: (BooksAt) -> Unit, go: (HomePage) -> Unit,
-    card: @Composable (@Composable ColumnScope.() -> Unit) -> Unit,
-) {
+private fun StaffMenu(flow: SessionFlow, canPay: Boolean, toBooks: (BooksAt) -> Unit, go: (HomePage) -> Unit) {
     val me by koinInject<StaffSession>().current.collectAsState()
     val online by koinInject<NetworkStatus>().online.collectAsState()
     var asking by rememberSaveable { mutableStateOf(false) }
     val unlessPaying = rememberUnlessPaying(go)
-    card {
+    MenuCard(scroll = true) {
         me?.let { PosListItem(it.name, subtitle = "${localizedRoleName(it.shownRole, it.roleLabel)}  ${it.no}".trim(), icon = "user") }
         PosListItem(stringResource(R.string.fnb_switch_staff), icon = "logout", onClick = { unlessPaying { asking = true } })
         MoneyEntry(WorkActions.Collect, stringResource(R.string.fnb_sale_title), "card", canPay) { go(HomePage.Sale) }
