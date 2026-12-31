@@ -43,7 +43,7 @@ class ShiftStoreTest {
     @After fun down() { forgetSales(); stopKoin(); server.web.shutdown(); TestApp.reset() }
 
     private fun home() { ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }; ui.toManage() }
-    private fun openPage(entry: String) { ui.waitUntil("等「$entry」能按", 6_000) { ui.onAllNodes(hasText(entry) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }; ui.tap(entry) }
+    private fun openPage(entry: String) { ui.waitUntil("等「$entry」能按", WAIT_MS) { ui.onAllNodes(hasText(entry) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }; ui.tap(entry) }
     private fun keys(digits: String) = digits.forEach { ui.onAllNodesWithText(it.toString()).onLast().performClick() }
     private fun closeShift() { ui.waitFor("NT$2,000"); ui.onAllNodesWithText("NT$1,000").onFirst().performScrollTo().performClick(); keys("2"); askClose() }
     private fun askClose() { ui.tap("交班結帳"); ui.waitFor("確認交班？"); ui.tap("交班結帳") }

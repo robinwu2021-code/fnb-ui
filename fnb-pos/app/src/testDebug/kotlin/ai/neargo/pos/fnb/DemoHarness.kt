@@ -57,7 +57,7 @@ open class DemoTestApp : FnbPosApp() {
 /** 权限读到之前入口是灰的，等它能按 */
 fun PadRule.openShiftPage() {
     toManage()
-    waitUntil("等「交班與錢箱」能按", 6_000) { onAllNodes(hasText("交班與錢箱") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+    waitUntil("等「交班與錢箱」能按", WAIT_MS) { onAllNodes(hasText("交班與錢箱") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
     tap("交班與錢箱")
 }
 
@@ -106,6 +106,6 @@ fun PadRule.waitForLoad(millis: Long = 1_500) { mainClock.advanceTimeBy(millis);
 
 /** 清单里第一笔写着 [part] 的 */
 fun PadRule.tapPart(part: String) {
-    waitUntil("等「$part」", 6_000) { onAllNodes(hasText(part, substring = true) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+    waitUntil("等「$part」", WAIT_MS) { onAllNodes(hasText(part, substring = true) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
     onAllNodes(hasText(part, substring = true) and hasClickAction()).onFirst().performScrollTo().performClick(); waitForIdle()
 }

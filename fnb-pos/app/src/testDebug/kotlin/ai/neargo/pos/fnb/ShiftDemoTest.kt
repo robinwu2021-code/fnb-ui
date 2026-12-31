@@ -25,7 +25,7 @@ class ShiftDemoTest {
         ui.pad("2000"); ui.tap("開始營業"); ui.waitFor("NT$5,250")
         ui.disabled("交班結帳"); ui.waitFor("還沒點鈔")
         ui.countExact(); ui.shot("shift-count"); ui.closeShift()
-        ui.waitFor("班次已結帳"); ui.waitFor("NT$5,830"); ui.shot("shift-report")
+        ui.waitFor("班次已結帳"); ui.waitFor("NT$5,830"); ui.waitFor("日結"); ui.shot("shift-report")
         ui.tap("日結"); ui.waitFor("確認日結"); ui.shot("day-end")
         ui.tap("確認日結"); ui.waitFor("今天已日結"); ui.shot("day-end-done")
     }

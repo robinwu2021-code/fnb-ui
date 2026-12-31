@@ -73,7 +73,7 @@ class SignInTest {
         assertEquals("还没进去，不能要令牌", 0, server.count("/biz/auth/identities/enter"))
     }
 
-    @Test fun `忘记密码可以去可以回`() { ui.tap("忘記密碼"); ui.waitUntil(6_000) { ui.shows("驗證碼") }; ui.shot("forgot") }
+    @Test fun `忘记密码可以去可以回`() { ui.tap("忘記密碼"); ui.waitUntil(WAIT_MS) { ui.shows("驗證碼") }; ui.shot("forgot") }
 
     @Test fun `令牌失效回到登入页并说明原因`() {
         ui.enterStore()

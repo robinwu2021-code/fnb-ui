@@ -47,6 +47,6 @@ class ShiftGuardTest {
         ui.openShift(); ui.shot("shift-800")
         val keys = ui.onNodeWithText("NT$1,000").getUnclippedBoundsInRoot(); val go = ui.onNodeWithText("交班結帳").getUnclippedBoundsInRoot()
         assertTrue("交班在下面：$keys $go", go.top > keys.bottom)
-        ui.countExact(); ui.closeShift(); ui.waitFor("班次已結帳"); ui.waitFor("錢箱應有"); ui.shot("shift-report-800")
+        ui.countExact(); ui.closeShift(); ui.waitFor("班次已結帳"); ui.waitFor("錢箱應有"); ui.waitFor("日結"); ui.shot("shift-report-800")
     }
 }

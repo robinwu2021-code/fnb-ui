@@ -29,7 +29,7 @@ class OrdersDemoTest {
     private fun books(page: String) { ui.toManage(); ui.waitFor(page); ui.onNodeWithText(page).performScrollTo(); ui.tap(page) }
 
     @Test fun `餐饮订单`() { orders("餐飲訂單"); ui.waitFor("左邊點一張單，看明細"); ui.waitForLoad(); ui.shot("ord-food"); ui.tapPart("9 號桌"); ui.waitFor("去這張桌"); ui.shot("ord-food-open"); ui.tap("去這張桌"); ui.waitFor("加菜") }
-    @Test fun `收款单`() { orders("收款單"); ui.waitForLoad(); ui.shot("ord-store"); ui.tapPart("鮮乳 936ml"); ui.waitForLoad(); ui.shot("ord-store-open"); ui.waitFor("付款方式") }
+    @Test fun `收款单`() { orders("收款單"); ui.waitForLoad(); ui.shot("ord-store"); ui.tapPart("鮮乳 936ml"); ui.waitFor("收銀員"); ui.waitForLoad(); ui.shot("ord-store-open"); ui.waitFor("付款方式") }
     @Test fun `收款单退款`() {
         orders("收款單"); ui.waitForLoad(); ui.tapPart("鮮乳 936ml"); ui.waitFor("補印"); ui.tap("退款"); ui.waitFor("全選"); ui.shot("ord-refund-pick")
         ui.tap("全選"); ui.tap("下一步"); ui.waitFor("確認退款"); ui.tap("商品瑕疵"); ui.shot("ord-refund-confirm"); ui.tap("確認退款"); ui.waitFor("回訂單"); ui.waitForLoad(); ui.shot("ord-refund-done")

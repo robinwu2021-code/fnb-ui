@@ -31,7 +31,7 @@ class PaidReturnTest {
     private val food get() = TestApp.server.food
 
     @After fun down() {
-        runBlocking { settings.putString(KEY, "") }
+        offMain { settings.putString(KEY, "") }
         stopKoin(); TestApp.server.web.shutdown(); TestApp.reset()
     }
 

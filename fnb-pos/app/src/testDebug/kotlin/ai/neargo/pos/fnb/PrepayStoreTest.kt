@@ -25,7 +25,7 @@ class PrepayStoreTest {
 
     @Test fun `空桌直接先付点菜 下单后去收款`() {
         val free = hasContentDescription(" 空桌", substring = true)
-        ui.waitUntil("等空桌", 6_000) { ui.onAllNodes(free).fetchSemanticsNodes().isNotEmpty() }
+        ui.waitUntil("等空桌", WAIT_MS) { ui.onAllNodes(free).fetchSemanticsNodes().isNotEmpty() }
         ui.waitFor("先付單 3"); ui.onAllNodes(free).onFirst().performClick()
         ui.waitFor("點左邊的菜加進來"); assertFalse("先付店不该是送厨", ui.shows("送廚 0 道"))
         ui.tap("炸醬麵"); ui.waitFor("加入 NT$150"); ui.tap("加入 NT$150")

@@ -34,7 +34,7 @@ class PlanExpiredTest {
     private fun expire(vararg codes: String) { ui.runOnUiThread { StorePlans.flag(codes.toSet()) }; ui.waitForIdle() }
     private fun tapTable(state: String) {
         val m: SemanticsMatcher = hasContentDescription(" $state", substring = true)
-        ui.waitUntil("等「$state」的桌", 6_000) { ui.onAllNodes(m).fetchSemanticsNodes().isNotEmpty() }
+        ui.waitUntil("等「$state」的桌", WAIT_MS) { ui.onAllNodes(m).fetchSemanticsNodes().isNotEmpty() }
         ui.onAllNodes(m).onFirst().performClick()
     }
     private fun button(text: String) = ui.onAllNodes(hasText(text) and hasClickAction()).onLast()
@@ -48,7 +48,9 @@ class PlanExpiredTest {
     @Test fun `点餐到期 结帐页不能加菜 照样发起结帐收款`() {
         tapTable("要結帳"); ui.waitFor("加菜"); ui.tap("結帳"); ui.waitFor("發起結帳")
         expire("FNB_ORDERING", "FNB_TABLES"); ui.waitFor(WHY); button("加菜").assertIsNotEnabled(); ui.shot("plan-check")
-        ui.tap("發起結帳"); ui.waitForIdle(); if (ui.shows("仍要結帳")) ui.tap("仍要結帳")
+        // 「仍要結帳」的确认框是问过服务端才出来的，只看一眼会漏掉它，然后一直等不到收款
+        ui.tap("發起結帳"); ui.waitUntil("等确认框或收款", WAIT_MS) { ui.shows("仍要結帳") || ui.shows("收款 NT$418") }
+        if (ui.shows("仍要結帳")) ui.tap("仍要結帳")
         ui.waitFor("收款 NT$418"); button("收款 NT$418").assertIsEnabled()
     }
 

@@ -24,7 +24,7 @@ class DineDemoTest {
 
     private fun table(state: String) = hasContentDescription(" $state", substring = true)
     private fun tapTable(state: String) {
-        ui.waitUntil("等「$state」的桌", 6_000) { ui.onAllNodes(table(state)).fetchSemanticsNodes().isNotEmpty() }
+        ui.waitUntil("等「$state」的桌", WAIT_MS) { ui.onAllNodes(table(state)).fetchSemanticsNodes().isNotEmpty() }
         ui.onAllNodes(table(state)).onFirst().performClick()
     }
 
@@ -41,10 +41,11 @@ class DineDemoTest {
     @Test fun `结帐收现金后桌子变成待清台`() {
         ui.toManage(); ui.openShift(); ui.activity.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }; ui.toManage(); ui.tap("桌台")
         tapTable("要結帳"); ui.waitFor("加菜"); ui.tap("結帳"); ui.waitFor("發起結帳"); ui.shot("dine-bill"); ui.tap("發起結帳")
-        ui.waitForIdle(); if (ui.shows("仍要結帳")) ui.tap("仍要結帳")
+        // 确认框是问过服务端才出来的，只看一眼会漏掉它
+        ui.waitUntil("等确认框或帐单", WAIT_MS) { ui.shows("仍要結帳") || ui.shows("OS0001") }; if (ui.shows("仍要結帳")) ui.tap("仍要結帳")
         ui.waitFor("OS0001"); ui.shot("dine-settling"); ui.tap("收款 NT$418")
         ui.waitFor("收款方式"); ui.waitFor("炸醬麵 ×2"); ui.shot("dine-pay"); ui.pickCash(); ui.tap("剛好"); ui.tap("確認收現金 NT$418")
         ui.waitFor("完成"); ui.waitFor("炸醬麵 ×2"); ui.shot("dine-paid"); ui.tap("完成")
-        ui.waitFor("桌台"); ui.waitUntil("2 號桌待清台", 6_000) { ui.onAllNodes(hasContentDescription("2 待清台")).fetchSemanticsNodes().isNotEmpty() }; ui.shot("dine-after-pay")
+        ui.waitFor("桌台"); ui.waitUntil("2 號桌待清台", WAIT_MS) { ui.onAllNodes(hasContentDescription("2 待清台")).fetchSemanticsNodes().isNotEmpty() }; ui.waitFor("已清台"); ui.shot("dine-after-pay")
     }
 }

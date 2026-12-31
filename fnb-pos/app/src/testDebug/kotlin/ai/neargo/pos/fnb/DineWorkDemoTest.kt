@@ -29,7 +29,7 @@ class DineWorkDemoTest {
     private fun work(item: String) { ui.waitFor("更多工作"); ui.onNodeWithText("更多工作", substring = true).performClick(); ui.waitFor(item); ui.tap(item) }
     private fun dining(more: String) {
         val table = hasContentDescription("5 用餐中", substring = true)
-        ui.waitUntil("5 號桌", 6_000) { ui.onAllNodes(table).fetchSemanticsNodes().isNotEmpty() }
+        ui.waitUntil("5 號桌", WAIT_MS) { ui.onAllNodes(table).fetchSemanticsNodes().isNotEmpty() }
         ui.onAllNodes(table).onFirst().performClick(); ui.waitFor("加菜"); ui.tap("更多"); ui.waitFor("轉台")
         ui.onNodeWithText(more).performScrollTo(); ui.waitForIdle(); ui.tap(more)
     }

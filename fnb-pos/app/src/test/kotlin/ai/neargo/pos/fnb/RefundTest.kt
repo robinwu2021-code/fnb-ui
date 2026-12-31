@@ -50,7 +50,7 @@ class RefundTest {
 
     @After fun down() {
         // 存档一个进程共用，别留给下一个测试
-        runBlocking { settings.putString("order_pending_refunds", ""); settings.putString(OLD, "") }
+        offMain { settings.putString("order_pending_refunds", ""); settings.putString(OLD, "") }
         forgetSales(); stopKoin(); TestApp.server.web.shutdown(); TestApp.reset()
     }
 

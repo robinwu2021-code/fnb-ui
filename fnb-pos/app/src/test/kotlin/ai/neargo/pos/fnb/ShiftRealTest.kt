@@ -36,7 +36,7 @@ class ShiftRealTest {
 
     private fun keys(digits: String) = digits.forEach { ui.onAllNodesWithText(it.toString()).onLast().performClick() }
     private fun home() { ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }; ui.toManage() }
-    private fun openPage(entry: String) { ui.waitUntil("等「$entry」能按", 6_000) { ui.onAllNodes(hasText(entry) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }; ui.tap(entry) }
+    private fun openPage(entry: String) { ui.waitUntil("等「$entry」能按", WAIT_MS) { ui.onAllNodes(hasText(entry) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }; ui.tap(entry) }
     private fun pieces(face: String, n: String) { ui.onAllNodesWithText(face).onFirst().performScrollTo().performClick(); keys(n) }
 
     @Test fun `开班收现金交班日结接得起来`() {
@@ -57,6 +57,6 @@ class ShiftRealTest {
     @Test fun `断网不能交班连回来可以`() {
         ui.enterStore(); openPage("交班與錢箱"); ui.waitFor("NT$2,000"); pieces("NT$1,000", "2"); ui.onAllNodesWithText("交班結帳").onLast().assertIsEnabled()
         TestApp.network.set(false); ui.waitFor("離線"); ui.waitForIdle(); ui.onAllNodesWithText("交班結帳").onLast().assertIsNotEnabled()
-        TestApp.network.set(true); ui.waitUntil("又能交班", 6_000) { runCatching { ui.onAllNodesWithText("交班結帳").onLast().assertIsEnabled() }.isSuccess }
+        TestApp.network.set(true); ui.waitUntil("又能交班", WAIT_MS) { runCatching { ui.onAllNodesWithText("交班結帳").onLast().assertIsEnabled() }.isSuccess }
     }
 }

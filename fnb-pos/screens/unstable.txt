@@ -8,6 +8,7 @@ day-end 369-415
 day-end-done 175-223
 day-end-done 369-415
 dine-after-pay 542-587
+dine-after-pay 1365-1447  「已結帳，請清台」的提示条过几秒自己消失，截到没截到跟前面等了多久有关
 dine-floor 262-307
 dine-floor 542-587
 dine-kitchen 382-445
@@ -26,6 +27,7 @@ dine-prepay 1332-1459  「撤單」按钮有时还没出来
 dine-sent 156-199  「更多工作」的数量有时还没读完
 dine-sent 328-373
 dine-sent 542-587
+dine-sent 588-612  開桌和送廚正好跨了一分钟时，菜名下面多一行「HH:MM 加點」
 dine-settling 874-977  「取消結帳」有时还在载入
 dine-settling 1498-1552  收款按钮有时还在转圈
 dine-usage 509-556

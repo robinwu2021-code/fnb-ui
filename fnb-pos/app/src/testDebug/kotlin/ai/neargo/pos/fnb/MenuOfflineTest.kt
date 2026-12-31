@@ -33,14 +33,15 @@ class MenuOfflineTest {
 
     @Test fun `菜单读不到时还能返回桌台`() {
         val dining = hasContentDescription(" 用餐中", substring = true)
-        ui.waitUntil("等用餐中的桌", 6_000) { ui.onAllNodes(dining).fetchSemanticsNodes().isNotEmpty() }
+        ui.waitUntil("等用餐中的桌", WAIT_MS) { ui.onAllNodes(dining).fetchSemanticsNodes().isNotEmpty() }
         ui.onAllNodes(dining).onFirst().performClick(); ui.waitFor("加菜")
         val koin = GlobalContext.get(); val old = koin.get<DineRepository>()
         koin.loadModules(listOf(module { single<DineRepository> { NoBoard(old) } }))
+        // 实时看板手上是原来的仓库，在线时一有人看就自己重读、把资料补上，读不到的画面留不留得住全看谁快。断网时它不读
+        DemoTestApp.network.set(false); ui.waitFor("離線")
         ui.tap("加菜"); ui.waitFor("沒有連上網路")
-        // 实时看板过一会会自己补上资料，要趁还读不到时看
         assertTrue("读不到时也要有返回", ui.shows("返回") && ui.shows("沒有連上網路")); ui.shot("dine-menu-offline")
-        koin.loadModules(listOf(module { single<DineRepository> { old } })); ui.tap("返回"); ui.waitFor("加菜")
+        koin.loadModules(listOf(module { single<DineRepository> { old } })); DemoTestApp.network.set(true); ui.tap("返回"); ui.waitFor("加菜")
     }
 
     @Test fun `离线时沽清不能按 也不说会先生效`() {

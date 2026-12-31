@@ -39,7 +39,7 @@ fun PadRule.can(text: String) = onAllNodesWithText(text).onLast().assertIsEnable
 fun PadRule.cannot(text: String) = onAllNodesWithText(text).onLast().assertIsNotEnabled()
 
 /** 本机设置一个进程共用：没结果的收款、班次、日结要清掉，不然下一个测试会接着处理 */
-fun forgetSales() = runBlocking {
+fun forgetSales() = offMain {
     val settings = GlobalContext.get().get<SettingsRepository>()
     val day = LocalDate.now(ZoneOffset.ofHours(8))
     val shifts = listOf("shift.current", "shift.report.last", "shift.closed", "shift.dayclose", "pad_shift_closing").flatMap { k -> listOf(k, "$k.S1", "$k.S2", "$k.$day", "$k.S1.$day", "$k.S2.$day", "$k.S1.M1", "$k.S2.M1") }
@@ -47,12 +47,12 @@ fun forgetSales() = runBlocking {
 }
 
 /** 选现金。有没有开班问到之前是灰的 */
-fun PadRule.pickCash() { waitUntil("等「現金」能选", 6_000) { if (shows("確認收現金")) true else { runCatching { press("現金") }; false } } }
+fun PadRule.pickCash() { waitUntil("等「現金」能选", WAIT_MS) { if (shows("確認收現金")) true else { runCatching { press("現金") }; false } } }
 
 /** 从首页打开收款，权限读到之前入口是灰的 */
 fun PadRule.openSale() {
     toManage()
-    waitUntil("等「收款」能按", 6_000) { onAllNodes(hasText("收款") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+    waitUntil("等「收款」能按", WAIT_MS) { onAllNodes(hasText("收款") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
     tap("收款"); waitFor("輸入收款金額")
 }
 fun PadRule.type(digits: String) = digits.forEach { d -> press(d.toString()) }

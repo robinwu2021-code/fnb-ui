@@ -25,7 +25,7 @@ class NoSplitPayTest {
 
     @Test fun `没有分开付的页面就没有入口`() {
         val table = hasContentDescription(" 要結帳", substring = true)
-        ui.waitUntil("等要结帐的桌", 6_000) { ui.onAllNodes(table).fetchSemanticsNodes().isNotEmpty() }
+        ui.waitUntil("等要结帐的桌", WAIT_MS) { ui.onAllNodes(table).fetchSemanticsNodes().isNotEmpty() }
         ui.onAllNodes(table).onFirst().performClick(); ui.waitFor("加菜")
         ui.tap("更多"); ui.waitFor("轉台"); assertFalse("更多里", ui.shows("分開付"))
         ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }

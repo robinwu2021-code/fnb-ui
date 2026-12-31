@@ -51,7 +51,7 @@ class CheckoutQrTest {
         show(); till.qr = null; TestApp.server.expired = true
         ui.waitFor("登入已過期"); TestApp.server.expired = false; ui.tap("手機號碼"); ui.enterStore(); ui.openSale()
         ui.waitFor("還不知道顧客付了沒有"); ui.shot("sale-left-qr")
-        till.qr = "SUCCEEDED"; ui.tap("查詢結果"); ui.waitFor("已經收到 NT$350"); ui.tap("知道了"); ui.waitUntil("看过就收起", 6_000) { !ui.shows("已經收到 NT$350") }
+        till.qr = "SUCCEEDED"; ui.tap("查詢結果"); ui.waitFor("已經收到 NT$350"); ui.tap("知道了"); ui.waitUntil("看过就收起", WAIT_MS) { !ui.shows("已經收到 NT$350") }
     }
 
     @Test fun `先收下一位旧码留着提醒查到收到了不动新的单`() {
@@ -63,7 +63,7 @@ class CheckoutQrTest {
 
     @Test fun `先收下一位之后查到没付旧码要作废`() {
         show(); till.qr = null; ui.press("不收了，換一種"); ui.waitFor("收款結果不明"); ui.press("先收下一位"); ui.waitFor("還不知道顧客付了沒有")
-        till.qr = "PENDING"; ui.tap("查詢結果"); ui.waitUntil("提醒收起", 6_000) { !ui.shows("還不知道顧客付了沒有") }; assertEquals(1, till.voids.get())
+        till.qr = "PENDING"; ui.tap("查詢結果"); ui.waitUntil("提醒收起", WAIT_MS) { !ui.shows("還不知道顧客付了沒有") }; assertEquals(1, till.voids.get())
     }
 
     private fun unknown() { show(); till.qr = null; ui.press("不收了，換一種"); ui.waitFor("收款結果不明") }
