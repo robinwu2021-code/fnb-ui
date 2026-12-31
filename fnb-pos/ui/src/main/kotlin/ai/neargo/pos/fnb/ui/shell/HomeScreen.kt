@@ -122,7 +122,7 @@ private fun HomeBar(store: String, tabs: List<HomePage>, page: HomePage, status:
 @Composable
 private fun PageBody(page: HomePage, flow: SessionFlow, canPay: Boolean, nav: DineNav, orders: OrderNav, books: BooksNav, go: (HomePage) -> Unit) {
     val menu: @Composable (@Composable () -> Unit) -> Unit =
-        { body -> StaffMenuPage(flow, canPay, { books.open(it); go(HomePage.Books) }, go, body) }
+        { body -> StaffMenuPage(page, flow, canPay, { books.open(it); go(HomePage.Books) }, go, body) }
     val draft = rememberSaveable(koinInject<StaffSession>().current.value?.id, saver = CountDraft.Saver) { CountDraft() }
     val toDine = ToDine { move -> nav.move(); go(HomePage.Dine) }
     val toErrors = if (rememberAccess().allows(CommonActions.ViewOrders)) ({ orders.go(OrderPage.Exceptions); go(HomePage.Orders) }) else null

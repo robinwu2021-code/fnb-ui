@@ -106,11 +106,11 @@ fun PadRule.signIn() {
 }
 fun PadRule.enterStore() { signIn(); tap("測試餐廳 · 西門店"); toManage() }
 
-/** 能点餐的人进店先看桌台，人员、班次、列印在「管理」 */
+/** 能点餐的人进店先看桌台，人员、班次、列印在「管理」。窄屏的管理页只有菜单、没有「我的權限」，所以认菜单上的「換人／登出」 */
 fun PadRule.toManage() {
-    waitUntil("等「管理」", WAIT_MS) { shows("我的權限") || onAllNodesWithText("管理").fetchSemanticsNodes().isNotEmpty() }
-    if (!shows("我的權限")) tap("管理")
-    waitFor("我的權限")
+    waitUntil("等「管理」", WAIT_MS) { shows("換人／登出") || onAllNodesWithText("管理").fetchSemanticsNodes().isNotEmpty() }
+    if (!shows("換人／登出")) tap("管理")
+    waitFor("換人／登出")
 }
 
 /**
