@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 class KitGalleryScreen internal constructor(val group: String, val name: String, val id: String, internal val body: @Composable () -> Unit)
 
 /** 组件页有哪几屏，照画面上的顺序。测试照这张表一屏一屏截图，这里加一屏就多一张图 */
-val kitGalleryScreens: List<KitGalleryScreen> get() = bizScreens + partScreens + pageScreens
+val kitGalleryScreens: List<KitGalleryScreen> get() = bizScreens + partScreens + pageScreens + flowScreens
 
 /**
  * 组件页，只在调试包里：ui/kit 的页面骨架、小件和业务件，每种样子摆一格、写上名字。
