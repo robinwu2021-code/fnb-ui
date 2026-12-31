@@ -31,8 +31,8 @@ import ai.neargo.pos.feature.sale.SyncConflictController
 import ai.neargo.pos.feature.sale.SyncController
 import ai.neargo.pos.feature.sale.note
 import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
-import ai.neargo.pos.fnb.ui.staff.LocalGate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth

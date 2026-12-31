@@ -30,11 +30,11 @@ import ai.neargo.pos.feature.dine.R as DineR
 import ai.neargo.pos.core.common.value
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.DineStep
-import ai.neargo.pos.fnb.ui.dine.dineWord
 import ai.neargo.pos.fnb.ui.dine.returns.rememberClosedTables
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.SidePane
 import ai.neargo.pos.fnb.ui.kit.SmallChip
+import ai.neargo.pos.fnb.ui.kit.biz.dineWord
 import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.starter.rememberController

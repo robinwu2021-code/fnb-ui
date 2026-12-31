@@ -50,6 +50,14 @@ class AccessRecoveryTest {
         ui.tap("重新登入"); ui.waitFor("員工登入"); assertTrue(source.current.value == null)
     }
 
+    @Test fun `停在點餐設定时权限被收回 内容收掉 回到首页`() {
+        ui.enterStore(); ui.tap("點餐設定"); ui.waitFor("點餐方式"); ui.waitFor("提醒規則")
+        server.perms = """"owner":false,"perms":["x"]"""; changed()
+        ui.await("设定的内容收掉") { !ui.shows("點餐方式") && !ui.shows("提醒規則") }
+        // 不留在一张空的设定页上：回到首页，菜单上也没有这个入口了
+        ui.waitFor("換人／登出"); assertFalse("没有权限的人看不到入口", ui.shows("點餐設定"))
+    }
+
     @Test @Config(qualifiers = "ar-w1280dp-h800dp-land-xhdpi") fun `阿拉伯文也有说明`() { assertTrue(noticeIn("تعذّر الحصول على صلاحيات المتجر")) }
     @Test @Config(qualifiers = "en-w1280dp-h800dp-land-xhdpi") fun `英文也有说明`() { assertTrue(noticeIn("get store access")) }
     @Test @Config(qualifiers = "b+zh+Hans-w1280dp-h800dp-land-xhdpi") fun `简体也有说明`() { assertTrue(noticeIn("没有取得门店权限")) }

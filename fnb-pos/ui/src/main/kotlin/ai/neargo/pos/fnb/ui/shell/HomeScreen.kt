@@ -13,6 +13,7 @@ import ai.neargo.pos.fnb.ui.dine.DineTillMessages
 import ai.neargo.pos.fnb.ui.dine.kitchen.KitchenScreen
 import ai.neargo.pos.fnb.ui.dine.rememberDineNav
 import ai.neargo.pos.fnb.ui.dine.setup.DineSetupScreen
+import ai.neargo.pos.fnb.ui.dine.setup.allowDineSetup
 import ai.neargo.pos.fnb.ui.kit.PaneColumn
 import ai.neargo.pos.fnb.ui.order.OrderNav
 import ai.neargo.pos.fnb.ui.order.OrderPage
@@ -130,7 +131,7 @@ private fun PageBody(page: HomePage, flow: SessionFlow, canPay: Boolean, nav: Di
         HomePage.Dine -> if (allowWork(WorkActions.DineDesk)) DineScreen(nav, { go(HomePage.Sale) }, toErrors)
         HomePage.Kitchen -> if (allowWork(WorkActions.DineDesk)) KitchenScreen()
         HomePage.Orders -> if (allowPage(CommonActions.ViewOrders)) OrdersScreen(orders, toDine) { go(HomePage.Sale) }
-        HomePage.DineSetup -> DineSetupScreen()
+        HomePage.DineSetup -> if (allowDineSetup()) DineSetupScreen()
         HomePage.Books -> BooksScreen(books, DayGoing(orders, toDine) { go(HomePage.Orders) }) { go(HomePage.Main) }
         HomePage.Main -> menu { PermissionList() }
         HomePage.Pin -> menu { MyPinPane { go(HomePage.Main) } }

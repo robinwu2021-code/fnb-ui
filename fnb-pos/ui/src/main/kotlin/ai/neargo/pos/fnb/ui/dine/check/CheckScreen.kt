@@ -32,6 +32,8 @@ import ai.neargo.pos.fnb.ui.dine.canStartCheckout
 import ai.neargo.pos.fnb.ui.dine.guarded
 import ai.neargo.pos.fnb.ui.dine.rememberApprove
 import ai.neargo.pos.fnb.ui.kit.SidePage
+import ai.neargo.pos.fnb.ui.kit.biz.DealSheets
+import ai.neargo.pos.fnb.ui.kit.biz.rememberDeals
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.ColumnScope

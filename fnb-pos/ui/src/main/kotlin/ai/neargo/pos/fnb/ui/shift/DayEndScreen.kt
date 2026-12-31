@@ -36,7 +36,7 @@ import ai.neargo.pos.fnb.ui.kit.page.StepColumn
 import ai.neargo.pos.fnb.ui.kit.page.StepLoading
 import ai.neargo.pos.fnb.ui.kit.page.StepPage
 import ai.neargo.pos.fnb.ui.kit.ListCard
-import ai.neargo.pos.fnb.ui.staff.LocalGate
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth

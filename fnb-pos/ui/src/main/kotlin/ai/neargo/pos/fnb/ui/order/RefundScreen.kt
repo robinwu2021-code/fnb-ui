@@ -48,10 +48,10 @@ import ai.neargo.pos.feature.orders.terminalCard
 import ai.neargo.pos.feature.orders.voidOnly
 import ai.neargo.pos.feature.printer.icon
 import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.fnb.ui.kit.SmallChip
 import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
 import ai.neargo.pos.fnb.ui.kit.page.PageHead
-import ai.neargo.pos.fnb.ui.staff.LocalGate
 import ai.neargo.pos.starter.rememberController
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Row

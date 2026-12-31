@@ -12,9 +12,9 @@ import ai.neargo.pos.feature.dine.TablesController
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.DineLinks
 import ai.neargo.pos.fnb.ui.dine.DineNav
-import ai.neargo.pos.fnb.ui.dine.word
 import ai.neargo.pos.fnb.ui.kit.SideHint
 import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.biz.word
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable

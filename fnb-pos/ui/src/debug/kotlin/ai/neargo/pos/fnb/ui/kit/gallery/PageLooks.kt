@@ -36,7 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-private const val PAGE = "骨架"
+internal const val PAGE = "骨架"
 
 /** 骨架一屏只摆一个，照真的页面那样占满；灰字是它的参数名，看得出哪一块放哪里 */
 internal val pageScreens = listOf(
@@ -61,7 +61,7 @@ internal val pageScreens = listOf(
 
 /** 把骨架关在窄的框里：骨架照自己拿到的宽度分级，不看整个屏幕，所以这样就是窄屏的样子 */
 @Composable
-private fun Narrow(width: androidx.compose.ui.unit.Dp, vararg shows: Pair<String, @Composable () -> Unit>) =
+internal fun Narrow(width: androidx.compose.ui.unit.Dp, vararg shows: Pair<String, @Composable () -> Unit>) =
     Row(Modifier.fillMaxSize().padding(PosDims.gap), horizontalArrangement = Arrangement.spacedBy(PosDims.gap)) {
         shows.forEach { (name, show) ->
             Column(Modifier.width(width).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {

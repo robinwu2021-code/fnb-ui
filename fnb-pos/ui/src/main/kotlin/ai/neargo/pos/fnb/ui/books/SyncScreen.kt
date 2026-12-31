@@ -38,10 +38,10 @@ import ai.neargo.pos.feature.sale.SyncUi
 import ai.neargo.pos.feature.sale.WRITEBACK_ABANDON
 import ai.neargo.pos.feature.sale.writebackWord
 import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
 import ai.neargo.pos.fnb.ui.kit.page.PageHead
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
-import ai.neargo.pos.fnb.ui.staff.LocalGate
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

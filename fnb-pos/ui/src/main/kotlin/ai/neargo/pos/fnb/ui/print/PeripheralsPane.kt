@@ -20,9 +20,9 @@ import ai.neargo.pos.feature.printer.statusTag
 import ai.neargo.pos.feature.printer.text
 import ai.neargo.pos.core.access.ShiftActions
 import ai.neargo.pos.fnb.ui.kit.ChipLine
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.fnb.ui.kit.TwoPanes
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
-import ai.neargo.pos.fnb.ui.staff.LocalGate
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState

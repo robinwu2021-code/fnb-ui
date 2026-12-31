@@ -22,11 +22,11 @@ import ai.neargo.pos.feature.dine.OrderLine
 import ai.neargo.pos.feature.dine.TableSheet
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.DineStep
-import ai.neargo.pos.fnb.ui.dine.word
 import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.fnb.ui.kit.SheetScroll
 import ai.neargo.pos.fnb.ui.kit.SmallChip
-import ai.neargo.pos.fnb.ui.staff.LocalGate
+import ai.neargo.pos.fnb.ui.kit.biz.word
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -40,10 +40,7 @@ internal fun TableSheets(s: TableScene) {
     val ui by s.c.ui.collectAsState(); val close = { s.c.sheet(null) }
     when (val sheet = ui.sheet) {
         TableSheet.More -> MoreSheet(s, close)
-        TableSheet.Clean -> PosSheet(close, title = stringResource(R.string.fnb_dine_table_no, s.c.tableId)) {
-            PosText(stringResource(R.string.fnb_dine_clean_leaving), TextRole.SecondarySub)
-            PosButton(stringResource(R.string.fnb_dine_cleaned), { s.c.clean {} }, Modifier.fillMaxWidth(), loading = s.busy)
-        }
+        TableSheet.Clean -> CleanSheet(s.c.tableId, leaving = true, s.busy, close) { s.c.clean {} }
         is TableSheet.People -> PeopleSheet(s, sheet, close)
         is TableSheet.Note -> NoteSheet(s, sheet, close)
         is TableSheet.Void -> VoidSheet(s, sheet, close)

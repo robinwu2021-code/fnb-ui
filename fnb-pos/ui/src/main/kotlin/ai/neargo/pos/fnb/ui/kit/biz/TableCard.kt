@@ -12,9 +12,6 @@ import ai.neargo.pos.core.designsystem.theme.PosShapes
 import ai.neargo.pos.feature.dine.TableState
 import ai.neargo.pos.feature.dine.TableTile
 import ai.neargo.pos.fnb.ui.R
-import ai.neargo.pos.fnb.ui.dine.dineWord
-import ai.neargo.pos.fnb.ui.dine.tone
-import ai.neargo.pos.fnb.ui.dine.word
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement

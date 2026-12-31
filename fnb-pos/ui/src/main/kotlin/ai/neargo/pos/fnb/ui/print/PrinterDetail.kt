@@ -27,8 +27,8 @@ import ai.neargo.pos.feature.printer.text
 import ai.neargo.pos.feature.printer.tone
 import ai.neargo.pos.feature.printer.troubleHint
 import ai.neargo.pos.fnb.ui.kit.ChipLine
+import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
-import ai.neargo.pos.fnb.ui.staff.LocalGate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

@@ -2,10 +2,10 @@ package ai.neargo.pos.fnb.ui.dine.takeout
 
 import ai.neargo.pos.feature.dine.R as DineR
 import ai.neargo.pos.feature.dine.*
-import ai.neargo.pos.fnb.ui.dine.check.DealCard
-import ai.neargo.pos.fnb.ui.dine.check.DealRows
-import ai.neargo.pos.fnb.ui.dine.check.DiscountRows
 import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.biz.DealCard
+import ai.neargo.pos.fnb.ui.kit.biz.DealRows
+import ai.neargo.pos.fnb.ui.kit.biz.DiscountRows
 
 import ai.neargo.pos.core.common.value
 import ai.neargo.pos.core.designsystem.components.KeyValue
