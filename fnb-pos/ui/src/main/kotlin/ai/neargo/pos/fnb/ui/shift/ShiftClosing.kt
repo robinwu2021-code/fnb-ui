@@ -1,12 +1,12 @@
 package ai.neargo.pos.fnb.ui.shift
 
 import ai.neargo.pos.core.auth.SessionCleanup
+import ai.neargo.pos.core.common.appScope
 import ai.neargo.pos.core.storage.SettingsRepository
 import ai.neargo.pos.core.network.StoreScope
 import ai.neargo.pos.feature.shift.Shift
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,7 +59,7 @@ class ShiftClosing(private val read: suspend (String) -> String?, private val wr
 val shiftClosingModule = module {
     single {
         val settings = get<SettingsRepository>(); val stores = get<StoreScope>()
-        ShiftClosing({ settings.getString(it) }, { k, v -> settings.putString(k, v) }, { stores.storeNo }, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+        ShiftClosing({ settings.getString(it) }, { k, v -> settings.putString(k, v) }, { stores.storeNo }, appScope("pad-shift-closing", Dispatchers.Main.immediate))
     }
     single<SessionCleanup>(named("pad.shift")) { val closing = get<ShiftClosing>(); SessionCleanup { closing.release() } }
 }
