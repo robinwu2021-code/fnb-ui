@@ -1,4 +1,4 @@
-package ai.neargo.pos.fnb.ui.dine.check
+package ai.neargo.pos.fnb.ui.kit.biz
 
 import ai.neargo.pos.feature.dine.R as DineR
 import ai.neargo.pos.feature.dine.*

@@ -20,15 +20,23 @@ import ai.neargo.pos.core.ui.rememberAccess
 import ai.neargo.pos.core.ui.planWriteLock
 import ai.neargo.pos.core.common.Feature
 import ai.neargo.pos.feature.dine.CheckStage
+import ai.neargo.pos.feature.dine.DineBoard
 import ai.neargo.pos.feature.dine.DineFloorRules
+import ai.neargo.pos.feature.dine.DineQuote
 import ai.neargo.pos.feature.dine.DineRules
+import ai.neargo.pos.feature.dine.FeeRows
 import ai.neargo.pos.feature.dine.NO_CHECKOUT_HINT
 import ai.neargo.pos.feature.dine.PAID_OFFLINE_HINT
 import ai.neargo.pos.feature.dine.R as DineR
 import ai.neargo.pos.feature.dine.ReturnRules
+import ai.neargo.pos.feature.dine.TableOrder
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.LockNotice
+import ai.neargo.pos.fnb.ui.kit.biz.DealCard
+import ai.neargo.pos.fnb.ui.kit.biz.DealRows
+import ai.neargo.pos.fnb.ui.kit.biz.DiscountRows
+import ai.neargo.pos.fnb.ui.kit.biz.GiftedRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -111,4 +119,12 @@ private fun CheckActions(s: CheckScene) {
             enabled = s.online && !ui.printing, hint = ui.printError, hintTone = Tone.Bad, onClick = c::printPreBill)
         if (cancel) PosListItem(stringResource(R.string.fnb_dine_undo), icon = "refund", subtitle = stringResource(R.string.fnb_dine_undo_sub), divider = false, enabled = s.online && !ui.working, onClick = c::askCancel)
     }
+}
+
+/** 整桌的服务费、茶位费：试算只给合计，照门店设定拆得开才分两行 */
+@Composable
+internal fun tableFees(b: DineBoard, o: TableOrder, q: DineQuote): FeeRows {
+    val service = DineRules.serviceFee(b.settings, q.goods); val tea = DineRules.teaFee(b.settings, o)
+    return if (service + tea != q.fee) listOf(stringResource(DineR.string.dine_deal_fees) to q.fee)
+    else listOf(stringResource(DineR.string.dine_deal_service, "${b.settings.serviceRate}") to service, stringResource(DineR.string.dine_deal_tea, "${o.people}") to tea)
 }

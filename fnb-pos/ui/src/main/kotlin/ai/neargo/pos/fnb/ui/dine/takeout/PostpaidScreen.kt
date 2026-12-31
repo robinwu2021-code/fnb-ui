@@ -8,10 +8,10 @@ import ai.neargo.pos.fnb.ui.dine.DineNav
 import ai.neargo.pos.fnb.ui.dine.DinePay
 import ai.neargo.pos.fnb.ui.dine.canCollect
 import ai.neargo.pos.fnb.ui.dine.canStartCheckout
-import ai.neargo.pos.fnb.ui.dine.check.DealSheets
-import ai.neargo.pos.fnb.ui.dine.check.rememberDeals
 import ai.neargo.pos.fnb.ui.dine.rememberApprove
 import ai.neargo.pos.fnb.ui.kit.SidePage
+import ai.neargo.pos.fnb.ui.kit.biz.DealSheets
+import ai.neargo.pos.fnb.ui.kit.biz.rememberDeals
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.kit.rememberSay
 import ai.neargo.pos.starter.rememberController

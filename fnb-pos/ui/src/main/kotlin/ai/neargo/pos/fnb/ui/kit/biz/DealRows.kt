@@ -1,4 +1,4 @@
-package ai.neargo.pos.fnb.ui.dine.check
+package ai.neargo.pos.fnb.ui.kit.biz
 
 import ai.neargo.pos.core.ui.rememberOnline
 import ai.neargo.pos.feature.dine.R as DineR
@@ -62,14 +62,6 @@ internal fun rowText(d: BillDiscount, manual: ManualOff?): String = when (d.kind
 @Composable
 internal fun DiscountRows(list: List<BillDiscount>, manual: ManualOff? = null) =
     list.forEach { KeyValue(rowText(it, manual), minus(it.amount), valueColor = Pos.colors.ok, num = true) }
-
-/** 整桌的服务费、茶位费：试算只给合计，照门店设定拆得开才分两行 */
-@Composable
-internal fun tableFees(b: DineBoard, o: TableOrder, q: DineQuote): FeeRows {
-    val service = DineRules.serviceFee(b.settings, q.goods); val tea = DineRules.teaFee(b.settings, o)
-    return if (service + tea != q.fee) listOf(stringResource(DineR.string.dine_deal_fees) to q.fee)
-    else listOf(stringResource(DineR.string.dine_deal_service, "${b.settings.serviceRate}") to service, stringResource(DineR.string.dine_deal_tea, "${o.people}") to tea)
-}
 
 /** 菜钱、各项优惠、费用、应收，全部用试算的 */
 @Composable
