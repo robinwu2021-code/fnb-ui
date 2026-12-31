@@ -17,24 +17,16 @@ import ai.neargo.pos.feature.auth.login.VerifyMode
 import ai.neargo.pos.feature.auth.staff.StaffDirectory
 import ai.neargo.pos.feature.auth.staff.StaffMember
 import ai.neargo.pos.starter.rememberController
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 
 /** 还没选人时：直接输入员工编号 */
@@ -54,7 +46,7 @@ internal fun PinPane(staffId: String, onUnlock: () -> Unit, onPassed: () -> Unit
     val title = ui.member?.let { stringResource(PosR.string.pin_who, it.name, it.no) }.orEmpty()
     val locked = ui.lockedMinutes
     if (locked == null) DigitPane(Digits(title, ui.pin.length, PinController.LENGTH, ui.error, ui.shakes), c::key)
-    else Pane(title) {
+    else Step(title) {
         PosNotice(if (locked < 0) StaffDirectory.LOCKED_UNTIL_ONLINE_TEXT.text else stringResource(PosR.string.pin_locked, locked.toString()), tone = Tone.Warn, icon = "lock")
         PosButton(stringResource(PosR.string.pin_unlock), onUnlock, Modifier.fillMaxWidth())
     }
@@ -72,7 +64,7 @@ internal fun UnlockPane(staffId: String, onUnlocked: () -> Unit) {
 private class Digits(val title: String, val filled: Int, val length: Int, val error: String?, val shakes: Int = 0, val note: String? = null)
 
 @Composable
-private fun DigitPane(d: Digits, onKey: (String) -> Unit) = Pane(d.title) {
+private fun DigitPane(d: Digits, onKey: (String) -> Unit) = Step(d.title) {
     d.note?.let { PosText(it, TextRole.SecondarySub, align = TextAlign.Center) }
     val spoken = stringResource(PosR.string.pin_typed_of, d.filled.toString(), d.length.toString())
     PinDots(d.filled, Modifier.shake(d.shakes).semantics { contentDescription = spoken }, d.length, error = d.error != null)
@@ -81,8 +73,9 @@ private fun DigitPane(d: Digits, onKey: (String) -> Unit) = Pane(d.title) {
     PosKeypad(onKey)
 }
 
+/** 卡里的一步：一行说明，下面是要按的。置中、间距、放不下怎么捲由 StepPage 的卡管 */
 @Composable
-private fun Pane(title: String, content: @Composable ColumnScope.() -> Unit) = Column(
-    Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-) { PosText(title, TextRole.TitleS, align = TextAlign.Center); content() }
+private fun Step(title: String, content: @Composable () -> Unit) {
+    PosText(title, TextRole.TitleS, align = TextAlign.Center)
+    content()
+}
