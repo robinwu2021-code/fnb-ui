@@ -3,18 +3,16 @@ package ai.neargo.pos.fnb.ui.kit
 import ai.neargo.pos.core.common.FailureKind
 import ai.neargo.pos.core.common.Ids
 import ai.neargo.pos.core.common.Load
-import ai.neargo.pos.core.designsystem.components.ButtonKind
 import ai.neargo.pos.core.designsystem.components.EmptyState
 import ai.neargo.pos.core.designsystem.components.ErrorState
-import ai.neargo.pos.core.designsystem.components.GroupTitle
-import ai.neargo.pos.core.designsystem.components.PosButton
 import ai.neargo.pos.core.designsystem.components.PosSkeleton
 import ai.neargo.pos.core.designsystem.components.SkeletonShape
 import ai.neargo.pos.core.designsystem.theme.PosDims
-import ai.neargo.pos.core.designsystem.theme.PosSize
 import ai.neargo.pos.core.designsystem.wide.WideWorkbench
 import ai.neargo.pos.core.ui.loadError
 import ai.neargo.pos.fnb.ui.R
+import ai.neargo.pos.fnb.ui.kit.page.PageHead
+import ai.neargo.pos.fnb.ui.kit.page.PageHeadBar
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,15 +26,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 
-/** 页名和返回 */
-@Composable
-private fun PageTitle(title: String, onBack: () -> Unit) =
-    GroupTitle(title, trailing = { PosButton(stringResource(R.string.fnb_dine_back), onBack, kind = ButtonKind.Secondary, size = PosSize.S, icon = "back") })
-
 /** 点进来、只看不做的一页：上面一行是页名和返回 */
 @Composable
 internal fun PageColumn(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(PosDims.gap)) { PageTitle(title, onBack); content() }
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(PosDims.gap)) {
+        PageHeadBar(PageHead(title, onBack))
+        content()
+    }
 
 /**
  * 从别页点进来的一页：左边资料、右边要做的事。上面一行是页名和返回。
