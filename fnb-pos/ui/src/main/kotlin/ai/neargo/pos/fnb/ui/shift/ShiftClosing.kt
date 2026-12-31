@@ -46,7 +46,10 @@ class ShiftClosing(private val read: suspend (String) -> String?, private val wr
     fun release() { turn = null; state.value = false }
 
     /** 上次开始交、还没让这个人看到结果的那一班 */
-    suspend fun open(staffId: String): Shift? = key(staffId)?.let { read(it) }?.ifEmpty { null }?.let { runCatching { JSON.decodeFromString(Shift.serializer(), it) }.getOrNull() }
+    suspend fun open(staffId: String): Shift? = key(staffId)?.let { read(it) }?.ifEmpty { null }?.let(::decode)
+
+    /** 记的那一笔读不出来就当没有（解码的错都是 IllegalArgumentException） */
+    private fun decode(saved: String): Shift? = try { JSON.decodeFromString(Shift.serializer(), saved) } catch (e: IllegalArgumentException) { null }
 
     /** 结果看到了 */
     suspend fun seen(staffId: String) { key(staffId)?.let { if (!read(it).isNullOrEmpty()) write(it, "") } }
