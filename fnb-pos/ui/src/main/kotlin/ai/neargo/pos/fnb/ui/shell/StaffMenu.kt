@@ -5,6 +5,7 @@ import ai.neargo.pos.fnb.ui.books.BooksMenu
 import ai.neargo.pos.fnb.ui.dine.setup.canDineSetup
 import ai.neargo.pos.fnb.ui.kit.page.MenuCard
 import ai.neargo.pos.fnb.ui.kit.page.MenuPage
+import ai.neargo.pos.fnb.ui.kit.page.menuPicked
 import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import ai.neargo.pos.fnb.ui.print.PadActions
 import ai.neargo.pos.core.access.PosAction
@@ -36,26 +37,29 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 
 /**
- * 管理首页：右栏是管理菜单，左边是 [content]（我的权限、我的 PIN）；窄屏只剩菜单。
- * 各项各有去处、不是在几页之间选，所以菜单自己画，没有「现在这一页」的标记。
+ * 管理首页：右栏是管理菜单，左边是 [content]（我的权限、我的 PIN）。
+ * 各项各有去处、不是在几页之间选，所以菜单自己画；只有「我的 PIN」留在这一页，在那一页时那一行垫底色。
+ * 窄屏菜单一页、PIN 一页：管理首页整页是菜单（看不到我的权限），进「我的 PIN」整页是表单，页头的返回回到菜单。
  */
 @Composable
 internal fun StaffMenuPage(
-    flow: SessionFlow, canPay: Boolean, toBooks: (BooksAt) -> Unit, go: (HomePage) -> Unit,
+    page: HomePage, flow: SessionFlow, canPay: Boolean, toBooks: (BooksAt) -> Unit, go: (HomePage) -> Unit,
     content: @Composable () -> Unit,
-) = MenuPage(menu = { StaffMenu(flow, canPay, toBooks, go) }, content = content)
+) = MenuPage(menu = { StaffMenu(page, flow, canPay, toBooks, go) }, inside = page == HomePage.Pin, content = content)
 
 @Composable
-private fun StaffMenu(flow: SessionFlow, canPay: Boolean, toBooks: (BooksAt) -> Unit, go: (HomePage) -> Unit) {
+private fun StaffMenu(page: HomePage, flow: SessionFlow, canPay: Boolean, toBooks: (BooksAt) -> Unit, go: (HomePage) -> Unit) {
     val me by koinInject<StaffSession>().current.collectAsState()
     val online by koinInject<NetworkStatus>().online.collectAsState()
     var asking by rememberSaveable { mutableStateOf(false) }
     val unlessPaying = rememberUnlessPaying(go)
+    val atPin = Modifier.menuPicked(page == HomePage.Pin)
     MenuCard {
         me?.let { PosListItem(it.name, subtitle = "${localizedRoleName(it.shownRole, it.roleLabel)}  ${it.no}".trim(), icon = "user") }
         PosListItem(stringResource(R.string.fnb_switch_staff), icon = "logout", onClick = { unlessPaying { asking = true } })
@@ -67,7 +71,7 @@ private fun StaffMenu(flow: SessionFlow, canPay: Boolean, toBooks: (BooksAt) -> 
         BooksMenu(toBooks)
         if (rememberSlot(PadActions.Print).shown) PosListItem(stringResource(R.string.fnb_print_title), icon = "print", onClick = { go(HomePage.Print) })
         if (canDineSetup()) PosListItem(stringResource(R.string.fnb_dine_setup), icon = "gear", onClick = { go(HomePage.DineSetup) })
-        PosListItem(stringResource(PosR.string.pin_mine), icon = "lock", onClick = { go(HomePage.Pin) }, enabled = online)
+        PosListItem(stringResource(PosR.string.pin_mine), atPin, icon = "lock", onClick = { go(HomePage.Pin) }, enabled = online)
         PosListItem(stringResource(PosR.string.sh_switch_store), icon = "store", onClick = { unlessPaying(flow::changeStore) }, enabled = online, divider = false)
     }
     if (asking) SwitchDialog(flow) { asking = false }

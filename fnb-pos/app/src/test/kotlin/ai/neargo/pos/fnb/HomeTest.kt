@@ -32,12 +32,22 @@ class HomeTest {
         ui.waitFor("可以"); ui.shot("home-1280")
     }
 
-    @Test @Config(qualifiers = "zh-rTW-w800dp-h1280dp-port-xhdpi") fun `窄屏侧栏收到底部`() {
+    @Test fun `宽屏我的 PIN 菜单留在右边`() {
+        ui.enterStore(); ui.tap("我的 PIN"); ui.waitFor("目前無法讀取員工 PIN 設定")
+        assertTrue("菜单还在", ui.shows("換人／登出"))
+        assertFalse("内容换成 PIN", ui.shows("我的權限"))
+        ui.shot("home-pin-1280")
+    }
+
+    @Test @Config(qualifiers = "zh-rTW-w800dp-h1280dp-port-xhdpi") fun `窄屏菜单一页 PIN 一页`() {
         ui.enterStore()
-        val main = ui.onNodeWithText("我的權限").getUnclippedBoundsInRoot()
-        val side = ui.onNodeWithText("換人／登出").getUnclippedBoundsInRoot()
-        assertTrue("侧栏在下面：$main $side", side.top > main.bottom)
+        assertFalse("窄屏管理首页只有菜单", ui.shows("我的權限"))
         ui.shot("home-800")
+        ui.tap("我的 PIN"); ui.waitFor("目前無法讀取員工 PIN 設定")
+        assertFalse("PIN 那一页没有菜单", ui.shows("換人／登出"))
+        ui.shot("home-pin-800")
+        ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
+        ui.waitFor("換人／登出")
     }
 
     @Test fun `正式接线有班次和日结入口没有示范字样`() { ui.enterStore(); ui.waitFor("交班與錢箱"); ui.waitFor("日結"); assertFalse(ui.shows("示範資料")) }

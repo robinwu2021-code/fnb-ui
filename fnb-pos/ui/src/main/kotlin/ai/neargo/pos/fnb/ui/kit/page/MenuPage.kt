@@ -8,6 +8,7 @@ import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.core.designsystem.components.Tone
 import ai.neargo.pos.core.designsystem.theme.CardPadding
 import ai.neargo.pos.core.designsystem.theme.Pos
+import ai.neargo.pos.core.designsystem.wide.LocalTwoPane
 import ai.neargo.pos.core.designsystem.wide.WideWorkbench
 import ai.neargo.pos.fnb.ui.kit.PaneColumn
 import androidx.compose.foundation.background
@@ -31,21 +32,23 @@ internal class MenuEntry(val title: String, val icon: String? = null, val count:
 internal fun MenuPage(items: List<MenuEntry>, selected: Int, onSelect: (Int) -> Unit, content: @Composable () -> Unit) {
     val card = @Composable { MenuCard { MenuRows(items, selected, onSelect) } }
     val tabs = @Composable { PosChipRow(items.map { it.title }, selected, onSelect) }
-    MenuPage(card, tabs, content)
+    WideWorkbench(side = card, summary = tabs, main = content)
 }
 
 /**
  * 菜单页，菜单自己画：各项各有去处、不是在几页之间选的用这个（管理首页）。
- * 窄屏右栏收起，[narrow] 接在内容下面，不给就是同一张菜单。
+ * 这种菜单收不成一排标签，窄屏分成两页：[inside] 为否时整页是菜单，为是时整页是内容。
+ * 内容那一页怎么回到菜单由各页自己接（页头的返回）。现在这一项用 [menuPicked] 标出来。
  */
 @Composable
-internal fun MenuPage(menu: @Composable () -> Unit, narrow: @Composable () -> Unit = menu, content: @Composable () -> Unit) =
-    WideWorkbench(side = menu, summary = narrow, main = content)
+internal fun MenuPage(menu: @Composable () -> Unit, inside: Boolean, content: @Composable () -> Unit) =
+    WideWorkbench(side = menu, summary = {}, main = { if (LocalTwoPane.current || inside) content() else menu() })
 
-/**
- * 菜单那一栏：一张清单卡，里面一行一项，项目多、放不下时自己捲。
- * 它会占满给它的高度，窄屏整张接在内容下面会把内容挤掉（管理首页现在就是这样）。
- */
+/** 菜单上「现在这一页」的样子：垫底色 */
+@Composable
+internal fun Modifier.menuPicked(picked: Boolean) = if (picked) background(Pos.colors.fill) else this
+
+/** 菜单那一栏：一张清单卡，里面一行一项，项目多、放不下时自己捲。它会占满给它的高度。 */
 @Composable
 internal fun MenuCard(rows: @Composable ColumnScope.() -> Unit) =
     PaneColumn(Modifier.fillMaxSize()) { PosCard(padding = CardPadding.List, content = rows) }
@@ -58,6 +61,5 @@ private fun MenuRows(items: List<MenuEntry>, selected: Int, onSelect: (Int) -> U
 private fun MenuRow(item: MenuEntry, picked: Boolean, divider: Boolean, onClick: () -> Unit) {
     val n = item.count?.invoke() ?: 0
     val count: (@Composable () -> Unit)? = if (n > 0) ({ TagChevron(listOf(TagSpec("$n", Tone.Warn))) }) else null
-    val fill = if (picked) Modifier.background(Pos.colors.fill) else Modifier
-    PosListItem(item.title, fill, icon = item.icon, onClick = onClick, divider = divider, trailing = count)
+    PosListItem(item.title, Modifier.menuPicked(picked), icon = item.icon, onClick = onClick, divider = divider, trailing = count)
 }
