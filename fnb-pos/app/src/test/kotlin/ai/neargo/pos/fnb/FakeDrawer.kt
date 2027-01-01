@@ -12,7 +12,11 @@ import java.time.ZoneOffset
 /** 假服务端的班次、钱箱、日结。规则照脚手架注释写（80201 已有没交的班、80203 还有班没交不能日结），不是真后端 */
 class FakeDrawer(private val till: FakeTill, private val refunds: FakeRefunds, private val prefix: String = "CS") {
     class Entry(val no: String, val kind: String, val minor: Long, val reason: String)
-    class Shift(val no: String, val opening: Long, val from: Long, val backFrom: Long = 0) { val entries = mutableListOf<Entry>(); var counted: Long? = null; var expected = 0L; var why: String? = null }
+    class Shift(val no: String, val opening: Long, val from: Long, val backFrom: Long = 0) {
+        val entries = mutableListOf<Entry>(); var counted: Long? = null; var expected = 0L; var why: String? = null
+        /** 谁开的班，人员编号；后端的班次、日结只给编号，不给姓名 */
+        var by = "M1"
+    }
 
     /** 预设已经开好班；要验「没开班」的设成 null */
     @Volatile var shift: Shift? = Shift("CS-0", 200_000, 0)
@@ -58,7 +62,7 @@ class FakeDrawer(private val till: FakeTill, private val refunds: FakeRefunds, p
 
     private fun view(s: Shift): String {
         val c = s.counted; val e = if (c == null) expected(s) else s.expected
-        return """{"shiftNo":"${s.no}","status":"${if (c == null) "OPEN" else "CLOSED"}","businessDate":"$day","cashierNo":"M1","currency":"TWD","openedAt":"$now","openingMinor":${s.opening},""" +
+        return """{"shiftNo":"${s.no}","status":"${if (c == null) "OPEN" else "CLOSED"}","businessDate":"$day","cashierNo":"${s.by}","currency":"TWD","openedAt":"$now","openingMinor":${s.opening},""" +
             """"cashSaleMinor":${cash(s)},"cashRefundMinor":${back(s)},"payInMinor":${moved(s, "PAY_IN")},"payOutMinor":${moved(s, "PAY_OUT")},"expectedMinor":$e,"discountMinor":0,"orderCount":${till.records.size},""" +
             """"moneyByMethod":[{"method":"CASH","collectedCount":${till.records.size},"collectedMinor":${cash(s)}}]""" +
             (c?.let { ""","closedAt":"$now","countedMinor":$it,"varianceMinor":${it - e},"varianceReason":${s.why?.let { w -> "\"$w\"" }}""" } ?: "") + "}"

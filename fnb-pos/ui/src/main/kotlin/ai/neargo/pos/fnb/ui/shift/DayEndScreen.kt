@@ -38,6 +38,7 @@ import ai.neargo.pos.fnb.ui.kit.page.StepColumn
 import ai.neargo.pos.fnb.ui.kit.page.StepLoading
 import ai.neargo.pos.fnb.ui.kit.page.StepPage
 import ai.neargo.pos.fnb.ui.kit.ListCard
+import ai.neargo.pos.fnb.ui.kit.rememberStaffNames
 import ai.neargo.pos.fnb.ui.kit.LocalGate
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.ColumnScope
@@ -103,9 +104,9 @@ fun DayEndScreen(onCloseShift: () -> Unit) {
 /** 已日结就说明是谁、几点；还不能日结就说差什么 */
 @Composable
 private fun Blockers(ui: DayEndUi, c: DayEndController, onCloseShift: () -> Unit) {
-    val rec = ui.record
+    val rec = ui.record; val name = rememberStaffNames()
     if (rec != null) {
-        PosNotice(stringResource(PosR.string.sh_day_done_today) + "\n" + stringResource(PosR.string.sh_day_record, TaiwanTime.hhmm(rec.atMs), rec.by.ifEmpty { "—" }, rec.docNo), tone = Tone.Ok, icon = "check")
+        PosNotice(stringResource(PosR.string.sh_day_done_today) + "\n" + stringResource(PosR.string.sh_day_record, TaiwanTime.hhmm(rec.atMs), name(rec.by).ifEmpty { "—" }, rec.docNo), tone = Tone.Ok, icon = "check")
         return
     }
     val open = ui.totals?.openShifts ?: 0; val retry = stringResource(PosR.string.after_sale_retry)
@@ -129,17 +130,18 @@ private fun Shifts(t: DayTotals, ui: DayEndUi) {
     when {
         t.cash == null -> PosNotice(stringResource(if (ui.offlineReason != null) PosR.string.sh_day_offline_shifts else PosR.string.sh_day_shifts_failed))
         t.shifts.isEmpty() -> PosNotice(stringResource(PosR.string.sh_day_no_shifts))
-        else -> ListCard(t.shifts) { s, divider -> ShiftRow(s, divider) }
+        // 别人开的班，脚手架只有人员编号：照名册写姓名
+        else -> { val name = rememberStaffNames(); ListCard(t.shifts) { s, divider -> ShiftRow(s, name(s.cashier), divider) } }
     }
 }
 
 @Composable
-private fun ShiftRow(s: DayShift, divider: Boolean) {
+private fun ShiftRow(s: DayShift, cashier: String, divider: Boolean) {
     val until = s.closedAtMs?.let(TaiwanTime::hhmm) ?: stringResource(PosR.string.sh_in_progress)
     val gap = s.varianceYuan?.takeIf { it != 0L }?.let { Money(it).diffText() } ?: if (s.open) "—" else stringResource(PosR.string.sh_none_word)
     val tag = if (s.open) TagSpec(stringResource(PosR.string.sh_not_closed), Tone.Warn) else TagSpec(stringResource(PosR.string.sh_closed), Tone.Ok)
     PosListItem(
-        "${TaiwanTime.hhmm(s.openedAtMs)}–$until · ${s.cashier}", subtitle = stringResource(PosR.string.sh_day_shift_sub, gap),
+        "${TaiwanTime.hhmm(s.openedAtMs)}–$until · $cashier", subtitle = stringResource(PosR.string.sh_day_shift_sub, gap),
         icon = if (s.open) "clock" else "check", divider = divider, trailing = { TrailingAmount(Money(s.cashIncomeYuan).format(), tags = listOf(tag)) },
     )
 }

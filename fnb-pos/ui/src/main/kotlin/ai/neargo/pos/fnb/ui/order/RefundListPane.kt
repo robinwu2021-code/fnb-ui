@@ -48,6 +48,7 @@ import ai.neargo.pos.feature.printer.icon
 import ai.neargo.pos.feature.printer.tone
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.kit.SidePane
+import ai.neargo.pos.fnb.ui.kit.rememberStaffNames
 import ai.neargo.pos.fnb.ui.kit.page.ListDetailPage
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.Arrangement
@@ -114,6 +115,8 @@ private fun RefundRows(c: RefundsController, ui: RefundsUi, onOpen: (RefundTarge
     if (ui.list?.incomplete == true) PosNotice(stringResource(if (ui.byRefundDay) PosR.string.rf_list_too_many_refund else PosR.string.rf_list_too_many), tone = Tone.Warn, icon = "alert")
     val waiting = ui.shownPending; val rows = ui.shown; val slips = ui.shownSlips; val n = waiting.size + rows.size + slips.size
     if (n == 0) return EmptyState(stringResource(PosR.string.rf_list_empty), icon = "refund")
+    // 后端没给退款人姓名时只有人员编号：照名册写姓名
+    val name = rememberStaffNames()
     PosCard(padding = CardPadding.List) {
         waiting.forEachIndexed { i, p ->
             PosListItem(refundHowWord(p.how), subtitle = "#${p.orderNo.takeLast(4)} · ${stamp(p.atMs)}", icon = "refund", divider = i + 1 < n, onClick = { onOpen(RefundTarget.Status(p.orderNo, null)) },
@@ -124,7 +127,9 @@ private fun RefundRows(c: RefundsController, ui: RefundsUi, onOpen: (RefundTarge
             PosListItem(r.order.headline, subtitle = "#${r.order.short} · ${stamp(r.order.atMs)}", icon = "refund", hint = r.reason, hintTone = Tone.Bad, divider = waiting.size + i + 1 < n, onClick = { onOpen(r.target) },
                 trailing = { r.amount?.let { TrailingAmount(it.format(), tags = listOf(tag)) } ?: TrailingTags(listOf(tag)) })
         }
-        slips.forEachIndexed { i, r -> RefundSlipRow(r, waiting.size + rows.size + i + 1 < n, r.target?.let { t -> { onOpen(t) } }) }
+        slips.forEachIndexed { i, r ->
+            RefundSlipRow(r, r.operator?.let(name), waiting.size + rows.size + i + 1 < n, r.target?.let { t -> { onOpen(t) } })
+        }
     }
     if (ui.list?.slips != null) PosText(stringResource(PosR.string.rf_list_not_all), TextRole.Caption)
 }
@@ -132,10 +137,10 @@ private fun RefundRows(c: RefundsController, ui: RefundsUi, onOpen: (RefundTarge
 private fun stamp(ms: Long) = TaiwanTime.dateTime(ms).substring(5, 16)
 
 @Composable
-private fun RefundSlipRow(r: RefundSlip, divider: Boolean, onClick: (() -> Unit)?) {
+private fun RefundSlipRow(r: RefundSlip, who: String?, divider: Boolean, onClick: (() -> Unit)?) {
     val how = r.legs.map { payWord(it.name) }.distinct().joinToString("＋").ifEmpty { stringResource(PosR.string.pos_refund) }
     PosListItem(how, icon = r.legs.firstNotNullOfOrNull { it.kind }?.icon ?: "refund", divider = divider, onClick = onClick,
-        subtitle = listOfNotNull("#${(r.orderNo ?: r.payNo ?: r.refundNo).takeLast(4)}", stamp(r.atMs), r.operator).joinToString(" · "), hint = r.reason, hintTone = Tone.Bad,
+        subtitle = listOfNotNull("#${(r.orderNo ?: r.payNo ?: r.refundNo).takeLast(4)}", stamp(r.atMs), who).joinToString(" · "), hint = r.reason, hintTone = Tone.Bad,
         trailing = { TrailingAmount(r.shownAmount.format(), tags = listOf(refundTag(r.state, false))) })
 }
 

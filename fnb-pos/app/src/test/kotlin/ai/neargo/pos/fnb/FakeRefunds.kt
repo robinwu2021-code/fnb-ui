@@ -22,6 +22,10 @@ class FakeRefunds {
         Bill("OS1003", "S1", "訂金", 10_000, true, quick = true),
     )
     val done = mutableListOf<Refund>()
+    /** 收款的人只给人员编号、没有姓名（没填过姓名的员工，真后端就是这样）；null＝不带收款人 */
+    @Volatile var cashierNo: String? = null
+    /** 退款单上的退款人，照原样塞进回应 */
+    @Volatile var refunder = """"operatorName":"王老闆""""
     /** Ok 正常；Lost 退了但回应丢了；Dropped 没退、也没有回应；Broken 退了但回 500 */
     enum class Mode { Ok, Lost, Dropped, Broken }
     @Volatile var mode = Mode.Ok
@@ -65,13 +69,13 @@ class FakeRefunds {
     private fun state(b: Bill) = when (back(b)) { 0L -> "PAID"; b.minor -> "REFUNDED"; else -> "PARTIALLY_REFUNDED" }
     private fun row(b: Bill) = """{"storeOrderNo":"${b.no}","orderNo":"${b.no}","payAmount":${b.minor},"orderKind":"${if (b.quick) "QUICK_PAY" else "NORMAL"}","payState":"${state(b)}","itemSummary":"${b.title}","itemCount":1,"paymentMethods":["${way(b)}"],"checkoutAt":$NOW,"refundedMinor":${back(b)}}"""
     private fun full(b: Bill) = """{"payState":"${state(b)}","source":{"caller":"RETAIL"},"order":{"orderNo":"${b.no}","status":"COMPLETED","paidAt":$NOW,"amount":{"payableMinor":${b.minor},"paidMinor":${b.minor}},""" +
-        """"items":[{"title":"${b.title}","price":${b.minor},"qty":1,"amount":${b.minor}}]},"payments":[{"payOrderNo":"PAY-${b.no}","paymentMethod":"${way(b)}","channel":"${if (b.cash) "OFFLINE" else "NEWEBPAY"}","amountMinor":${b.minor},"at":$NOW,"payEntry":"${if (b.cash) "CASH" else "SCAN_CUSTOMER"}","refundRoute":"${if (b.cash) "OFFLINE" else "ORIGINAL"}"}]}"""
+        """"items":[{"title":"${b.title}","price":${b.minor},"qty":1,"amount":${b.minor}}]},"payments":[{"payOrderNo":"PAY-${b.no}","paymentMethod":"${way(b)}","channel":"${if (b.cash) "OFFLINE" else "NEWEBPAY"}","amountMinor":${b.minor},"at":$NOW,"payEntry":"${if (b.cash) "CASH" else "SCAN_CUSTOMER"}","refundRoute":"${if (b.cash) "OFFLINE" else "ORIGINAL"}"${cashierNo?.let { ""","operatorNo":"$it"""" } ?: ""}}]}"""
     private fun preview(b: Bill, asked: Long?): String {
         val m = asked ?: left(b)
         return """{"storeOrderNo":"${b.no}","currency":"TWD","refundableMinor":${left(b)},"legs":[${if (m == 0L) "" else """{"kind":"${kind(b)}","paymentMethod":"${way(b)}","amountMinor":$m}"""}],"lines":[]}"""
     }
     private fun result(x: Refund, replayed: Boolean) = """{"refundNo":"${x.no}","storeOrderNo":"${x.bill.no}","amountMinor":${x.minor},"currency":"TWD","replayed":$replayed,"legs":[{"kind":"${kind(x.bill)}","paymentMethod":"${way(x.bill)}","amountMinor":${x.minor},"outcome":"SUCCEEDED","refundNo":"${x.no}-1"}]}"""
-    private fun slip(x: Refund) = """{"refundNo":"${x.no}","origin":"STORE","storeOrderNo":"${x.bill.no}","amountMinor":${x.minor},"state":"SUCCEEDED","operatorName":"王老闆","requestedAt":$NOW,"finishedAt":$NOW,"legs":[{"kind":"${kind(x.bill)}","paymentMethod":"${way(x.bill)}","amountMinor":${x.minor},"state":"SUCCEEDED"}]}"""
+    private fun slip(x: Refund) = """{"refundNo":"${x.no}","origin":"STORE","storeOrderNo":"${x.bill.no}","amountMinor":${x.minor},"state":"SUCCEEDED",$refunder,"requestedAt":$NOW,"finishedAt":$NOW,"legs":[{"kind":"${kind(x.bill)}","paymentMethod":"${way(x.bill)}","amountMinor":${x.minor},"state":"SUCCEEDED"}]}"""
 
     private fun ok(data: String) = MockResponse().setHeader("Content-Type", "application/json").setBody("""{"code":0,"msg":"ok","data":$data}""")
     private fun no(code: Int) = MockResponse().setHeader("Content-Type", "application/json").setBody("""{"code":$code,"msg":"refused"}""")
