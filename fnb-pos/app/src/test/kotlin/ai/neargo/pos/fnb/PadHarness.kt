@@ -33,6 +33,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.koin.dsl.module
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowDialog
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
@@ -126,6 +127,19 @@ fun <A : ComponentActivity> AndroidComposeTestRule<ActivityScenarioRule<A>, A>.s
     }
     File("build/screens").apply { mkdirs() }.resolve("$name.png").outputStream().use { last.compress(Bitmap.CompressFormat.PNG, 100, it) }
 }
+
+/** 对话框是另一个窗口，[shot] 拍不到：把最上面那个对话框单独存成一张，只有框本身 */
+fun PadRule.shotDialog(name: String) {
+    waitForIdle()
+    val box = runOnUiThread<Bitmap> {
+        val v = checkNotNull(ShadowDialog.getLatestDialog()?.window) { "没有打开的对话框" }.decorView
+        Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888).also { v.draw(Canvas(it)) }
+    }
+    File("build/screens").apply { mkdirs() }.resolve("$name.png").outputStream().use { box.compress(Bitmap.CompressFormat.PNG, 100, it) }
+}
+
+/** 日结要按两次：页上的「確認日結」只打开确认框，框里那一颗才结 */
+fun PadRule.confirmDayEnd() { tap("確認日結"); waitFor("確認日結？"); tap("確認日結") }
 
 private fun <A : ComponentActivity> AndroidComposeTestRule<ActivityScenarioRule<A>, A>.frame(): Bitmap {
     waitForIdle()

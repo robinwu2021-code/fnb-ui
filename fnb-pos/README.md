@@ -60,7 +60,7 @@ adb shell am start -n ai.neargo.pos.fnb/ai.neargo.pos.fnb.KitGalleryActivity
 
 ```bash
 tools/check.py                                                           # 静态检查，几秒钟
-./gradlew :app:testDebugUnitTest :ui:testDebugUnitTest --max-workers=3   # 234 项；画面存在 app/build/screens
+./gradlew :app:testDebugUnitTest :ui:testDebugUnitTest --max-workers=3   # 235 项；画面存在 app/build/screens
 tools/screens.sh check                                                   # 画面和基准截图比
 ```
 
@@ -83,7 +83,7 @@ tools/screens.sh check                                                   # 画�
 - 文案键基线里的 7 条是 `print_host_strings.xml` 有意盖掉脚手架的句子（「手機」改成「平板」），脚手架改好后跟那个文件一起删。
 - Pocket 的四个脚本只认它自己的目录，`tools/check_pocket.py` 在外面包了一层，脚本本身不改。套不上的只有一处：页面检查里的「`@PosPage` 编号要登记」，平板还没有登记表，等做页面总表时再接。
 
-**截图比对** 测试里的 `shot("名字")` 把画面存成图，`tools/screens.sh` 拿它和基准图比，用来证明「画面没变」：
+**截图比对** 测试里的 `shot("名字")` 把画面存成图（对话框是另一个窗口，用 `shotDialog("名字")` 单独存），`tools/screens.sh` 拿它和基准图比，用来证明「画面没变」：
 
 ```bash
 # 改代码之前：存一份基准
@@ -93,7 +93,7 @@ tools/screens.sh check                                                   # 画�
 ```
 
 - 有差异时列出是哪几张、差多少像素、在哪个范围，差异图放在 `app/build/screen-diffs/`（三格并排：基准、新图、标红的差异）。确认是有意的改动后再 `accept`，并在评审里列出变了哪几张。
-- 基准图在 `screens/baseline/`，187 张约 30MB，现在不进 git，各人在改之前自己存。
+- 基准图在 `screens/baseline/`，188 张约 30MB，现在不进 git，各人在改之前自己存。
 - 有些画面两遍测试之间本来就不一样：画面上有现在的时间、经过的分钟数、随机的追踪号和端口，少数几张截图时资料还没读完。这些地方记在 `screens/unstable.txt`（进 git），比对时那几行不看。画面的版面改了以后这些行会挪位置：`accept` 之后不改代码、隔几分钟再跑一遍测试，执行 `tools/screens.sh learn` 把新的位置记进去，旧的条目删掉。
 - 要比的是完整的一遍测试。只跑一部分、或有测试失败时会报「少了」。每次跑测试都会先清掉 `app/build/screens`。
 - 时间没法在测试里定住：脚手架约有 45 行、平板有 6 行直接取系统时间，没走 `TimeSource`。所以基准图过了当天就可能在日期上对不上，只适合「改之前存、改之后比」，不适合长期放着。

@@ -27,7 +27,7 @@ class ShiftDemoTest {
         ui.countExact(); ui.shot("shift-count"); ui.closeShift()
         ui.waitFor("班次已結帳"); ui.waitFor("NT$5,830"); ui.waitFor("日結"); ui.shot("shift-report")
         ui.tap("日結"); ui.waitFor("確認日結"); ui.shot("day-end")
-        ui.tap("確認日結"); ui.waitFor("今天已日結"); ui.shot("day-end-done")
+        ui.confirmDayEnd(); ui.waitFor("今天已日結"); ui.shot("day-end-done")
     }
 
     @Test fun `记了现金进出应有金额跟着变且点到一半的张数还在`() {

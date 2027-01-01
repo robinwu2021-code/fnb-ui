@@ -8,6 +8,7 @@ import ai.neargo.pos.core.designsystem.components.KeyValue
 import ai.neargo.pos.core.designsystem.components.LocalToastState
 import ai.neargo.pos.core.designsystem.components.PosButton
 import ai.neargo.pos.core.designsystem.components.PosCard
+import ai.neargo.pos.core.designsystem.components.PosDialog
 import ai.neargo.pos.core.designsystem.components.PosListItem
 import ai.neargo.pos.core.designsystem.components.PosNotice
 import ai.neargo.pos.core.designsystem.components.PosSheet
@@ -32,6 +33,7 @@ import ai.neargo.pos.core.access.ShiftActions
 import ai.neargo.pos.feature.shift.ShiftLedger
 import ai.neargo.pos.feature.shift.diffText
 import ai.neargo.pos.feature.shift.readyToClose
+import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.kit.page.StepColumn
 import ai.neargo.pos.fnb.ui.kit.page.StepLoading
 import ai.neargo.pos.fnb.ui.kit.page.StepPage
@@ -47,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -73,18 +76,25 @@ fun DayEndScreen(onCloseShift: () -> Unit) {
     LaunchedEffect(c, online) { c.load() }
     val ui by c.ui.collectAsState()
     var preview by remember { mutableStateOf(false) }
+    // 结了当天就不能再开班、收现金，误按一次现金就停了：先问一次
+    var asking by rememberSaveable { mutableStateOf(false) }
     val t = ui.totals
     if (!ui.loaded || t == null) return StepLoading()
     val buttons: @Composable ColumnScope.() -> Unit = {
         PosButton(stringResource(PosR.string.sh_day_preview), { preview = true }, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary, icon = "receipt")
         if (ui.record == null) PosButton(
-            stringResource(PosR.string.sh_day_confirm), c::confirm, Modifier.fillMaxWidth(), enabled = ui.canConfirm,
+            stringResource(PosR.string.sh_day_confirm), { asking = true }, Modifier.fillMaxWidth(), enabled = ui.canConfirm,
             loading = ui.saving || ui.syncing != null, loadingText = stringResource(PosR.string.sh_day_closing),
         )
     }
     StepPage(side = { Blockers(ui, c, onCloseShift); Totals(t) }, buttons = buttons, narrow = { Blockers(ui, c, onCloseShift) }) {
         StepColumn { Sales(t); Shifts(t, ui); ByMethod(t) }
     }
+    if (asking) PosDialog(
+        stringResource(R.string.fnb_day_end_ask), stringResource(R.string.fnb_day_end_ask_body, ui.date),
+        stringResource(PosR.string.sh_day_confirm), danger = false,
+        onConfirm = { asking = false; c.confirm() }, onDismiss = { asking = false },
+    )
     if (preview) c.slip()?.let { doc ->
         PosSheet(onDismiss = { preview = false }, title = stringResource(PosR.string.sh_day_preview_title)) { ReceiptPaper(remember(doc) { doc.previewLines() }) }
     }

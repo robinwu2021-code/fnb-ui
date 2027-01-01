@@ -93,10 +93,10 @@ class ShiftStoreTest {
     }
 
     @Test fun `甲店交班日结后乙店看不到甲店报表也能日结`() {
-        ui.enterStore(); openPage("交班與錢箱"); closeShift(); ui.waitFor("班次已結帳"); ui.tap("日結"); ui.waitFor("確認日結"); ui.tap("確認日結"); ui.waitFor("今天已日結"); home()
+        ui.enterStore(); openPage("交班與錢箱"); closeShift(); ui.waitFor("班次已結帳"); ui.tap("日結"); ui.waitFor("確認日結"); ui.confirmDayEnd(); ui.waitFor("今天已日結"); home()
         assertEquals("S1", report()?.storeNo); switchTo("信義店"); assertNull("乙店没有甲店的报表", report())
         openPage("交班與錢箱"); ui.waitFor("開始營業"); assertFalse(ui.shows("班次已結帳")); home()
-        openPage("日結"); ui.waitFor("確認日結"); ui.tap("確認日結"); ui.waitFor("今天已日結"); assertTrue(server.drawer2.dayClosed); home()
+        openPage("日結"); ui.waitFor("確認日結"); ui.confirmDayEnd(); ui.waitFor("今天已日結"); assertTrue(server.drawer2.dayClosed); home()
         switchTo("西門店"); assertEquals("S1", report()?.storeNo)
     }
 
