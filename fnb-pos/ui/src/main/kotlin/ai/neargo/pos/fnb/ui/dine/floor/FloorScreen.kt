@@ -38,7 +38,6 @@ import ai.neargo.pos.fnb.ui.dine.guarded
 import ai.neargo.pos.fnb.ui.dine.menu.PrepaidMenu
 import ai.neargo.pos.fnb.ui.dine.takeout.PrepaidPane
 import ai.neargo.pos.fnb.ui.dine.takeout.TakeoutPane
-import ai.neargo.pos.fnb.ui.dine.noTableWord
 import ai.neargo.pos.fnb.ui.kit.biz.word
 import ai.neargo.pos.fnb.ui.kit.LoadPane
 import ai.neargo.pos.fnb.ui.kit.LockNotice
@@ -118,13 +117,14 @@ private fun FloorTabs(nav: DineNav, b: DineBoard, prepaid: PrepaidFloorUi) {
 private fun TablesPane(nav: DineNav, c: TablesController, b: DineBoard, prepaid: PrepaidFloorUi, taps: PrepaidTaps) {
     val ui by c.ui.collectAsState()
     FloorNotices(c, b)
+    if (b.tables.isEmpty()) return EmptyState(stringResource(R.string.fnb_dine_tables_none), icon = "grid")
     Row(horizontalArrangement = Arrangement.spacedBy(PosDims.gap), verticalAlignment = Alignment.CenterVertically) {
         PosTextField(ui.keyword, c::keyword, Modifier.width(220.dp), hint = stringResource(R.string.fnb_dine_find_table), leadingIcon = "search")
         if (ui.keyword.isBlank() && b.areas.size > 1) SegmentedControl(b.areas, b.areas.indexOf(b.areaOr(ui.area)).coerceAtLeast(0), { c.area(b.areas[it]) }, Modifier.weight(1f))
     }
     StateFilters(c, b, ui, prepaid.shown || b.prepaid.isNotEmpty())
     val shown = c.shown(b, ui)
-    if (shown.isEmpty()) return EmptyState(stringResource(noTableWord(b.tables.size)), icon = "grid")
+    if (shown.isEmpty()) return EmptyState(stringResource(R.string.fnb_dine_no_table), icon = "grid")
     val checkout = koinInject<DineCheckout>(); val offline by checkout.offline.collectAsState()
     val reopened by koinInject<DineReopened>().tables.collectAsState()
     LazyVerticalGrid(GridCells.Adaptive(136.dp), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 8.dp)) {

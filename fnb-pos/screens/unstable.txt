@@ -124,4 +124,4 @@ day-end-ask 100-160  确认框里写的日期（照位置估的，没有隔天�
 dine-kitchen-en 382-445  经过的分钟数，位置照 dine-kitchen 推断
 dine-kitchen-en 692-755  同上
 dine-kitchen-ar 382-445  同上
-dine-kitchen-ar 692-755  同上
+dine-kitchen-ar 692-757  同上；01-01 实跑差到 757

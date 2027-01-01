@@ -13,7 +13,6 @@
     <string name="fnb_dine_prepaid_n">先付单 %1$d</string>
     <string name="fnb_dine_find_table">搜索桌号</string>
     <string name="fnb_dine_no_table">没有符合的桌台</string>
-    <string name="fnb_dine_floor_empty">还没有桌台。请先在手机版建立桌台</string>
     <string name="fnb_dine_pick_table">点左边一张桌，这里看桌单</string>
     <string name="fnb_dine_reopened">%1$s 桌的结账已取消，可以再加菜</string>
     <string name="fnb_dine_st_free">空桌</string>
@@ -154,9 +153,8 @@
     <string name="fnb_dine_find_dish">菜名、拼音首字或编号</string>
     <string name="fnb_dine_soldout_missing">沽清资料读不到，可能有菜已经卖完</string>
     <string name="fnb_dine_no_match">找不到这道菜</string>
-    <string name="fnb_dine_menu_empty">现在没有菜可以点。请确认菜单已经发布，而且在供应时间内</string>
     <string name="fnb_dine_soldout">已沽清</string>
-    <string name="fnb_dine_counter_only">暂时不能点</string>
+    <string name="fnb_dine_counter_only">外带不能点这道</string>
     <string name="fnb_dine_left_n">剩 %1$d 份</string>
     <string name="fnb_dine_has_options">可选规格口味</string>
     <string name="fnb_dine_from">%1$s 起</string>
@@ -532,4 +530,15 @@
     <string name="fnb_dine_ord_rf_none">这笔没有退成：%1$s。请回订单看清楚再重新退</string>
     <string name="fnb_dine_ord_rf_sent">送出时间</string>
     <string name="fnb_dine_ord_rf_given">这笔上次就退好了。现金可能已经给过客人，请先确认</string>
+    <string name="fnb_dine_no_station">%1$s 还没分出品站，没有送厨。请先在手持的「出品站」分好，再送一次</string>
+    <string name="fnb_dine_menu_empty">现在没有可以点的菜\n菜单和营业时间在手持上设置</string>
+    <string name="fnb_dine_cat_empty">这个分类现在没有菜，请选别的分类</string>
+    <string name="fnb_dine_tables_none">这家店还没有桌台\n桌台在手持上新增</string>
+    <string name="fnb_dine_barred">暂时不能点</string>
+    <string name="fnb_dine_kept">上次没送出的菜还在</string>
+    <string name="fnb_dine_kept_clear">清掉</string>
+    <string name="fnb_dine_unsent_left">还有 %1$d 道点了没送厨，按「加菜」接着送</string>
+    <string name="fnb_dine_pick_barred">现在点不了</string>
+    <string name="fnb_dine_pick_barred_n">有 %1$d 道现在点不了，拿掉才能送</string>
+    <string name="fnb_dine_see_picks">看已选 %1$d</string>
 </resources>

@@ -31,12 +31,13 @@ import ai.neargo.pos.fnb.ui.kit.SidePage
 import ai.neargo.pos.fnb.ui.kit.biz.DealCard
 import ai.neargo.pos.fnb.ui.kit.biz.DealSheets
 import ai.neargo.pos.fnb.ui.kit.biz.rememberDeals
-import ai.neargo.pos.fnb.ui.kit.rememberNotify
+import ai.neargo.pos.fnb.ui.kit.biz.rememberDineNotify
 import ai.neargo.pos.fnb.ui.kit.rememberSay
 import ai.neargo.pos.starter.rememberController
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,20 +53,22 @@ import org.koin.compose.koinInject
 /** A13、A14 先建单的点菜：先付桌、店员代下的外带。上一次结果不明时只能再确认，不会变成两张 */
 @Composable
 internal fun PrepaidMenu(nav: DineNav, tableId: String?) {
-    val notify = rememberNotify(); val say = rememberSay(); val repo = koinInject<DinePrepaidRepository>(); val caps = koinInject<DineRepository>().caps
+    val notify = rememberDineNotify(); val say = rememberSay(); val repo = koinInject<DinePrepaidRepository>(); val caps = koinInject<DineRepository>().caps
     val on = rememberOnline(); val online by rememberUpdatedState(on)
     val deal = if (tableId != null && caps.prepaidDeal) rememberDeals(stringResource(R.string.fnb_dine_table_no, tableId), notify, rememberApprove()) else null
     val c = rememberController(tableId) { PrepaidOrderController(get(), it, notify, tableId, { online }, say, deal) }
     DisposableEffect(c) { onDispose(c::leave) }
     val ui by c.ui.collectAsState()
+    // 单子送出去了，结果还没回来：已选不留，照上一张单再确认
+    val drafts = koinInject<MenuDrafts>(); LaunchedEffect(ui.unsure != null) { if (ui.unsure != null) drafts.forget(tableId) }
     ui.unsure?.let { return UnsureOrder(nav, c, it) }
     if (tableId == null && repo.namedTakeout && caps.takeoutPostpay) return TakeoutMenu(nav, c)
     val deals = c.deals; val quote = deals?.ui?.collectAsState()?.value
     val submit = MenuSubmit(
         prepaidTitle(tableId), { sum, picks -> stringResource(R.string.fnb_dine_pre_place, (quote?.quote?.due?.takeIf { ui.pricedFor == picks } ?: sum).format()) },
-        if (on) null else PREPAID_OFFLINE, ui.busy || quote?.busy == true, plain = tableId == null && repo.namedTakeout,
+        if (on) null else PREPAID_OFFLINE, ui.busy || quote?.busy == true, plain = tableId == null && repo.namedTakeout, placing = ui.busy,
         tail = deals?.let { d -> { picks -> DealCard(d, on, ui.busy, unpriced = ui.pricedFor != picks, withMember = caps.prepaidMember, onOpen = { c.openDeals(picks) }) } },
-    ) { picks, note -> c.place(picks, note) { nav.open(DineStep.Prepaid, it) } }
+    ) { picks, note -> c.place(picks, note) { drafts.forget(tableId); nav.open(DineStep.Prepaid, it) } }
     MenuScreen(nav, tableId, submit, onCharge = {})
     if (deals != null) DealSheets(deals, false, { listOf(stringResource(DineR.string.dine_deal_fees) to it.fee) }, prepaid = true, withMember = caps.prepaidMember, onAgree = c::agree)
 }
@@ -77,15 +80,16 @@ private fun prepaidTitle(tableId: String?) = if (tableId == null) stringResource
 @Composable
 private fun TakeoutMenu(nav: DineNav, c: PrepaidOrderController) {
     val repo = koinInject<DinePrepaidRepository>(); val ui by c.ui.collectAsState(); val online = rememberOnline(); val pay = canCollect() && canStartCheckout()
+    val drafts = koinInject<MenuDrafts>()
     var chosen by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var party by rememberSaveable { mutableStateOf("") }
     val storePrepays by produceState<Boolean?>(null) { value = repo.storePrepays() }
     val postpay = takeoutPostpay(chosen, storePrepays, pay)
     val label = stringResource(if (postpay) DineR.string.dine_postpaid_send else DineR.string.dine_postpaid_take)
     val submit = MenuSubmit(
-        prepaidTitle(null), { sum, _ -> "$label ${sum.format()}" }, if (!online) PREPAID_OFFLINE else if (!postpay && !pay) NO_PAY_HINT else null, ui.busy, plain = true,
+        prepaidTitle(null), { sum, _ -> "$label ${sum.format()}" }, if (!online) PREPAID_OFFLINE else if (!postpay && !pay) NO_PAY_HINT else null, ui.busy, plain = true, placing = ui.busy,
         top = { PayModeTop(postpay) { chosen = it } }, tail = { PartyNameField(party) { party = it } },
-    ) { picks, note -> c.place(picks, note, party, postpay, { nav.open(DineStep.Postpaid, it) }) { nav.open(DineStep.Prepaid, it, collect = true) } }
+    ) { picks, note -> c.place(picks, note, party, postpay, { drafts.forget(null); nav.open(DineStep.Postpaid, it) }) { drafts.forget(null); nav.open(DineStep.Prepaid, it, collect = true) } }
     MenuScreen(nav, null, submit, onCharge = {})
 }
 

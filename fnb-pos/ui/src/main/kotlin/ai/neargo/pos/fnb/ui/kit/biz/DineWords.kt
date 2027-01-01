@@ -2,8 +2,10 @@ package ai.neargo.pos.fnb.ui.kit.biz
 
 import ai.neargo.pos.core.designsystem.components.TagSpec
 import ai.neargo.pos.fnb.ui.R
+import ai.neargo.pos.fnb.ui.kit.rememberNotify
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 
 private class DineWord(pattern: String, @StringRes val res: Int) { val re = Regex(pattern) }
@@ -21,6 +23,17 @@ private val WORDS = listOf(
 
 /** 哪一句、填什么；认不得（例如金额）回 null */
 internal fun dineMatch(text: String): Pair<Int, List<String>>? = WORDS.firstNotNullOfOrNull { w -> w.re.matchEntire(text)?.let { w.res to it.groupValues.drop(1) } }
+
+/** 送厨被拒的那几句里没分出品站的：回菜名，其他回 null。脚手架一句，服务端中英文各一句 */
+internal fun noStation(text: String): String? = NO_STATION.firstNotNullOfOrNull { it.matchEntire(text)?.groupValues?.get(1)?.trim() }
+private val NO_STATION = listOf(Regex("(.+?) ?還沒分配出品站，.*"), Regex("(.+?) ?还没分配出品站，.*"), Regex("(.+?) has no kitchen station\\..*"))
+
+/** 餐饮的提示：平板没有出品站设定页，要说清楚去手持上设 */
+@Composable
+internal fun rememberDineNotify(): (String) -> Unit {
+    val notify = rememberNotify(); val res = LocalContext.current.resources
+    return { said -> notify(noStation(said)?.let { res.getString(R.string.fnb_dine_no_station, it) } ?: said) }
+}
 
 /** 照手机语言写；认不得就原样 */
 @Composable

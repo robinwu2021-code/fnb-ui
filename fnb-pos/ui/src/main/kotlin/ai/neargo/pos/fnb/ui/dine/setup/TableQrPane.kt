@@ -75,7 +75,7 @@ internal fun TableQrPane() {
 
 @Composable
 private fun QrList(c: TableQrController, all: List<QrTable>, ui: TableQrUi, lock: String?) = PaneColumn(Modifier.fillMaxSize()) {
-    if (all.isEmpty()) return@PaneColumn EmptyState(stringResource(R.string.fnb_dine_no_table), icon = "grid")
+    if (all.isEmpty()) return@PaneColumn EmptyState(stringResource(R.string.fnb_dine_tables_none), icon = "grid")
     LockNotice(lock)
     val areas = all.map { it.area }.distinct(); val area = ui.area?.takeIf { it in areas } ?: areas.first()
     if (areas.size > 1) SegmentedControl(areas, areas.indexOf(area), { c.area(areas[it]) })

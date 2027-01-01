@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 
 /** 菜单一格：首字色块、菜名、价钱、还剩几份；已点的加框和份数。服务端没有菜的照片，先用首字 */
 @Composable
-internal fun DishCard(d: Dish, picked: Int, onClick: () -> Unit) {
+internal fun DishCard(d: Dish, picked: Int, takeoutBars: Boolean, onClick: () -> Unit) {
     val free = !d.soldOut && !d.counterOnly
     val hue = (d.id.hashCode() and 0x7fffffff) % 360f
     Column(
@@ -42,7 +42,7 @@ internal fun DishCard(d: Dish, picked: Int, onClick: () -> Unit) {
         }
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             PosText(d.name, TextRole.RowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            PosText(dishSub(d), TextRole.Caption, tone = if (d.soldOut) TextTone.Bad else null, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            PosText(dishSub(d, takeoutBars), TextRole.Caption, tone = if (d.soldOut) TextTone.Bad else null, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PosText(if (d.sku.isNotEmpty()) stringResource(R.string.fnb_dine_from, d.fromPrice.format()) else d.price.format(), TextRole.Num)
             }
@@ -51,9 +51,9 @@ internal fun DishCard(d: Dish, picked: Int, onClick: () -> Unit) {
 }
 
 @Composable
-private fun dishSub(d: Dish): String = when {
+private fun dishSub(d: Dish, takeoutBars: Boolean): String = when {
     d.soldOut -> stringResource(R.string.fnb_dine_soldout)
-    d.counterOnly -> stringResource(R.string.fnb_dine_counter_only)
+    d.counterOnly -> stringResource(if (takeoutBars) R.string.fnb_dine_counter_only else R.string.fnb_dine_barred)
     d.left != null -> stringResource(R.string.fnb_dine_left_n, d.left ?: 0)
     d.hasOptions -> stringResource(R.string.fnb_dine_has_options)
     else -> d.desc.orEmpty().ifBlank { d.category }
