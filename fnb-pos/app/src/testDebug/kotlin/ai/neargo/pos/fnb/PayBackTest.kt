@@ -5,7 +5,9 @@ import ai.neargo.pos.fnb.ui.sale.PayStep
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import org.junit.After
 import org.junit.Assert.assertFalse
@@ -60,8 +62,18 @@ class PayBackTest {
         ui.await("码出来了") { desk.ui.value.step is PayStep.Show }
         val shown = desk.ui.value.step
         systemBack(); onTheCheck(); assertTrue("码还在等，没有因为返回断掉", desk.holding)
-        ui.tap("收款 NT$418"); ui.await("翻回收款页") { ui.shows("不收了") || ui.shows("完成") }
+        // 码 1 秒后自己付掉，可能就付在这两步之间：那时帐单页已经回桌单等清台，没有「收款」可按
+        runCatching { ui.onAllNodesWithText("收款 NT$418").onLast().performClick() }
+        ui.await("回到那张码，或已经结清") { ui.shows("不收了") || ui.shows("完成") || ui.shows("清台") }
         assertTrue("是原来那张码或它已经付了", desk.ui.value.step === shown || desk.ui.value.step is PayStep.Paid)
+    }
+
+    /** 示范的码 1 秒后自己付掉。付在回到帐单之后：帐单页要自己重读、回桌单等清台，不能还留着「收款」 */
+    @Test fun `回到帐单后码才付掉，帐单自己回桌单等清台`() {
+        tableToPay(); ui.tap("顯示收款碼"); ui.tap("收款 NT$418")
+        ui.await("码出来了") { desk.ui.value.step is PayStep.Show }
+        systemBack(); ui.await("付了") { desk.ui.value.step is PayStep.Paid }
+        ui.await("帐单页走了") { !ui.shows("取消結帳") }; ui.waitFor("清台"); assertFalse(ui.shows("收款 NT$418"))
     }
 
     /** 补收一按，脚手架就把右边那张收起来、清单重读，所以回来看到的是清单，那一张标着「結帳中」 */

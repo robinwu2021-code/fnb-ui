@@ -27,6 +27,7 @@ import ai.neargo.pos.fnb.ui.dine.DineLinks
 import ai.neargo.pos.fnb.ui.dine.DineNav
 import ai.neargo.pos.fnb.ui.dine.DinePay
 import ai.neargo.pos.fnb.ui.dine.DineStep
+import ai.neargo.pos.fnb.ui.dine.DineTill
 import ai.neargo.pos.fnb.ui.dine.canCollect
 import ai.neargo.pos.fnb.ui.dine.canStartCheckout
 import ai.neargo.pos.fnb.ui.dine.guarded
@@ -80,6 +81,8 @@ private fun rememberCheck(nav: DineNav, tableId: String, links: DineLinks): Chec
     val deal = rememberDeals(stringResource(R.string.fnb_dine_table_no, tableId), notify, rememberApprove())
     val c = rememberController(tableId) { CheckController(get(), get(), get(), it, notify, tableId, { online }, { payNow }, get(), get(), { startNow }, { cash }, deal) }.guarded()
     ReloadOnResume(tableId) { c.refresh() }
+    // 收款码还在等时可以回到这一页：钱到了、写回餐饮有了结果就重读，不然还停在「結帳中」、还能再按收款
+    val till = koinInject<DineTill>(); LaunchedEffect(till, c) { till.messages.collect { c.refresh() } }
     val ui by c.ui.collectAsState(); val load by c.load.collectAsState(); val checkout = koinInject<DineCheckout>()
     val confirming by checkout.confirming.collectAsState(); val offline by checkout.offline.collectAsState()
     val b = load.value; val o = b?.orders?.get(tableId); val stage = c.stage(b, ui, tableId in confirming)
