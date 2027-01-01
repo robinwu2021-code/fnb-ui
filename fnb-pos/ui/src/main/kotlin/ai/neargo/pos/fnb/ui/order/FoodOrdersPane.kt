@@ -37,6 +37,7 @@ import ai.neargo.pos.feature.dine.tableId
 import ai.neargo.pos.fnb.ui.R
 import ai.neargo.pos.fnb.ui.dine.DineStep
 import ai.neargo.pos.fnb.ui.dine.FloorTab
+import ai.neargo.pos.fnb.ui.dine.returns.rememberClearedTables
 import ai.neargo.pos.fnb.ui.kit.ListCard
 import ai.neargo.pos.fnb.ui.kit.SidePane
 import ai.neargo.pos.fnb.ui.kit.biz.dineWord
@@ -62,10 +63,27 @@ internal fun FoodOrdersPane(nav: OrderNav, toDine: ToDine) {
     ReloadOnResume { c.reload() }
     val load by c.load.collectAsState(); val ui by c.ui.collectAsState(); val o = load.value
     val open = o?.let { all -> (all.open + all.done).firstOrNull { it.no == nav.picked } }
+    val cleared = o?.done?.mapNotNull { it.cleared }.orEmpty(); val tables = rememberClearedTables(cleared)
+    val names = cleared.mapNotNull { no -> tables.name(no)?.let { no to it } }.toMap()
     ListDetailPage(
         null, load, { c.reload() }, orderTabs(nav), bar = { FoodHead(c, ui, o) },
-        side = open?.let { x -> { FoodSide(x, nav, toDine) } }, empty = { OrderHint(R.string.fnb_dine_ord_pick) },
-    ) { if (o != null) FoodList(c.shown(o, ui), ui, o, c) { nav.picked = it.no } }
+        side = open?.let { x -> { FoodSide(x, names, nav, toDine) } }, empty = { OrderHint(R.string.fnb_dine_ord_pick) },
+    ) { if (o != null) FoodList(c.shown(o, ui, names), names, ui, o, c) { nav.picked = it.no } }
+}
+
+/** 已结帐、清过台的桌单号：清台后桌单上没有桌号，脚手架的标题只剩「已結帳的桌」；还有桌号的、不是桌单的为 null */
+private val FoodOrder.cleared: String? get() = (target as? FoodOrderTarget.Paid)?.bill?.takeIf { it.title == title }?.checkNo
+
+/** [names] 从使用纪录补到的桌名，有就写桌名 */
+@Composable
+private fun FoodOrder.heading(names: Map<String, String>) = names[cleared] ?: dineWord(title)
+
+/** 脚手架照它自己的标题找，补上的桌名它不知道：照桌名找得到的也列，顺序照原来的 */
+private fun FoodOrdersController.shown(o: FoodOrders, ui: FoodOrdersUi, names: Map<String, String>): List<FoodOrder> {
+    val hit = shown(o, ui); val kw = ui.query.trim()
+    if (ui.tab != 1 || kw.isEmpty() || names.isEmpty()) return hit
+    fun named(x: FoodOrder) = (ui.kind == null || x.kind == ui.kind) && names[x.cleared]?.contains(kw, true) == true
+    return o.done.filter { it in hit || named(it) }
 }
 
 @Composable
@@ -89,13 +107,16 @@ private fun FoodOrderKind?.word() = stringResource(when (this) {
 })
 
 @Composable
-private fun FoodList(list: List<FoodOrder>, ui: FoodOrdersUi, o: FoodOrders, c: FoodOrdersController, onOpen: (FoodOrder) -> Unit) {
+private fun FoodList(
+    list: List<FoodOrder>, names: Map<String, String>, ui: FoodOrdersUi, o: FoodOrders, c: FoodOrdersController,
+    onOpen: (FoodOrder) -> Unit,
+) {
     // 有一部分读不到时照样列其他的，但要说清楚不完整
     if (o.prepaidFailed || ui.tab == 0 && o.takeoutsFailed || ui.tab == 1 && o.doneFailed)
         PosNotice(stringResource(R.string.fnb_dine_ord_partial), tone = Tone.Warn, actionText = stringResource(PosR.string.pos_retry), onAction = { c.reload() })
     if (list.isEmpty()) return EmptyState(stringResource(R.string.fnb_dine_ord_none), icon = "receipt")
     ListCard(list) { x, divider ->
-        PosListItem(dineWord(x.title), subtitle = listOf(x.kind.word(), x.at, x.text).filter { it.isNotBlank() }.joinToString(" · "), divider = divider, onClick = { onOpen(x) },
+        PosListItem(x.heading(names), subtitle = listOf(x.kind.word(), x.at, x.text).filter { it.isNotBlank() }.joinToString(" · "), divider = divider, onClick = { onOpen(x) },
             trailing = { TrailingAmount(x.amount?.format()?.let { if (x.done) stringResource(R.string.fnb_dine_ord_at_order, it) else it }.orEmpty(), tags = listOf(x.state())) })
     }
 }
@@ -104,9 +125,9 @@ private fun FoodList(list: List<FoodOrder>, ui: FoodOrdersUi, o: FoodOrders, c: 
 private fun FoodOrder.state() = if (refunded) TagSpec(stringResource(DineR.string.dine_prepaid_refunded), Tone.Bad) else tag.words()
 
 @Composable
-private fun FoodSide(x: FoodOrder, nav: OrderNav, toDine: ToDine) = SidePane({ FoodButtons(x, nav, toDine) }) {
+private fun FoodSide(x: FoodOrder, names: Map<String, String>, nav: OrderNav, toDine: ToDine) = SidePane({ FoodButtons(x, nav, toDine) }) {
     PosCard {
-        PosText(dineWord(x.title), TextRole.RowTitle)
+        PosText(x.heading(names), TextRole.RowTitle)
         KeyValue(stringResource(R.string.fnb_dine_ord_state), "", tag = x.state())
         if (x.no.isNotBlank()) DocumentNumberRow(stringResource(R.string.fnb_dine_ord_no), x.no)
         if (x.at.isNotBlank()) KeyValue(stringResource(R.string.fnb_dine_ord_time), x.at, num = true)

@@ -20,8 +20,24 @@ internal fun rememberClosedTables(key: Any?): ClosedTables {
     return ClosedTables(tables)
 }
 
-/** 桌单上的桌号清台后就没了，清过的从桌台使用纪录找；换过桌的以最后坐的那桌为准 */
-internal suspend fun closedTables(source: ClosedTablesRepository, usage: TableUsageRepository, now: Instant = Instant.now()): Map<String, List<String>> {
+/**
+ * 只找 [checkNos] 这几张单坐过哪几张桌：餐饮订单的清单自己读过桌单，清过台的那几张还是没有桌号，只差使用纪录这一步。
+ * 没有要找的就不发请求；读不到（查全店的使用纪录要权限）就照旧写「已結帳的桌」。
+ */
+@Composable
+internal fun rememberClearedTables(checkNos: List<String>): ClosedTables {
+    val usage = koinInject<TableUsageRepository>()
+    val tables by produceState(emptyMap<String, List<String>>(), usage, checkNos) {
+        value = if (checkNos.isEmpty()) emptyMap() else closedTables(null, usage, want = checkNos.toSet())
+    }
+    return ClosedTables(tables)
+}
+
+/**
+ * 桌单上的桌号清台后就没了，清过的从桌台使用纪录找；换过桌的以最后坐的那桌为准。
+ * [source] 还没清台的以桌单为准，null＝不读桌单；[want] 只要这几张，一页读完都找到了就不再往下翻。
+ */
+internal suspend fun closedTables(source: ClosedTablesRepository?, usage: TableUsageRepository, now: Instant = Instant.now(), want: Set<String>? = null): Map<String, List<String>> {
     val out = mutableMapOf<String, List<String>>()
     val since = now.minus(Duration.ofHours(LOOK_BACK_HOURS))
     var page = 1; var seen = 0
@@ -30,8 +46,8 @@ internal suspend fun closedTables(source: ClosedTablesRepository, usage: TableUs
         // 新的在前：同一张单先看到的就是最后坐的那桌
         p.items.forEach { u -> val no = u.source; val t = u.table; if (no != null && t != null && !u.prepaid && u.reason != "MOVED") out.merge(no, listOf(t)) { a, b -> (a + b).distinct() } }
         seen += p.items.size
-    } while (p.items.isNotEmpty() && seen < p.total && ++page <= MAX_PAGES)
-    (source.closed() as? AppResult.Ok)?.value?.forEach { (no, t) -> if (t.isNotEmpty()) out[no] = t }
+    } while (p.items.isNotEmpty() && seen < p.total && want?.all { it in out } != true && ++page <= MAX_PAGES)
+    (source?.closed() as? AppResult.Ok)?.value?.forEach { (no, t) -> if (t.isNotEmpty()) out[no] = t }
     return out
 }
 
