@@ -4,6 +4,7 @@
 # 写了原因的是随机的号码，或截图那一刻画面还没停稳（提示条在不在、资料读完没有）。
 # 由 tools/screens.sh learn 追加，原因手写。版面改了以后行会挪位置：重新 learn，再把对不上的旧条目删掉。
 # 2026-12-31 按 d2039ea 连跑四遍测试得出。时序造成的那几条不保证列全，再遇到就 learn 进来。
+# 2027-01-01 加 27 条：基准是 12/31 存的，隔天再跑，画面上的日期（今天 MM/DD、单号里的日期、订单的时间）都变了。用 learn 记的，那次代码有改动，逐张看过只有日期和时间不同。
 day-end 369-415
 day-end-done 175-223
 day-end-done 369-415
@@ -92,3 +93,35 @@ shift-report 288-335
 shift-report-800 288-335
 shift-report-800 2342-2391  提示条里交班报表送到哪一台：那一刻印表机的清单不一定
 shift-report-print 288-335
+book-day 238-291
+book-day 450-496
+book-day 575-622
+book-day 701-748
+book-day 830-872
+book-day 1294-1336
+book-gifts 249-299
+book-gifts-day 247-299
+book-report 247-299
+dine-paid 892-937
+dine-usage 249-299
+ord-refund-confirm 222-264
+ord-refund-pick 222-264
+ord-store 685-732
+ord-store 815-862
+ord-store 941-988
+ord-store 1074-1116
+ord-store-open 311-356
+ord-store-open 685-732
+ord-store-open 815-862
+ord-store-open 941-988
+ord-store-open 1074-1116
+rf-other-store 341-387
+sale-scan-paid 826-871
+shift-report 769-814
+shift-report-800 1504-1549
+shift-report-print 769-814
+day-end-ask 100-160  确认框里写的日期（照位置估的，没有隔天跑过）
+dine-kitchen-en 382-445  经过的分钟数，位置照 dine-kitchen 推断
+dine-kitchen-en 692-755  同上
+dine-kitchen-ar 382-445  同上
+dine-kitchen-ar 692-755  同上
