@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -38,9 +39,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -179,13 +183,33 @@ private fun ComboNote(l: OrderLine, parts: List<KitchenPart>) {
 }
 
 @Composable
-private fun KitchenButtons(t: KitchenTicket, busy: Boolean, on: KitchenActions) =
-    Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val can = !busy; val half = Modifier.weight(1f); val ours = t.ref !is TicketRef.Delivery; val second = ButtonKind.Secondary
-        if (ours && on.canRemake) PosButton(stringResource(DineR.string.dine_kds_trouble), { on.trouble(t) }, kind = second, enabled = can)
-        else if (ours && on.canShort && t.hasWaiting) {
-            PosButton(stringResource(R.string.fnb_dine_ln_short), { on.short(t) }, kind = second, enabled = can)
-        }
+private fun KitchenButtons(t: KitchenTicket, busy: Boolean, on: KitchenActions) {
+    val can = !busy; val ours = t.ref !is TicketRef.Delivery; val second = ButtonKind.Secondary
+    val trouble = stringResource(DineR.string.dine_kds_trouble); val short = stringResource(R.string.fnb_dine_ln_short)
+    val lead: (@Composable () -> Unit)? =
+        if (ours && on.canRemake) ({ PosButton(trouble, { on.trouble(t) }, kind = second, enabled = can) })
+        else if (ours && on.canShort && t.hasWaiting) ({ PosButton(short, { on.short(t) }, kind = second, enabled = can) })
+        else null
+    LeadRow(Modifier.fillMaxWidth().padding(top = 6.dp), 8.dp, lead) {
+        val half = Modifier.weight(1f)
         if (t.hasWaiting) PosButton(stringResource(R.string.fnb_dine_kds_start), { on.start(t) }, half, kind = second, enabled = can)
         PosButton(stringResource(R.string.fnb_dine_kds_done), { on.done(t) }, half, enabled = can)
+    }
+}
+
+/**
+ * 一排按钮：[lead] 照字的宽度放前面，[rest] 平分剩下的。
+ * 字长、卡窄，一排放不下每颗完整的字时（英文「Start」「Done」就被截成「Star」「Don」），[lead] 自己占一行、[rest] 另起一行。
+ */
+@Composable
+private fun LeadRow(modifier: Modifier, gap: Dp, lead: (@Composable () -> Unit)?, rest: @Composable RowScope.() -> Unit) =
+    Layout({ lead?.invoke(); Row(horizontalArrangement = Arrangement.spacedBy(gap), content = rest) }, modifier) { ms, c ->
+        val space = gap.roundToPx(); val wide = Constraints.fixedWidth(c.maxWidth); val restM = ms.last()
+        val leadM = ms.first().takeIf { ms.size > 1 }
+            ?: return@Layout restM.measure(wide).let { p -> layout(p.width, p.height) { p.placeRelative(0, 0) } }
+        val fits = leadM.maxIntrinsicWidth(c.maxHeight) + space + restM.maxIntrinsicWidth(c.maxHeight) <= c.maxWidth
+        val a = leadM.measure(if (fits) Constraints() else wide)
+        val b = restM.measure(if (fits) Constraints.fixedWidth(c.maxWidth - a.width - space) else wide)
+        if (fits) layout(c.maxWidth, maxOf(a.height, b.height)) { a.placeRelative(0, 0); b.placeRelative(a.width + space, 0) }
+        else layout(c.maxWidth, a.height + space + b.height) { a.placeRelative(0, 0); b.placeRelative(0, a.height + space) }
     }

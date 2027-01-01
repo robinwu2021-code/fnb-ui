@@ -1,12 +1,15 @@
 package ai.neargo.pos.fnb
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -37,6 +40,31 @@ class DineWorkDemoTest {
     @Test fun `出品看板与待上菜`() {
         ui.waitFor("更多工作"); ui.tap("廚房"); ui.waitFor("出品看板"); ui.waitFor("開始"); ui.shot("dine-kitchen")
         ui.tap("待上菜"); ui.waitFor("全選"); ui.shot("dine-pass")
+    }
+    /** 这几个字在画面上每一处都整颗看得到：没有被截掉、也没有挤成两行只露一行 */
+    private fun whole(vararg words: String) = words.forEach { w ->
+        val nodes = ui.onAllNodesWithText(w, useUnmergedTree = true).fetchSemanticsNodes()
+        assertTrue("画面上有「$w」", nodes.isNotEmpty())
+        nodes.forEach { n ->
+            val laid = mutableListOf<TextLayoutResult>(); n.config[SemanticsActions.GetTextLayoutResult].action!!(laid)
+            // 只许一行的字放不下时，排版只留第一行、后面的字不画：看这一行是不是把字都装下了
+            val l = laid.single(); val shown = l.getLineEnd(l.lineCount - 1, visibleEnd = true)
+            assertTrue("「$w」被截了，只画出 $shown 个字", !l.multiParagraph.didExceedMaxLines && shown == w.length)
+        }
+    }
+
+    /** 英文、阿拉伯文的字比中文宽：票上的按钮一排放不下就分两行，不能截成「Star」「Don」 */
+    @Test @Config(qualifiers = "en-w1280dp-h800dp-land-xhdpi") fun `英文厨房票的按钮不截字`() {
+        ui.waitFor("Kitchen"); ui.tap("Kitchen"); ui.waitFor("Start"); ui.shot("dine-kitchen-en"); whole("Problem", "Start", "Done")
+    }
+    @Test @Config(qualifiers = "ar-w1280dp-h800dp-land-xhdpi") fun `阿拉伯文厨房票的按钮不截字`() {
+        ui.waitFor("المطبخ"); ui.tap("المطبخ"); ui.waitFor("بدء"); ui.shot("dine-kitchen-ar"); whole("مشكلة", "بدء", "تم")
+    }
+    @Test fun `繁体厨房票的按钮还是一排`() {
+        ui.waitFor("更多工作"); ui.tap("廚房"); ui.waitFor("開始"); whole("有問題", "開始", "完成")
+        fun all(w: String) = ui.onAllNodesWithText(w).fetchSemanticsNodes().map { it.boundsInRoot }
+        val done = all("完成")
+        all("有問題").forEach { lead -> assertTrue("「有問題」和「完成」同一排：$lead $done", done.any { it.top == lead.top && it.left > lead.right }) }
     }
     @Test fun `退菜申请`() { work("退菜申請"); ui.waitFor("待審"); ui.shot("dine-returns") }
     @Test fun `候位取号叫号`() {
