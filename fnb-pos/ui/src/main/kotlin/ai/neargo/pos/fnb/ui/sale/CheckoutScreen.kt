@@ -20,7 +20,11 @@ import org.koin.compose.koinInject
 
 /** C3、C4 收款。状态都在 [CheckoutDesk]，这里只照它现在那一步画 */
 @Composable
-fun CheckoutScreen(openShift: () -> Unit, /** 餐饮的一笔收完、不收了：回餐饮 */ toDine: () -> Unit) {
+fun CheckoutScreen(
+    openShift: () -> Unit,
+    /** 餐饮的一笔不收了，「回帳單」：回它来的那一页 */ toBill: () -> Unit,
+    /** 餐饮的一笔收完：回餐饮 */ toDine: () -> Unit,
+) {
     val desk = koinInject<CheckoutDesk>()
     val me by koinInject<StaffSession>().current.collectAsState()
     val online by koinInject<NetworkStatus>().online.collectAsState()
@@ -31,7 +35,7 @@ fun CheckoutScreen(openShift: () -> Unit, /** 餐饮的一笔收完、不收了�
     val codes = rememberLeftQrs(desk, ui.step.bill.takeIf { ui.step !is PayStep.Paid })
     CompositionLocalProvider(LocalBill provides ui.step.bill) { when (val s = ui.step) {
         PayStep.Amount -> AmountPane(desk, ui, online) { LeftQrStrips(codes); unsure?.let { UnsureStrips(it) } }
-        is PayStep.Choose -> ChooseStep(desk, s, ui.chosen, unsure, codes, PayScene(koinInject(), online, rememberShiftState(online), LocalGate.current, openShift, toDine))
+        is PayStep.Choose -> ChooseStep(desk, s, ui.chosen, unsure, codes, PayScene(koinInject(), online, rememberShiftState(online), LocalGate.current, openShift, toBill))
         is PayStep.Scan -> ScanStep(desk, s, codes.paid)
         is PayStep.Show -> ShowPane(desk, s, online) { LeftQrStrips(codes) }
         is PayStep.Paid -> PaidPane(desk, s, toDine)

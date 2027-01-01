@@ -88,9 +88,15 @@ fun HomeScreen(flow: SessionFlow, status: @Composable () -> Unit) {
     val nav = rememberDineNav(); val orders = rememberOrderNav(); val books = rememberBooksNav()
     // 收款收到一半去开班：返回要回到那张帐
     var paying by rememberSaveable { mutableStateOf(false) }
-    val go = { to: HomePage -> paying = to.shift && (paying || page == HomePage.Sale); page = to }
-    // 从管理进去的页，返回到管理
-    val back = { go(if (page in tabs) tabs.first() else if (paying) HomePage.Sale else HomePage.Main) }
+    // 进收款页时记下从哪一页来，返回回到那里；半路去开班再回来，来处不变
+    var payFrom by rememberSaveable { mutableStateOf(HomePage.Main) }
+    val go = { to: HomePage ->
+        if (to == HomePage.Sale && page != HomePage.Sale && !(page.shift && paying)) payFrom = page
+        paying = to.shift && (paying || page == HomePage.Sale); page = to
+    }
+    val back = { go(page.backTo(tabs, payFrom, paying)) }
+    // 「回帳單」：没结的帐单是从订单来的，回订单；其余回餐饮
+    val toBill = { go(if (payFrom == HomePage.Orders && payFrom in tabs) payFrom else HomePage.Dine) }
     BackHandler(enabled = page != tabs.first() && page != HomePage.Books, onBack = back)
     DineTillMessages()
     val again = rememberUnlessPaying(go)
@@ -107,7 +113,7 @@ fun HomeScreen(flow: SessionFlow, status: @Composable () -> Unit) {
             StaffIdentity.LOGIN_AS_SELF, Modifier.padding(horizontal = PosDims.gap), tone = Tone.Warn, icon = "user",
             actionText = stringResource(PosR.string.pos_sign_in_again), onAction = { again(flow::signOut) },
         )
-        Box(Modifier.weight(1f)) { CompositionLocalProvider(LocalPageDenied provides { home() }) { PageBody(page, flow, !relogin, nav, orders, books, go) } }
+        Box(Modifier.weight(1f)) { CompositionLocalProvider(LocalPageDenied provides { home() }) { PageBody(page, flow, !relogin, nav, orders, books, go, toBill) } }
     }
 }
 
@@ -121,7 +127,7 @@ private fun HomeBar(store: String, tabs: List<HomePage>, page: HomePage, status:
     }
 
 @Composable
-private fun PageBody(page: HomePage, flow: SessionFlow, canPay: Boolean, nav: DineNav, orders: OrderNav, books: BooksNav, go: (HomePage) -> Unit) {
+private fun PageBody(page: HomePage, flow: SessionFlow, canPay: Boolean, nav: DineNav, orders: OrderNav, books: BooksNav, go: (HomePage) -> Unit, toBill: () -> Unit) {
     val menu: @Composable (@Composable () -> Unit) -> Unit =
         { body -> StaffMenuPage(page, flow, canPay, { books.open(it); go(HomePage.Books) }, go, body) }
     val draft = rememberSaveable(koinInject<StaffSession>().current.value?.id, saver = CountDraft.Saver) { CountDraft() }
@@ -136,7 +142,7 @@ private fun PageBody(page: HomePage, flow: SessionFlow, canPay: Boolean, nav: Di
         HomePage.Main -> menu { PermissionList() }
         HomePage.Pin -> menu { MyPinPane { go(HomePage.Main) } }
         // 收到一半被收回权限，也要能看到结果
-        HomePage.Sale -> if (canPay && (koinInject<CheckoutDesk>().holding || allowWork(WorkActions.Collect))) CheckoutScreen({ go(HomePage.Shift) }) { go(HomePage.Dine) }
+        HomePage.Sale -> if (canPay && (koinInject<CheckoutDesk>().holding || allowWork(WorkActions.Collect))) CheckoutScreen({ go(HomePage.Shift) }, toBill) { go(HomePage.Dine) }
         HomePage.Shift -> if (canPay && allowWork(ShiftActions.OwnShift)) ShiftScreen(draft, ShiftExits({ go(HomePage.DayEnd) }, flow::signOut))
         HomePage.DayEnd -> if (canPay && allowWork(ShiftActions.DayEnd)) DayEndScreen { go(HomePage.Shift) }
         HomePage.Print -> if (allowPage(PadActions.Print)) PrintScreen()
